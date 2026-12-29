@@ -261,7 +261,7 @@
         <li><b>视角缩放</b>：手机双指捏合、电脑滚轮，或点右下角「+ / −」按钮（可长按），在 40%–180% 之间缩放；双击画面恢复 100%。缩到最小能总览大半张大地图，放到最大看清细节。视角倍率会自动记住，下次打开恢复（重置游戏不会重置视角）。</li>
         <li><b>不用点按钮</b>：走进地面的发光圈就自动干活，走出来就停。</li>
         <li>🐔 鸡舍收蛋进背筐 → 🍳 煎蛋区放进锅、再去出餐台取煎蛋 → 🏪 商业区放上柜台卖给顾客 → 🪙 收银台收钱。</li>
-        <li>🗺️ <b>大地图</b>：鸡舍在西北、孵化区在东北、煎蛋区在中部、商业区在东南，西南是独立的<b>升级区</b>——背筐、鞋子、鸡舍、煎蛋区、孵化区、商业扩建、招聘、培训各有一块牌子，彼此分开，站在哪块牌上就只买哪项，不会误触。</li>
+        <li>🗺️ <b>大地图</b>：鸡舍在西北、孵化区在东北、煎蛋区在中部、商业区在东南，西南是独立的<b>升级区</b>——背筐、鞋子、鸡舍、煎蛋区、孵化区、商业扩建、招聘、培训各有一块牌子，牌与牌之间留足空地，站在哪块牌上就只买哪项，站在两块牌中间不会误触。</li>
         <li>🏞️ <b>解锁地皮</b>：地图四周有 4 块荒地地皮，没有围栏，可以直接走进去；踩进未解锁地皮会提示名称和解锁价格，站在入口解锁牌上、金币够时自动扣钱解锁，金币不够只提示不扣钱：北边<b>扩建鸡舍</b>（600，母鸡上限+6、鸡窝+20）、东边<b>美食广场</b>（1000，顾客更多、售价+10%）、西边<b>员工宿舍</b>（1500，员工上限+2、工资-20%）、南边<b>金蛋牧场</b>（2500，孵化位+2、金母鸡和金鸡蛋更常见）。</li>
         <li>👥 <b>雇佣员工</b>：站在西南升级区的招聘牌上花 200 金币雇第一名员工（之后每次 ×1.8，商业区扩建一级上限 +1，解锁员工宿舍再 +2，最多 8 名）。点顶部「员工」按钮打开面板，随时切换岗位、培训升级。</li>
         <li>岗位：🧺收蛋员搬蛋去煎蛋区、🍳煎蛋员守锅、🚶送餐员送煎蛋上柜台、🛎️售货员让顾客买更快更耐心、💰收银员自动收钱、🐣孵化员（解锁孵化区后）搬蛋孵化。员工每 60 秒领一次工资（5 金币 × 等级），金币不够会停工，攒够自动恢复。</li>
@@ -300,7 +300,7 @@
 /* ================= 鸡蛋大亨（纯前端单页版） =================
    全部逻辑在浏览器运行，进度存 localStorage。
    导出为单个 HTML 放到任意静态托管（GitHub Pages 等）即可游玩。 */
-const WORLD_W = 3000, WORLD_H = 2300; /* 约为旧地图 3.6 倍面积,各区拉开,道路草地过渡 */
+const WORLD_W = 3000, WORLD_H = 2620; /* 南排加高:升级区纵向拉开,8 块牌之间留足空地 */
 const POS = {
     coop:    { x: 430, y: 570, nestX: 430, nestY: 540, bldX: 430, bldY: 320 },
     coop2:   { x: 1500, y: 570, nestX: 1500, nestY: 540, bldX: 1500, bldY: 320 },
@@ -311,7 +311,7 @@ const POS = {
     counter: { x: 2400, y: 2050, eggX: 2480, eggY: 1860, bldX: 2480, bldY: 1900 },
     counter2:{ x: 2570, y: 1300, eggX: 2570, eggY: 1080, bldX: 2570, bldY: 1120 },
     cashier: { x: 2800, y: 2050, bldX: 2800, bldY: 1900, moneyX: 2800, moneyY: 1960 },
-    board:   { x: 730, y: 1860 },
+    board:   { x: 745, y: 1860 },
     dorm:    { bldX: 430, bldY: 1180 },
     gold:    { bldX: 1750, bldY: 1900 },
     spawn:   { x: 1500, y: 1580 },
@@ -321,7 +321,7 @@ const LANDS = [
     { key: "coop", name: "扩建鸡舍", cost: 600, effect: "母鸡上限+6 · 鸡窝+20", x: 1120, y: 100, w: 760, h: 560, padX: 1500, padY: 730 },
     { key: "food", name: "美食广场", cost: 1000, effect: "顾客更多 · 售价+10%", x: 2240, y: 920, w: 660, h: 560, padX: 2140, padY: 1200 },
     { key: "dorm", name: "员工宿舍", cost: 1500, effect: "员工上限+2 · 工资-20%", x: 100, y: 920, w: 660, h: 560, padX: 860, padY: 1200 },
-    { key: "gold", name: "金蛋牧场", cost: 2500, effect: "孵化位+2 · 金鸡更常见", x: 1520, y: 1740, w: 460, h: 460, padX: 1750, padY: 1640 },
+    { key: "gold", name: "金蛋牧场", cost: 2500, effect: "孵化位+2 · 金鸡更常见", x: 1520, y: 1740, w: 460, h: 780, padX: 1750, padY: 1640 },
 ];
 const landOf = (key) => LANDS.find((l) => l.key === key);
 const BASKET_CAPS = [5, 10, 20, 35, 60, 100];
@@ -335,12 +335,12 @@ const TASKS = [
     { text: "背去中部煎蛋区，把蛋放进锅里煎", reward: 15, x: 1330, y: 1300 },
     { text: "取煎蛋，去东南商业区放上柜台卖掉", reward: 15, x: 2400, y: 2050 },
     { text: "走到收银台，把钱收进口袋", reward: 15, x: 2800, y: 2050 },
-    { text: "去西南升级区升级背筐（50 金币）", reward: 20, x: 260, y: 1980 },
+    { text: "去西南升级区升级背筐（50 金币）", reward: 20, x: 235, y: 2055 },
     { text: "去东北解锁孵化区（100 金币）", reward: 30, x: 2570, y: 620 },
     { text: "放生鸡蛋进孵化区，孵出小鸡", reward: 30, x: 2570, y: 620 },
-    { text: "在升级区扩建商业区到早餐摊", reward: 50, x: 560, y: 2160 },
-    { text: "攒 200 金币，去升级区招聘牌雇佣第一名员工", reward: 30, x: 860, y: 2160 },
-    { text: "点顶部「员工」按钮，在面板里切换岗位/培训", reward: 20, x: 860, y: 2160 },
+    { text: "在升级区扩建商业区到早餐摊", reward: 50, x: 575, y: 2385 },
+    { text: "攒 200 金币，去升级区招聘牌雇佣第一名员工", reward: 30, x: 915, y: 2385 },
+    { text: "点顶部「员工」按钮，在面板里切换岗位/培训", reward: 20, x: 915, y: 2385 },
     { text: "攒 600 金币，解锁北边地皮「扩建鸡舍」", reward: 80, x: 1500, y: 730 },
     { text: "自由经营：解锁地皮、扩建、雇人，成为鸡蛋大亨！", reward: 0, x: 1500, y: 1580 },
 ];
@@ -476,16 +476,17 @@ function applySave(g, raw) {
     }
     catch { /* keep fresh */ }
 }
-/* 升级区独立成区:8 块牌 4 列 x 2 行,横向间隔 300、纵向 180,触发圈半径 58 互不重叠 */
+/* 升级区独立成区:8 块牌 4 列 x 2 行,横向间隔 340、纵向 330,触发圈(半径 58)之间净空 224/214,
+   牌与牌之间留出两个多身位的空地,站在两块牌中间不会误触任何一块 */
 const PADS = [
-    { id: "basket", x: 260, y: 1980, icon: "🧺", label: (g) => g.basketLvl >= 5 ? "背筐已满级" : `背筐 Lv.${g.basketLvl}/5→${BASKET_CAPS[g.basketLvl + 1]}格`, cost: (g) => g.basketLvl >= 5 ? null : Math.round(50 * Math.pow(2.2, g.basketLvl)), apply: (g) => { g.basketLvl++; } },
-    { id: "shoes", x: 560, y: 1980, icon: "👟", label: (g) => g.shoeLvl >= 5 ? "鞋子已满级" : `鞋子 Lv.${g.shoeLvl}/5 跑更快`, cost: (g) => g.shoeLvl >= 5 ? null : Math.round(40 * Math.pow(1.8, g.shoeLvl)), apply: (g) => { g.shoeLvl++; } },
-    { id: "coop", x: 860, y: 1980, icon: "🐔", label: (g) => g.coopLvl >= 8 ? "鸡舍已满级" : `鸡舍 Lv.${g.coopLvl}/8 养更多鸡`, cost: (g) => g.coopLvl >= 8 ? null : Math.round(60 * Math.pow(1.8, g.coopLvl)), apply: (g) => { g.coopLvl++; } },
-    { id: "fry", x: 1160, y: 1980, icon: "🍳", label: (g) => g.fryLvl >= 5 ? "煎蛋区已满级" : `煎蛋区 Lv.${g.fryLvl}/5 多一口锅`, cost: (g) => g.fryLvl >= 5 ? null : Math.round(70 * Math.pow(1.8, g.fryLvl)), apply: (g) => { g.fryLvl++; syncEntities(g); } },
-    { id: "hatchUp", x: 260, y: 2160, icon: "🥚", label: (g) => !g.hatchUnlocked ? "先解锁孵化区" : g.hatchLvl >= 4 ? "孵化区已满级" : `孵化区 Lv.${g.hatchLvl}/4`, cost: (g) => !g.hatchUnlocked || g.hatchLvl >= 4 ? null : Math.round(80 * Math.pow(1.8, g.hatchLvl)), apply: (g) => { g.hatchLvl++; syncEntities(g); } },
-    { id: "commercial", x: 560, y: 2160, icon: "🏪", label: (g) => g.commercialLvl >= 5 ? "已是鸡蛋大亨" : `商业 Lv.${g.commercialLvl}/5→${COMM_NAMES[g.commercialLvl + 1]}`, cost: (g) => g.commercialLvl >= 5 ? null : (COMM_COSTS[g.commercialLvl + 1] ?? null), apply: (g) => { g.commercialLvl++; } },
-    { id: "hire", x: 860, y: 2160, icon: "👥", label: (g) => g.employees.length >= empMax(g) ? "员工满了，扩建/建宿舍" : `招聘员工 ${g.employees.length}/${empMax(g)}`, cost: (g) => g.employees.length >= empMax(g) ? null : hireCost(g), apply: (g) => hireEmployee(g) },
-    { id: "train", x: 1160, y: 2160, icon: "🎓", label: (g) => { const t = trainTarget(g); return !g.employees.length ? "先雇员工再培训" : t ? `培训${t.name} Lv.${t.lvl}/5→${t.lvl + 1}` : "员工已满级"; }, cost: (g) => { const t = trainTarget(g); return t ? trainCost(t) : null; }, apply: (g) => { const t = trainTarget(g); if (t) levelUpEmployee(g, t); } },
+    { id: "basket", x: 235, y: 2055, icon: "🧺", label: (g) => g.basketLvl >= 5 ? "背筐已满级" : `背筐 Lv.${g.basketLvl}/5→${BASKET_CAPS[g.basketLvl + 1]}格`, cost: (g) => g.basketLvl >= 5 ? null : Math.round(50 * Math.pow(2.2, g.basketLvl)), apply: (g) => { g.basketLvl++; } },
+    { id: "shoes", x: 575, y: 2055, icon: "👟", label: (g) => g.shoeLvl >= 5 ? "鞋子已满级" : `鞋子 Lv.${g.shoeLvl}/5 跑更快`, cost: (g) => g.shoeLvl >= 5 ? null : Math.round(40 * Math.pow(1.8, g.shoeLvl)), apply: (g) => { g.shoeLvl++; } },
+    { id: "coop", x: 915, y: 2055, icon: "🐔", label: (g) => g.coopLvl >= 8 ? "鸡舍已满级" : `鸡舍 Lv.${g.coopLvl}/8 养更多鸡`, cost: (g) => g.coopLvl >= 8 ? null : Math.round(60 * Math.pow(1.8, g.coopLvl)), apply: (g) => { g.coopLvl++; } },
+    { id: "fry", x: 1255, y: 2055, icon: "🍳", label: (g) => g.fryLvl >= 5 ? "煎蛋区已满级" : `煎蛋区 Lv.${g.fryLvl}/5 多一口锅`, cost: (g) => g.fryLvl >= 5 ? null : Math.round(70 * Math.pow(1.8, g.fryLvl)), apply: (g) => { g.fryLvl++; syncEntities(g); } },
+    { id: "hatchUp", x: 235, y: 2385, icon: "🥚", label: (g) => !g.hatchUnlocked ? "先解锁孵化区" : g.hatchLvl >= 4 ? "孵化区已满级" : `孵化区 Lv.${g.hatchLvl}/4`, cost: (g) => !g.hatchUnlocked || g.hatchLvl >= 4 ? null : Math.round(80 * Math.pow(1.8, g.hatchLvl)), apply: (g) => { g.hatchLvl++; syncEntities(g); } },
+    { id: "commercial", x: 575, y: 2385, icon: "🏪", label: (g) => g.commercialLvl >= 5 ? "已是鸡蛋大亨" : `商业 Lv.${g.commercialLvl}/5→${COMM_NAMES[g.commercialLvl + 1]}`, cost: (g) => g.commercialLvl >= 5 ? null : (COMM_COSTS[g.commercialLvl + 1] ?? null), apply: (g) => { g.commercialLvl++; } },
+    { id: "hire", x: 915, y: 2385, icon: "👥", label: (g) => g.employees.length >= empMax(g) ? "员工满了，扩建/建宿舍" : `招聘员工 ${g.employees.length}/${empMax(g)}`, cost: (g) => g.employees.length >= empMax(g) ? null : hireCost(g), apply: (g) => hireEmployee(g) },
+    { id: "train", x: 1255, y: 2385, icon: "🎓", label: (g) => { const t = trainTarget(g); return !g.employees.length ? "先雇员工再培训" : t ? `培训${t.name} Lv.${t.lvl}/5→${t.lvl + 1}` : "员工已满级"; }, cost: (g) => { const t = trainTarget(g); return t ? trainCost(t) : null; }, apply: (g) => { const t = trainTarget(g); if (t) levelUpEmployee(g, t); } },
     { id: "hatchUnlock", x: POS.hatch.x, y: POS.hatch.y, icon: "🔓", label: (g) => g.hatchUnlocked ? "" : "解锁孵化区", cost: (g) => g.hatchUnlocked ? null : 100, apply: (g) => { g.hatchUnlocked = true; syncEntities(g); } },
     ...LANDS.map((l) => ({
         id: "land:" + l.key, x: l.padX, y: l.padY, icon: "🏞️", land: l.key,
@@ -795,7 +796,7 @@ function update(g, dt, moveX, moveY) {
     if (g.customerT <= 0) {
         g.customerT = Math.max(1.8, 6 - (g.commercialLvl - 1) * 0.9) * (g.lands.food ? 0.72 : 1) * rand(0.8, 1.25);
         if (g.customers.filter((c) => c.state !== "leave").length < maxCustomers) {
-            g.customers.push({ x: 2400 + rand(-40, 40), y: 2290, want: 1 + Math.floor(Math.random() * 3), got: 0, patience: 25 + g.commercialLvl * 5, maxPatience: 25 + g.commercialLvl * 5, color: CUSTOMER_COLORS[Math.floor(Math.random() * CUSTOMER_COLORS.length)] ?? "#ffd166", state: "enter", buyT: 0, phase: rand(0, 6) });
+            g.customers.push({ x: 2400 + rand(-40, 40), y: WORLD_H - 10, want: 1 + Math.floor(Math.random() * 3), got: 0, patience: 25 + g.commercialLvl * 5, maxPatience: 25 + g.commercialLvl * 5, color: CUSTOMER_COLORS[Math.floor(Math.random() * CUSTOMER_COLORS.length)] ?? "#ffd166", state: "enter", buyT: 0, phase: rand(0, 6) });
         }
     }
     const queue = g.customers.filter((c) => c.state === "enter" || c.state === "queue" || c.state === "happy");
@@ -850,10 +851,10 @@ function update(g, dt, moveX, moveY) {
         if (!c)
             continue;
         if (c.state === "leave") {
-            const a = Math.atan2(2320 - c.y, 2250 - c.x);
+            const a = Math.atan2(WORLD_H + 20 - c.y, 2250 - c.x);
             c.x += Math.cos(a) * 193 * dt;
             c.y += Math.sin(a) * 193 * dt;
-            if (c.y > 2285)
+            if (c.y > WORLD_H - 15)
                 g.customers.splice(i, 1);
         }
     }
@@ -1136,7 +1137,7 @@ function hireEmployee(g) {
     const suggest = ["collector", "deliverer", "cashier", "fryer", "seller", "hatcher"];
     let role = suggest[g.employees.length] ?? "collector";
     if (role === "hatcher" && !g.hatchUnlocked) role = "collector";
-    const e = makeEmployee(g, role, 1, 730 + rand(-30, 30), 2270, true);
+    const e = makeEmployee(g, role, 1, 745 + rand(-30, 30), WORLD_H - 30, true);
     g.employees.push(e);
     beep(g, 988, 0.14, "triangle", 0.08);
     return e;
@@ -2374,8 +2375,8 @@ function drawStatic(ctx, g) {
     };
     stones(60, 790, 2940, 790, 30, 40);
     stones(60, 1610, 2940, 1610, 30, 40);
-    stones(940, 60, 940, 2240, 22, 40);
-    stones(2060, 60, 2060, 2240, 22, 40);
+    stones(940, 60, 940, 2560, 26, 40);
+    stones(2060, 60, 2060, 2560, 26, 40);
     /* 区域只用地面材质区分,不描边不做平台感,地图开阔无隔断 */
     const zoneBase = (x, y, w, h, fill) => {
         ctx.fillStyle = "rgba(46,74,28,0.13)"; rr(ctx, x + 3, y + 5, w, h, 34); ctx.fill();
@@ -2422,27 +2423,27 @@ function drawStatic(ctx, g) {
     /* 东边美食广场 */
     if (g.lands.food) tiles(2220, 900, 700, 600, linGrad(ctx, 0, 900, 0, 1500, [[0, "#fdeeda"], [1, "#f6d9b8"]]), "rgba(205,160,105,0.45)");
     else wasteland(2220, 900, 700, 600);
-    /* 西南升级区:浅紫木台(独立成区) */
-    zoneBase(80, 1720, 1300, 500, linGrad(ctx, 0, 1720, 0, 2220, [[0, "#e6dcf5"], [1, "#d3c2ec"]]));
+    /* 西南升级区:浅紫木台(独立成区,加高加宽给 8 块牌留足间距) */
+    zoneBase(60, 1720, 1340, 820, linGrad(ctx, 0, 1720, 0, 2540, [[0, "#e6dcf5"], [1, "#d3c2ec"]]));
     ctx.strokeStyle = "rgba(140,115,190,0.4)"; ctx.lineWidth = 2.6;
-    for (let y = 1766; y < 2220; y += 46) { ctx.beginPath(); ctx.moveTo(90, y); ctx.lineTo(1370, y); ctx.stroke(); }
+    for (let y = 1766; y < 2540; y += 46) { ctx.beginPath(); ctx.moveTo(70, y); ctx.lineTo(1390, y); ctx.stroke(); }
     /* 南边金蛋牧场 */
     if (g.lands.gold) {
-        zoneBase(1500, 1720, 500, 500, linGrad(ctx, 0, 1720, 0, 2220, [[0, "#f7e3a1"], [1, "#ecc96e"]]));
-        for (let i = 0; i < 60; i++) ell(ctx, 1524 + rnd() * 452, 1744 + rnd() * 452, 6 + rnd() * 14, 4 + rnd() * 7, rnd() > 0.5 ? "rgba(200,150,40,0.35)" : "rgba(255,248,210,0.55)");
-    } else wasteland(1500, 1720, 500, 500);
+        zoneBase(1500, 1720, 500, 820, linGrad(ctx, 0, 1720, 0, 2540, [[0, "#f7e3a1"], [1, "#ecc96e"]]));
+        for (let i = 0; i < 95; i++) ell(ctx, 1524 + rnd() * 452, 1744 + rnd() * 772, 6 + rnd() * 14, 4 + rnd() * 7, rnd() > 0.5 ? "rgba(200,150,40,0.35)" : "rgba(255,248,210,0.55)");
+    } else wasteland(1500, 1720, 500, 820);
     /* 东南商业区:石板广场 */
-    tiles(2120, 1720, 800, 500, linGrad(ctx, 0, 1720, 0, 2220, [[0, "#dfeaf2"], [1, "#c3d6e4"]]), "rgba(130,160,185,0.4)");
+    tiles(2120, 1720, 800, 820, linGrad(ctx, 0, 1720, 0, 2540, [[0, "#dfeaf2"], [1, "#c3d6e4"]]), "rgba(130,160,185,0.4)");
     if (g.commercialLvl >= 4) {
-        ctx.fillStyle = "rgba(230,57,70,0.75)"; rr(ctx, 2340, 1900, 120, 320, 18); ctx.fill();
-        ctx.strokeStyle = "#ffd93d"; ctx.lineWidth = 4; rr(ctx, 2348, 1908, 104, 304, 14); ctx.stroke();
+        ctx.fillStyle = "rgba(230,57,70,0.75)"; rr(ctx, 2340, 1900, 120, 640, 18); ctx.fill();
+        ctx.strokeStyle = "#ffd93d"; ctx.lineWidth = 4; rr(ctx, 2348, 1908, 104, 624, 14); ctx.stroke();
     }
     /* 草丛与小花(避开区域与道路) */
     const inZone = (x, y) =>
         (x > 70 && x < 790 && y > 70 && y < 690) || (x > 1090 && x < 1910 && y > 70 && y < 690) ||
         (x > 2210 && x < 2930 && y > 70 && y < 690) || (x > 70 && x < 790 && y > 890 && y < 1510) ||
         (x > 1090 && x < 1910 && y > 890 && y < 1510) || (x > 2210 && x < 2930 && y > 890 && y < 1510) ||
-        (x > 70 && x < 1390 && y > 1710) || (x > 1490 && x < 2010 && y > 1710) || (x > 2110 && y > 1710) ||
+        (x > 50 && x < 1410 && y > 1710) || (x > 1490 && x < 2010 && y > 1710) || (x > 2110 && y > 1710) ||
         (y > 742 && y < 838) || (y > 1562 && y < 1658) || (x > 892 && x < 988) || (x > 2012 && x < 2108);
     for (let i = 0; i < 520; i++) {
         const x = 36 + rnd() * (WORLD_W - 72), y = 36 + rnd() * (WORLD_H - 72);
@@ -2470,7 +2471,7 @@ function drawStatic(ctx, g) {
     ctx.strokeStyle = "rgba(46,74,28,0.2)"; ctx.lineWidth = 5;
     ctx.strokeRect(30, 34, WORLD_W - 60, WORLD_H - 60);
 }
-/* 分块缓存:600x575 一块(全图 5x4),只生成/绘制视口可见块,不整张大画布硬扛 */
+/* 分块缓存:600x575 一块,只生成/绘制视口可见块,不整张大画布硬扛 */
 const TILE_W = 600, TILE_H = 575, staticScale = 1.25;
 let staticTiles = new Map(), staticKey = "";
 function ensureStaticTile(g, tx, ty) {
@@ -2508,6 +2509,8 @@ const DECOR = [
     { kind: "bush", v: 0, x: 820, y: 1670 }, { kind: "bush", v: 1, x: 1060, y: 1555 },
     { kind: "bush", v: 1, x: 1940, y: 1670 }, { kind: "bush", v: 0, x: 2180, y: 1555 },
     { kind: "bush", v: 0, x: 420, y: 855 }, { kind: "bush", v: 1, x: 2570, y: 855 },
+    { kind: "tree", v: 1, x: 2200, y: 2490 }, { kind: "tree", v: 0, x: 2850, y: 2490 },
+    { kind: "lamp", x: 130, y: 2490 }, { kind: "lamp", x: 1340, y: 2490 },
     { kind: "bush", v: 1, x: 430, y: 1670 }, { kind: "bush", v: 0, x: 1500, y: 855 },
 ];
 /* ================= 视角缩放 =================
@@ -2549,10 +2552,10 @@ function draw(ctx, g, viewW, viewH, dpr) {
     ctx.textAlign = "center";
     /* 静态地面分块(纵向压缩):只生成/绘制视口可见的 600x575 块 */
     {
-        const tx0 = clamp(Math.floor(viewL / TILE_W), 0, WORLD_W / TILE_W - 1);
-        const tx1 = clamp(Math.floor(viewR / TILE_W), 0, WORLD_W / TILE_W - 1);
-        const ty0 = clamp(Math.floor(viewT / TILE_H), 0, WORLD_H / TILE_H - 1);
-        const ty1 = clamp(Math.floor(viewB / TILE_H), 0, WORLD_H / TILE_H - 1);
+        const tx0 = clamp(Math.floor(viewL / TILE_W), 0, Math.ceil(WORLD_W / TILE_W) - 1);
+        const tx1 = clamp(Math.floor(viewR / TILE_W), 0, Math.ceil(WORLD_W / TILE_W) - 1);
+        const ty0 = clamp(Math.floor(viewT / TILE_H), 0, Math.ceil(WORLD_H / TILE_H) - 1);
+        const ty1 = clamp(Math.floor(viewB / TILE_H), 0, Math.ceil(WORLD_H / TILE_H) - 1);
         for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) {
             const tile = ensureStaticTile(g, tx, ty);
             ctx.drawImage(tile, tx * TILE_W, PY(ty * TILE_H), TILE_W, TILE_H * SQUASH);
@@ -2677,6 +2680,8 @@ function draw(ctx, g, viewW, viewH, dpr) {
     if (g.lands.gold) {
         add(2050, () => { if (vis(1620, 2050, 120)) drawBuilding(ctx, bushSprite(1), 1620, PY(2050)); });
         add(2050, () => { if (vis(1880, 2050, 120)) drawBuilding(ctx, bushSprite(0), 1880, PY(2050)); });
+        add(2420, () => { if (vis(1620, 2420, 120)) drawBuilding(ctx, bushSprite(0), 1620, PY(2420)); });
+        add(2420, () => { if (vis(1880, 2420, 120)) drawBuilding(ctx, bushSprite(1), 1880, PY(2420)); });
     }
     for (const d of DECOR) {
         if (!vis(d.x, d.y, 320)) continue;
