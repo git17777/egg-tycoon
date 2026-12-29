@@ -476,7 +476,7 @@ const cap = (g) => BASKET_CAPS[g.basketLvl] ?? 100;
 const nestCap = (g) => 10 + g.coopLvl * 8 + (g.lands && g.lands.coop ? 20 : 0) + (g.henBonus || 0) * 2;
 const henCap = (g) => 3 + g.coopLvl * 2 + (g.lands && g.lands.coop ? 6 : 0) + (g.henBonus || 0); /* henBonus:旧存档额外母鸡同步抬高上限,已得进度不回收 */
 const panCount = (g) => Math.min(6, 1 + g.fryLvl);
-const fryTime = (g) => Math.max(1.2, 3 * Math.pow(0.85, g.fryLvl));
+const fryTime = (g) => Math.max(0.85, 2.1 * Math.pow(0.85, g.fryLvl)); /* 初始约2.1秒/个,每升一级煎蛋时间再降15%(另多一口锅);煎蛋员加成在startPan里在此基础上再加速 */
 const hatchSlots = (g) => Math.min(8, 2 + g.hatchLvl + (g.lands && g.lands.gold ? 2 : 0));
 const hatchTime = (g) => Math.max(6, 20 * Math.pow(0.8, g.hatchLvl));
 const dist = (x1, y1, x2, y2) => Math.hypot(x2 - x1, y2 - y1);
@@ -598,7 +598,7 @@ const PADS = [
     { id: "basket", x: 235, y: 2055, icon: "🧺", label: (g) => g.basketLvl >= 5 ? "背筐已满级" : `背筐 Lv.${g.basketLvl}/5→${BASKET_CAPS[g.basketLvl + 1]}格`, cost: (g) => g.basketLvl >= 5 ? null : Math.round(50 * Math.pow(2.2, g.basketLvl)), apply: (g) => { g.basketLvl++; } },
     { id: "shoes", x: 575, y: 2055, icon: "👟", label: (g) => g.shoeLvl >= 5 ? "鞋子已满级" : `鞋子 Lv.${g.shoeLvl}/5 跑更快`, cost: (g) => g.shoeLvl >= 5 ? null : Math.round(40 * Math.pow(1.8, g.shoeLvl)), apply: (g) => { g.shoeLvl++; } },
     { id: "coop", x: 915, y: 2055, icon: "🐔", label: (g) => g.coopLvl >= 8 ? "鸡舍已满级" : `鸡舍 Lv.${g.coopLvl}/8 养更多鸡`, cost: (g) => g.coopLvl >= 8 ? null : Math.round(60 * Math.pow(1.8, g.coopLvl)), apply: (g) => { g.coopLvl++; } },
-    { id: "fry", x: 1255, y: 2055, icon: "🍳", label: (g) => g.fryLvl >= 5 ? "煎蛋区已满级" : `煎蛋区 Lv.${g.fryLvl}/5 多一口锅`, cost: (g) => g.fryLvl >= 5 ? null : Math.round(70 * Math.pow(1.8, g.fryLvl)), apply: (g) => { g.fryLvl++; syncEntities(g); } },
+    { id: "fry", x: 1255, y: 2055, icon: "🍳", label: (g) => g.fryLvl >= 5 ? "煎蛋区已满级" : `煎蛋区 Lv.${g.fryLvl}/5 多一口锅·煎更快`, cost: (g) => g.fryLvl >= 5 ? null : Math.round(70 * Math.pow(1.8, g.fryLvl)), apply: (g) => { g.fryLvl++; syncEntities(g); } },
     { id: "hatchUp", x: 235, y: 2385, icon: "🥚", label: (g) => !g.hatchUnlocked ? "先解锁孵化区" : g.hatchLvl >= 4 ? "孵化区已满级" : `孵化区 Lv.${g.hatchLvl}/4`, cost: (g) => !g.hatchUnlocked || g.hatchLvl >= 4 ? null : Math.round(80 * Math.pow(1.8, g.hatchLvl)), apply: (g) => { g.hatchLvl++; syncEntities(g); } },
     { id: "commercial", x: 575, y: 2385, icon: "🏪", label: (g) => g.commercialLvl >= 5 ? "已是鸡蛋大亨" : `商业 Lv.${g.commercialLvl}/5→${COMM_NAMES[g.commercialLvl + 1]}`, cost: (g) => g.commercialLvl >= 5 ? null : (COMM_COSTS[g.commercialLvl + 1] ?? null), apply: (g) => { g.commercialLvl++; } },
     { id: "hire", x: 915, y: 2385, icon: "👥", label: (g) => g.employees.length >= empMax(g) ? "员工满了，扩建/建宿舍" : `招聘员工 ${g.employees.length}/${empMax(g)}`, cost: (g) => g.employees.length >= empMax(g) ? null : hireCost(g), apply: (g) => hireEmployee(g) },
