@@ -17,7 +17,8 @@
   }
   html, body { margin: 0; height: 100%; overscroll-behavior: none; }
   body {
-    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    -webkit-text-size-adjust: 100%; text-rendering: optimizeLegibility;
     color: #4a3319; overflow: hidden; position: relative;
     height: 100vh; height: 100dvh;
     display: flex; align-items: center; justify-content: center;
@@ -404,8 +405,8 @@ let minimapOpen = false;
 try { minimapOpen = localStorage.getItem("ji-dan-da-heng-minimap") === "1"; } catch { /* 不可用时默认收起 */ }
 /* 小地图几何:绘制与点击共用同一份,保证点哪是哪;展开时在右侧按钮列下方,不挡摇杆和按钮 */
 function minimapRect(viewW) {
-    const mw = Math.min(118, viewW * 0.3), mh = mw * WORLD_H / WORLD_W;
-    return { mw, mh, mx: viewW - mw - 10, my: 262 };
+    const mw = Math.round(Math.min(118, viewW * 0.3)), mh = Math.round(mw * WORLD_H / WORLD_W);
+    return { mw, mh, mx: Math.round(viewW - mw - 10), my: 262 };
 }
 const BASKET_CAPS = [5, 10, 20, 35, 60, 100];
 const BASKET_NAMES = ["小竹筐", "大竹筐", "背篓", "大背篓", "推车", "金推车"];
@@ -1826,6 +1827,14 @@ function updateEmployees(g, dt) {
    建筑/人物/母鸡直立绘制并按脚底 Y 深度排序，产生遮挡与立体感。 */
 const SQUASH = 0.82;
 const PY = (y) => y * SQUASH;
+/* 清晰字体栈:优先系统原生字体(iOS PingFang / 安卓 Noto / Windows 微软雅黑),
+   避免落到默认 sans-serif 的糊描边;字号取整,低缩放时 textBoost 放大世界文字保可读 */
+const FONT_STACK = "-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC',sans-serif";
+let textBoost = 1; /* draw() 里按相机比例算:正常视角=1,缩小时最高 1.6;与画质档位无关,永不降文字分辨率 */
+function fontPx(size, weight, capBoost) {
+    const k = Math.min(textBoost, capBoost || textBoost);
+    return (weight || 900) + " " + Math.round(size * k) + "px " + FONT_STACK;
+}
 function rr(ctx, x, y, w, h, r) {
     ctx.beginPath();
     ctx.roundRect(x, y, w, h, r);
@@ -1870,16 +1879,18 @@ function makeSprite(key, w, h, painter) {
     }
     return c;
 }
-/* 建筑精灵:2 倍分辨率绘制,锚点为脚底中心 */
+/* 建筑精灵:2.5 倍分辨率绘制(招牌文字烘焙在精灵里,高分屏/放大视角不糊),锚点为脚底中心 */
+const BLD_SCALE = 2.5;
 function buildingSprite(key, w, h, painter) {
-    return makeSprite("bld:" + key, w * 2, h * 2, (c) => {
-        c.scale(2, 2);
+    return makeSprite("bld:" + key, Math.round(w * BLD_SCALE), Math.round(h * BLD_SCALE), (c) => {
+        c.scale(BLD_SCALE, BLD_SCALE);
         c.translate(w / 2, h);
         painter(c);
     });
 }
-function drawBuilding(ctx, sp, x, footY) {
-    ctx.drawImage(sp, x - sp.width / 4, footY - sp.height / 2, sp.width / 2, sp.height / 2);
+function drawBuilding(ctx, sp, x, footY, scaleMul) {
+    const dw = sp.width / BLD_SCALE * (scaleMul || 1), dh = sp.height / BLD_SCALE * (scaleMul || 1);
+    ctx.drawImage(sp, x - dw / 2, footY - dh, dw, dh);
 }
 function eggSprite(kind) {
     return makeSprite("egg:" + kind, 96, 96, (c) => {
@@ -1958,7 +1969,7 @@ function coinSprite() {
         c.strokeStyle = "rgba(185,126,4,0.65)"; c.lineWidth = 2.4;
         c.beginPath(); c.arc(0, 0, s * 0.72, 0, Math.PI * 2); c.stroke();
         c.fillStyle = "#b97e04";
-        c.font = "bold " + Math.round(s * 1.02) + "px sans-serif";
+        c.font = "bold " + Math.round(s * 1.02) + "px " + FONT_STACK;
         c.textAlign = "center"; c.textBaseline = "middle";
         c.fillText("¥", 0, 1);
         c.fillStyle = "rgba(255,255,255,0.75)";
@@ -1970,18 +1981,19 @@ function drawCoin(ctx, x, y, s) {
     ctx.drawImage(coinSprite(), x - w / 2, y - w / 2, w, w);
 }
 function drawEmoji(ctx, ch, x, y, size) {
-    const sp = makeSprite("emo:" + ch + ":" + size, Math.ceil(size * 1.7), Math.ceil(size * 1.7), (c, w, h) => {
-        c.font = size + "px sans-serif";
+    /* 2 倍分辨率烘焙,高分屏上 emoji 不糊 */
+    const sp = makeSprite("emo:" + ch + ":" + size, Math.ceil(size * 3.4), Math.ceil(size * 3.4), (c, w, h) => {
+        c.font = (size * 2) + "px sans-serif";
         c.textAlign = "center"; c.textBaseline = "middle";
-        c.fillText(ch, w / 2, h / 2 + size * 0.04);
+        c.fillText(ch, w / 2, h / 2 + size * 0.08);
     });
-    ctx.drawImage(sp, x - sp.width / 2, y - size * 0.35 - sp.height / 2);
+    ctx.drawImage(sp, x - sp.width / 4, y - size * 0.35 - sp.height / 4, sp.width / 2, sp.height / 2);
 }
 /* 木牌招牌 */
 function signBoard(ctx, x, y, text, color, fontSize) {
     ctx.save();
-    const fs = fontSize || 24;
-    ctx.font = `900 ${fs}px 'PingFang SC','Microsoft YaHei',sans-serif`;
+    const fs = Math.round(fontSize || 24);
+    ctx.font = "900 " + fs + "px " + FONT_STACK;
     const w = ctx.measureText(text).width + 34, h = fs + 18;
     ctx.fillStyle = "rgba(70,40,10,0.35)";
     rr(ctx, x - w / 2 + 3, y - h / 2 + 5, w, h, 12); ctx.fill();
@@ -2485,7 +2497,7 @@ function fryFrontSprite() {
         /* 菜单小牌 */
         c.fillStyle = "#fff8ea"; rr(c, -70, -46, 140, 36, 8); c.fill();
         c.strokeStyle = "#8b5e34"; c.lineWidth = 3; c.stroke();
-        c.fillStyle = "#7a4a21"; c.font = "900 19px 'PingFang SC',sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+        c.fillStyle = "#7a4a21"; c.font = "900 19px " + FONT_STACK; c.textAlign = "center"; c.textBaseline = "middle";
         c.fillText("现煎鸡蛋", 0, -27);
     });
 }
@@ -2566,7 +2578,7 @@ function commFrontSprite(g) {
         for (const [px, txt] of [[-120, "煎蛋 6"], [0, "完美 15"], [120, "生蛋 2"]]) {
             c.fillStyle = "#fff8ea"; rr(c, px - 46, -40, 92, 30, 8); c.fill();
             c.strokeStyle = "#8b5e34"; c.lineWidth = 2.6; c.stroke();
-            c.fillStyle = "#7a4a21"; c.font = "900 17px 'PingFang SC',sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+            c.fillStyle = "#7a4a21"; c.font = "900 17px " + FONT_STACK; c.textAlign = "center"; c.textBaseline = "middle";
             c.fillText(txt, px, -24);
         }
     });
@@ -2585,7 +2597,7 @@ function cashierSprite() {
         c.fillStyle = "#263238"; rr(c, -30, -140, 60, 42, 8); c.fill();
         c.fillStyle = linGrad(c, 0, -136, 0, -102, [[0, "#b9f6ca"], [1, "#69d58c"]]);
         rr(c, -24, -134, 48, 30, 5); c.fill();
-        c.fillStyle = "#14532d"; c.font = "900 19px sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+        c.fillStyle = "#14532d"; c.font = "900 19px " + FONT_STACK; c.textAlign = "center"; c.textBaseline = "middle";
         c.fillText("¥ ¥ ¥", 0, -118);
         for (let r2 = 0; r2 < 2; r2++) for (let i = 0; i < 4; i++) {
             c.fillStyle = ["#ffd93d", "#fff", "#ff8fab", "#95d5b2"][(i + r2) % 4];
@@ -2693,7 +2705,7 @@ function foodSprite() {
         c.fillStyle = "#6e4517"; c.fillRect(-204, -48, 456, 7);
         c.fillStyle = "#fff8ea"; rr(c, -78, -40, 156, 30, 8); c.fill();
         c.strokeStyle = "#8b5e34"; c.lineWidth = 2.6; c.stroke();
-        c.fillStyle = "#7a4a21"; c.font = "900 18px 'PingFang SC',sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+        c.fillStyle = "#7a4a21"; c.font = "900 18px " + FONT_STACK; c.textAlign = "center"; c.textBaseline = "middle";
         c.fillText("售价 +10%", 0, -24);
         signBoard(c, 0, -286, "美食广场", "#d6336c", 28);
     });
@@ -2799,7 +2811,7 @@ function nightSprite() {
         c.strokeStyle = "rgba(255,217,61,0.55)"; c.lineWidth = 3; c.strokeRect(-234, -48, 492, 48);
         c.fillStyle = "#fff8ea"; rr(c, -104, -40, 208, 30, 8); c.fill();
         c.strokeStyle = "#8b5e34"; c.lineWidth = 2.6; c.stroke();
-        c.fillStyle = "#5b3a8a"; c.font = "900 18px 'PingFang SC',sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+        c.fillStyle = "#5b3a8a"; c.font = "900 18px " + FONT_STACK; c.textAlign = "center"; c.textBaseline = "middle";
         c.fillText("夜市开市 售价+50%", 0, -24);
         signBoard(c, 0, -292, "夜市小吃街", "#5b3a8a", 28);
     });
@@ -2877,14 +2889,14 @@ function landSignSprite(land) {
         c.fillStyle = "#ffe873"; c.fillRect(-1.8, -209, 3.6, 7);
         /* 名称 / 效果 / 价格 */
         c.textAlign = "center"; c.textBaseline = "middle";
-        c.fillStyle = "#5b3a16"; c.font = "900 33px 'PingFang SC','Microsoft YaHei',sans-serif";
+        c.fillStyle = "#5b3a16"; c.font = "900 33px " + FONT_STACK;
         c.fillText(land.name, 0, -162);
-        c.fillStyle = "#8a6a35"; c.font = "900 19px 'PingFang SC','Microsoft YaHei',sans-serif";
+        c.fillStyle = "#8a6a35"; c.font = "900 19px " + FONT_STACK;
         c.fillText(land.effect, 0, -130);
         c.fillStyle = "#fff3b0"; rr(c, -76, -118, 152, 36, 18); c.fill();
         c.strokeStyle = "#e8a90c"; c.lineWidth = 3; c.stroke();
         drawCoin(c, -46, -100, 13);
-        c.fillStyle = "#c62828"; c.font = "900 27px sans-serif"; c.textAlign = "left";
+        c.fillStyle = "#c62828"; c.font = "900 27px " + FONT_STACK; c.textAlign = "left";
         c.fillText(String(land.cost), -26, -99);
         c.textAlign = "center"; c.textBaseline = "alphabetic";
     });
@@ -3138,25 +3150,28 @@ function drawStatic(ctx, g) {
     ctx.strokeStyle = "rgba(46,74,28,0.2)"; ctx.lineWidth = 5;
     ctx.strokeRect(30, 34, WORLD_W - 60, WORLD_H - 60);
 }
-/* 分块缓存:600x575 一块,只生成/绘制视口可见块,不整张大画布硬扛 */
-const TILE_W = 600, TILE_H = 575, staticScale = 1.25;
+/* 分块缓存:600x575 一块,只生成/绘制视口可见块,不整张大画布硬扛。
+   staticScale 按实际需要定(相机比例×DPR,见 syncCanvasSize):地面无文字,
+   封顶 1.65 防内存爆;LRU 上限 24 块(≥最小缩放时可见块数,不来回重建闪烁) */
+const TILE_W = 600, TILE_H = 575;
+let staticScale = 1.25;
 let staticTiles = new Map(), staticKey = "";
 function ensureStaticTile(g, tx, ty) {
     const key = String(g.commercialLvl); /* 地面建模与解锁状态无关,只随商业扩建变化 */
     if (key !== staticKey) { staticTiles = new Map(); staticKey = key; }
     const tk = tx + "," + ty;
     let tile = staticTiles.get(tk);
-    if (!tile) {
-        tile = document.createElement("canvas");
-        tile.width = TILE_W * staticScale;
-        tile.height = TILE_H * staticScale;
-        const sctx = tile.getContext("2d", { alpha: false });
-        sctx.setTransform(staticScale, 0, 0, staticScale, 0, 0);
-        sctx.translate(-tx * TILE_W, -ty * TILE_H);
-        sctx.beginPath(); sctx.rect(tx * TILE_W, ty * TILE_H, TILE_W, TILE_H); sctx.clip();
-        drawStatic(sctx, g);
-        staticTiles.set(tk, tile);
-    }
+    if (tile) { staticTiles.delete(tk); staticTiles.set(tk, tile); return tile; } /* LRU 刷新 */
+    tile = document.createElement("canvas");
+    tile.width = Math.round(TILE_W * staticScale);
+    tile.height = Math.round(TILE_H * staticScale);
+    const sctx = tile.getContext("2d", { alpha: false });
+    sctx.setTransform(staticScale, 0, 0, staticScale, 0, 0);
+    sctx.translate(-tx * TILE_W, -ty * TILE_H);
+    sctx.beginPath(); sctx.rect(tx * TILE_W, ty * TILE_H, TILE_W, TILE_H); sctx.clip();
+    drawStatic(sctx, g);
+    staticTiles.set(tk, tile);
+    while (staticTiles.size > 24) staticTiles.delete(staticTiles.keys().next().value);
     return tile;
 }
 /* 装饰实体（树/灯/花丛），脚底 Y 决定深度 */
@@ -3209,6 +3224,8 @@ function draw(ctx, g, viewW, viewH, dpr) {
        纵向接近整张地图高度;框大小只影响清晰度,看到的范围由视角倍率 camZoom 决定。
        镜头始终以玩家为中心,clampCam 把视野夹在地图边界内(缩到最小时整图居中) */
     const scale = viewW / 580 * camZoom;
+    /* 低缩放时放大世界文字(最高1.6倍)保可读;正常/放大视角不放大,布局不变 */
+    textBoost = clamp(0.55 / scale, 1, 1.6);
     const vw = viewW / scale, vh = viewH / scale;
     const clampCam = (c, view, world) => view >= world + 160 ? world / 2 : clamp(c, view / 2 - 80, world - view / 2 + 80);
     const camX = clampCam(g.camX, vw, WORLD_W);
@@ -3432,9 +3449,9 @@ function draw(ctx, g, viewW, viewH, dpr) {
         if (!vis(sp.x, sp.y, 240)) continue;
         add(sp.y, () => {
             const fy = PY(sp.y);
-            ctx.fillStyle = "#8b5e34"; ctx.fillRect(sp.x - 6, fy - 118, 12, 118);
+            ctx.fillStyle = "#8b5e34"; ctx.fillRect(sp.x - 6, fy - 118 * textBoost, 12, 118 * textBoost);
             ell(ctx, sp.x, fy + 2, 22, 7, "rgba(46,74,28,0.3)");
-            sp.lines.forEach((ln, li) => signBoard(ctx, sp.x, fy - 132 + li * 44, ln, li ? "#3f6b5c" : "#e07a2f", 21));
+            sp.lines.forEach((ln, li) => signBoard(ctx, sp.x, fy - 132 * textBoost + li * 46 * textBoost, ln, li ? "#3f6b5c" : "#e07a2f", 21 * textBoost));
         });
     }
     /* 未解锁区域入口木牌:区域名 + 金锁 + 价格,轻微浮动发光吸引注意 */
@@ -3448,7 +3465,7 @@ function draw(ctx, g, viewW, viewH, dpr) {
             gl.addColorStop(0, `rgba(255,214,110,${0.32 + Math.sin(g.time * 2.6 + z.signX * 0.02) * 0.08})`);
             gl.addColorStop(1, "rgba(255,214,110,0)");
             ell(ctx, z.signX, fy - 110, 195, 155, gl);
-            drawBuilding(ctx, landSignSprite(z), z.signX, fy);
+            drawBuilding(ctx, landSignSprite(z), z.signX, fy, Math.min(textBoost, 1.35));
         });
     }
     /* 烟囱炊烟(鸡舍 x2 + 烘焙坊,限量 4 团/处) */
@@ -3533,8 +3550,8 @@ function draw(ctx, g, viewW, viewH, dpr) {
             drawEggShape(ctx, nx + Math.cos(a) * r * 1.3, PY(ny - 10) + Math.sin(a) * r * 0.42 - Math.floor(i / 9) * 14, 13, item);
         });
         if (total > 18) {
-            ctx.fillStyle = "rgba(90,55,15,0.85)"; rr(ctx, nx - 32, PY(ny - 48) - 16, 64, 30, 15); ctx.fill();
-            ctx.fillStyle = "#ffe9a8"; ctx.font = "900 20px sans-serif"; ctx.textBaseline = "middle";
+            ctx.fillStyle = "rgba(90,55,15,0.85)"; rr(ctx, nx - 32 * textBoost, PY(ny - 48) - 16 * textBoost, 64 * textBoost, 30 * textBoost, 15 * textBoost); ctx.fill();
+            ctx.fillStyle = "#ffe9a8"; ctx.font = fontPx(20); ctx.textBaseline = "middle";
             ctx.fillText(`×${total}`, nx, PY(ny - 48) + 1); ctx.textBaseline = "alphabetic";
         }
     };
@@ -3560,7 +3577,7 @@ function draw(ctx, g, viewW, viewH, dpr) {
                 drawEggShape(ctx, 0, 0, 19, "raw"); ctx.restore();
                 ctx.fillStyle = "rgba(90,55,15,0.4)"; rr(ctx, p.x - 34, fy + 6, 68, 10, 5); ctx.fill();
                 ctx.fillStyle = "#ff8fab"; rr(ctx, p.x - 34, fy + 6, 68 * clamp(inc.t / inc.dur, 0, 1), 10, 5); ctx.fill();
-                ctx.fillStyle = "#7a4a21"; ctx.font = "900 17px sans-serif";
+                ctx.fillStyle = "#7a4a21"; ctx.font = fontPx(17);
                 ctx.fillText(`${Math.ceil(inc.dur - inc.t)}s`, p.x, fy + 34);
             } else {
                 ell(ctx, p.x, fy - 26, 30, 13, "#e9d8ae", "#c9a86a", 2.6);
@@ -3622,7 +3639,7 @@ function draw(ctx, g, viewW, viewH, dpr) {
         ctx.fillRect(tx - 72, fy - 52, 144, 52);
         poly(ctx, [[tx + 72, fy - 52], [tx + 88, fy - 70], [tx + 88, fy - 18], [tx + 72, fy]], "#8b5e34");
         ctx.strokeStyle = "rgba(110,69,23,0.55)"; ctx.lineWidth = 2.6; ctx.strokeRect(tx - 72, fy - 52, 144, 52);
-        ctx.fillStyle = "#7a4a21"; ctx.font = "900 19px 'PingFang SC',sans-serif"; ctx.textBaseline = "middle";
+        ctx.fillStyle = "#7a4a21"; ctx.font = fontPx(19, 900, 1.35); ctx.textBaseline = "middle";
         ctx.fillText("出餐台", tx, fy - 25); ctx.textBaseline = "alphabetic";
         g.tray.slice(0, 10).forEach((item, i) => {
             ell(ctx, tx - 46 + (i % 5) * 25, fy - 56 - Math.floor(i / 5) * 15, 17, 7, "#ffffff", "#ddd0ba", 2);
@@ -3630,8 +3647,8 @@ function draw(ctx, g, viewW, viewH, dpr) {
             drawEggShape(ctx, 0, 0, 13, item); ctx.restore();
         });
         if (g.tray.length > 10) {
-            ctx.fillStyle = "rgba(90,55,15,0.85)"; rr(ctx, tx - 30, fy - 122, 60, 30, 15); ctx.fill();
-            ctx.fillStyle = "#ffe9a8"; ctx.font = "900 20px sans-serif"; ctx.textBaseline = "middle";
+            ctx.fillStyle = "rgba(90,55,15,0.85)"; rr(ctx, tx - 30 * textBoost, fy - 122 - 15 * (textBoost - 1), 60 * textBoost, 30 * textBoost, 15 * textBoost); ctx.fill();
+            ctx.fillStyle = "#ffe9a8"; ctx.font = fontPx(20); ctx.textBaseline = "middle";
             ctx.fillText(`×${g.tray.length}`, tx, fy - 106); ctx.textBaseline = "alphabetic";
         }
     });
@@ -3648,7 +3665,7 @@ function draw(ctx, g, viewW, viewH, dpr) {
         ctx.strokeStyle = "rgba(90,55,15,0.45)"; ctx.lineWidth = 2.2;
         ctx.beginPath(); ctx.moveTo(bx - 38, fy - 22); ctx.lineTo(bx + 38, fy - 22); ctx.stroke();
         g.rawBuffer.slice(0, 8).forEach((item, i) => drawEggShape(ctx, bx - 21 + (i % 4) * 15, fy - 52 - Math.floor(i / 4) * 14, 10, item));
-        ctx.fillStyle = "#7a4a21"; ctx.font = "900 16px 'PingFang SC',sans-serif";
+        ctx.fillStyle = "#7a4a21"; ctx.font = fontPx(16, 900, 1.35);
         ctx.fillText(g.rawBuffer.length ? `暂存 ×${g.rawBuffer.length}` : "暂存箱", bx, fy + 22);
     });
     /* 柜台上的蛋(商业区 + 美食广场分半显示) */
@@ -3664,8 +3681,8 @@ function draw(ctx, g, viewW, viewH, dpr) {
     add(POS.counter.eggY + 30, () => {
         drawCounterEggs(POS.counter.eggX, POS.counter.eggY, g.lands.food ? g.counter.filter((_, i) => i % 2 === 0) : g.counter);
         if (g.counter.length > 14) {
-            ctx.fillStyle = "rgba(90,55,15,0.88)"; rr(ctx, POS.counter.eggX - 54, PY(POS.counter.eggY - 64) - 16, 108, 32, 16); ctx.fill();
-            ctx.fillStyle = "#ffe9a8"; ctx.font = "900 20px 'PingFang SC',sans-serif"; ctx.textBaseline = "middle";
+            ctx.fillStyle = "rgba(90,55,15,0.88)"; rr(ctx, POS.counter.eggX - 54 * textBoost, PY(POS.counter.eggY - 64) - 16 * textBoost, 108 * textBoost, 32 * textBoost, 16 * textBoost); ctx.fill();
+            ctx.fillStyle = "#ffe9a8"; ctx.font = fontPx(20); ctx.textBaseline = "middle";
             ctx.fillText(`柜台 ×${g.counter.length}`, POS.counter.eggX, PY(POS.counter.eggY - 64) + 1); ctx.textBaseline = "alphabetic";
         }
     });
@@ -3690,10 +3707,10 @@ function draw(ctx, g, viewW, viewH, dpr) {
                     drawEggShape(ctx, op.x, fy - 38, 15, oven.t / oven.dur > 0.5 ? "cake" : "raw");
                     ctx.fillStyle = "rgba(60,35,5,0.45)"; rr(ctx, op.x - 36, fy + 8, 72, 10, 5); ctx.fill();
                     ctx.fillStyle = "#ff8fab"; rr(ctx, op.x - 36, fy + 8, 72 * clamp(oven.t / oven.dur, 0, 1), 10, 5); ctx.fill();
-                    ctx.fillStyle = "#7a4a21"; ctx.font = "900 16px sans-serif";
+                    ctx.fillStyle = "#7a4a21"; ctx.font = fontPx(16);
                     ctx.fillText(`${Math.ceil(oven.dur - oven.t)}s`, op.x, fy + 36);
                 } else {
-                    ctx.fillStyle = "rgba(255,255,255,0.75)"; ctx.font = "900 15px 'PingFang SC',sans-serif";
+                    ctx.fillStyle = "rgba(255,255,255,0.75)"; ctx.font = fontPx(15, 900, 1.3);
                     ctx.fillText("烤箱空闲", op.x, fy - 34);
                 }
             });
@@ -3707,15 +3724,15 @@ function draw(ctx, g, viewW, viewH, dpr) {
             ctx.fillRect(tx - 72, fy - 52, 144, 52);
             poly(ctx, [[tx + 72, fy - 52], [tx + 88, fy - 70], [tx + 88, fy - 18], [tx + 72, fy]], "#a04a63");
             ctx.strokeStyle = "rgba(140,70,95,0.6)"; ctx.lineWidth = 2.6; ctx.strokeRect(tx - 72, fy - 52, 144, 52);
-            ctx.fillStyle = "#7c3549"; ctx.font = "900 19px 'PingFang SC',sans-serif"; ctx.textBaseline = "middle";
+            ctx.fillStyle = "#7c3549"; ctx.font = fontPx(19, 900, 1.35); ctx.textBaseline = "middle";
             ctx.fillText("蛋糕台", tx, fy - 25); ctx.textBaseline = "alphabetic";
             g.cakeTray.slice(0, 10).forEach((item, i) => {
                 ctx.save(); ctx.translate(tx - 46 + (i % 5) * 25, fy - 60 - Math.floor(i / 5) * 17); ctx.scale(1, 0.88);
                 drawEggShape(ctx, 0, 0, 13, item); ctx.restore();
             });
             if (g.cakeTray.length > 10) {
-                ctx.fillStyle = "rgba(90,40,60,0.88)"; rr(ctx, tx - 30, fy - 124, 60, 30, 15); ctx.fill();
-                ctx.fillStyle = "#ffe9f2"; ctx.font = "900 20px sans-serif"; ctx.textBaseline = "middle";
+                ctx.fillStyle = "rgba(90,40,60,0.88)"; rr(ctx, tx - 30 * textBoost, fy - 124 - 15 * (textBoost - 1), 60 * textBoost, 30 * textBoost, 15 * textBoost); ctx.fill();
+                ctx.fillStyle = "#ffe9f2"; ctx.font = fontPx(20); ctx.textBaseline = "middle";
                 ctx.fillText(`×${g.cakeTray.length}`, tx, fy - 108); ctx.textBaseline = "alphabetic";
             }
         });
@@ -3726,33 +3743,35 @@ function draw(ctx, g, viewW, viewH, dpr) {
     add(POS.order.bldY - 300, () => {
         const bx = POS.order.bldX, by = PY(POS.order.bldY - 300);
         if (!vis(bx, POS.order.bldY - 300, 320)) return;
+        ctx.save(); ctx.translate(bx, by + 46); ctx.scale(textBoost, textBoost); ctx.translate(-bx, -(by + 46));
         ctx.fillStyle = "rgba(255,252,245,0.97)"; rr(ctx, bx - 168, by - 46, 336, 92, 18); ctx.fill();
         ctx.strokeStyle = g.order ? "#ffb627" : "#c9b896"; ctx.lineWidth = 4; ctx.stroke();
         ctx.textBaseline = "middle";
         if (g.order) {
             miniIcon(ctx, g.order.item === "cake" ? "cake" : g.order.item === "raw" ? "egg" : "fried", bx - 128, by - 12, 42);
-            ctx.fillStyle = "#5b3a16"; ctx.font = "900 24px 'PingFang SC',sans-serif"; ctx.textAlign = "left";
+            ctx.fillStyle = "#5b3a16"; ctx.font = "900 24px " + FONT_STACK; ctx.textAlign = "left";
             ctx.fillText(`${ITEM_NAMES[g.order.item]} ${g.order.got}/${g.order.need}`, bx - 96, by - 14);
-            ctx.textAlign = "right"; ctx.fillStyle = "#c98a06"; ctx.font = "900 23px sans-serif";
+            ctx.textAlign = "right"; ctx.fillStyle = "#c98a06"; ctx.font = "900 23px " + FONT_STACK;
             ctx.fillText(`🪙${g.order.reward}`, bx + 152, by - 14);
             ctx.textAlign = "center";
             ctx.fillStyle = "rgba(60,35,5,0.3)"; rr(ctx, bx - 146, by + 14, 292, 15, 7); ctx.fill();
             ctx.fillStyle = g.order.tLeft < 25 ? "#e63946" : "#69d58c";
             rr(ctx, bx - 146, by + 14, 292 * clamp(g.order.tLeft / g.order.tMax, 0, 1), 15, 7); ctx.fill();
-            ctx.fillStyle = "#7a4a21"; ctx.font = "900 17px 'PingFang SC',sans-serif";
+            ctx.fillStyle = "#7a4a21"; ctx.font = "900 17px " + FONT_STACK;
             ctx.fillText(`剩 ${Math.ceil(g.order.tLeft)} 秒 · 走进交付圈自动交付`, bx, by + 40);
         } else if (!g.lands.order) {
-            ctx.fillStyle = "#8a6a35"; ctx.font = "900 23px 'PingFang SC',sans-serif";
+            ctx.fillStyle = "#8a6a35"; ctx.font = "900 23px " + FONT_STACK;
             ctx.fillText("🔒 批发订单站", bx, by - 6);
-            ctx.font = "700 17px 'PingFang SC',sans-serif";
+            ctx.font = "700 17px " + FONT_STACK;
             ctx.fillText("解锁后接大额批发订单", bx, by + 26);
         } else {
-            ctx.fillStyle = "#8a6a35"; ctx.font = "900 23px 'PingFang SC',sans-serif";
+            ctx.fillStyle = "#8a6a35"; ctx.font = "900 23px " + FONT_STACK;
             ctx.fillText("📦 等待新订单…", bx, by - 6);
-            ctx.font = "700 17px 'PingFang SC',sans-serif";
+            ctx.font = "700 17px " + FONT_STACK;
             ctx.fillText("生鸡蛋 / 煎蛋 / 蛋糕大额批发", bx, by + 26);
         }
         ctx.textBaseline = "alphabetic";
+        ctx.restore();
     });
     /* 钱堆 */
     if (g.moneyPile > 0) add(POS.cashier.moneyY + 20, () => {
@@ -3777,11 +3796,13 @@ function draw(ctx, g, viewW, viewH, dpr) {
             ctx.fillStyle = "#8b5e10"; ctx.fillRect(mx - 14, PY(my + 3) - 72, 28, 9);
             drawCoin(ctx, mx, PY(my + 3) - 38, 12);
         }
+        ctx.save(); ctx.translate(mx, PY(my + 39)); ctx.scale(textBoost, textBoost); ctx.translate(-mx, -PY(my + 39));
         ctx.fillStyle = "rgba(90,55,15,0.9)"; rr(ctx, mx - 60, PY(my + 39) - 16, 120, 32, 16); ctx.fill();
         ctx.strokeStyle = "#ffd93d"; ctx.lineWidth = 2.4; ctx.stroke();
         drawCoin(ctx, mx - 38, PY(my + 39), 10);
-        ctx.fillStyle = "#ffd93d"; ctx.font = "900 21px sans-serif"; ctx.textBaseline = "middle";
+        ctx.fillStyle = "#ffd93d"; ctx.font = "900 21px " + FONT_STACK; ctx.textBaseline = "middle";
         ctx.fillText(`${g.moneyPile}`, mx + 8, PY(my + 39) + 1); ctx.textBaseline = "alphabetic";
+        ctx.restore();
     });
     /* 升级牌（木牌告示） */
     for (const pad of PADS) {
@@ -3791,7 +3812,8 @@ function draw(ctx, g, viewW, viewH, dpr) {
             const paid = g.paid[pad.id] ?? 0;
             const fy = PY(pad.y) + 10;
             const label = pad.label(g);
-            ctx.font = `900 ${label.length > 9 ? 16 : 19}px 'PingFang SC',sans-serif`;
+            ctx.save(); ctx.translate(pad.x, fy); ctx.scale(textBoost, textBoost); ctx.translate(-pad.x, -fy);
+            ctx.font = "900 " + (label.length > 9 ? 16 : 19) + "px " + FONT_STACK;
             const bw = Math.max(118, ctx.measureText(label).width + 58);
             const bh = 62;
             const bobY = Math.sin(g.time * 2 + pad.x * 0.04) * 1.6;
@@ -3811,24 +3833,27 @@ function draw(ctx, g, viewW, viewH, dpr) {
             if (cost !== null) {
                 drawCoin(ctx, pad.x - bw / 2 + 58, top + 45, 9);
                 ctx.fillStyle = afford ? "#2e7d32" : "#c62828";
-                ctx.font = "900 19px sans-serif"; ctx.textAlign = "left";
+                ctx.font = "900 19px " + FONT_STACK; ctx.textAlign = "left";
                 ctx.fillText(`${cost - paid}`, pad.x - bw / 2 + 72, top + 46);
                 ctx.textAlign = "center";
             } else {
-                ctx.fillStyle = "#8a7f68"; ctx.font = "900 15px 'PingFang SC',sans-serif"; ctx.textAlign = "left";
+                ctx.fillStyle = "#8a7f68"; ctx.font = "900 15px " + FONT_STACK; ctx.textAlign = "left";
                 ctx.fillText("暂不可用", pad.x - bw / 2 + 50, top + 45);
                 ctx.textAlign = "center";
             }
             ctx.textBaseline = "alphabetic";
+            ctx.restore();
         });
     }
     add(1920, () => {
         if (!vis(POS.board.x, 1914, 220)) return;
+        ctx.save(); ctx.translate(POS.board.x, PY(1914)); ctx.scale(textBoost, textBoost); ctx.translate(-POS.board.x, -PY(1914));
         ctx.fillStyle = "rgba(90,55,15,0.82)"; rr(ctx, POS.board.x - 118, PY(1914) - 17, 236, 34, 17); ctx.fill();
         miniIcon(ctx, "people", POS.board.x - 88, PY(1914), 28);
-        ctx.fillStyle = "#ffe9a8"; ctx.font = "900 19px 'PingFang SC',sans-serif"; ctx.textBaseline = "middle";
+        ctx.fillStyle = "#ffe9a8"; ctx.font = "900 19px " + FONT_STACK; ctx.textBaseline = "middle";
         ctx.fillText(`升级区 · 员工 ${g.employees.length}/${empMax(g)}`, POS.board.x + 16, PY(1914) + 1);
         ctx.textBaseline = "alphabetic";
+        ctx.restore();
     });
     /* 母鸡 / 小鸡 */
     for (const h of g.hensList) if (vis(h.x, h.y, 80)) add(h.y + 18, () => drawHen(ctx, h, g.time));
@@ -3852,12 +3877,14 @@ function draw(ctx, g, viewW, viewH, dpr) {
             }
             if (c.state === "queue" || c.state === "enter") {
                 const by = PY(c.y) - 112 - (c.vip ? 26 : 0);
+                ctx.save(); ctx.translate(c.x, by + 48); ctx.scale(textBoost, textBoost); ctx.translate(-c.x, -(by + 48));
                 ctx.fillStyle = c.vip ? "rgba(255,243,176,0.98)" : "rgba(255,252,245,0.97)"; rr(ctx, c.x - 36, by, 72, 38, 13); ctx.fill();
                 ctx.strokeStyle = c.vip ? "#c98a06" : "#d9c39a"; ctx.lineWidth = c.vip ? 3.6 : 2.6; ctx.stroke();
                 poly(ctx, [[c.x - 7, by + 37], [c.x + 7, by + 37], [c.x, by + 48]], "rgba(255,252,245,0.97)");
                 drawEggShape(ctx, c.x - 15, by + 19, 12, c.vip && g.lands.bakery ? "cake" : "fried");
-                ctx.fillStyle = "#5b3a16"; ctx.font = "900 21px sans-serif"; ctx.textBaseline = "middle";
+                ctx.fillStyle = "#5b3a16"; ctx.font = "900 21px " + FONT_STACK; ctx.textBaseline = "middle";
                 ctx.fillText(`×${c.want - c.got}`, c.x + 15, by + 20); ctx.textBaseline = "alphabetic";
+                ctx.restore();
                 ctx.fillStyle = "rgba(60,35,5,0.35)"; rr(ctx, c.x - 30, by + 52, 60, 9, 4.5); ctx.fill();
                 ctx.fillStyle = c.patience / c.maxPatience > 0.35 ? "#69d58c" : "#e63946";
                 rr(ctx, c.x - 30, by + 52, 60 * clamp(c.patience / c.maxPatience, 0, 1), 9, 4.5); ctx.fill();
@@ -3879,27 +3906,27 @@ function draw(ctx, g, viewW, viewH, dpr) {
             });
             const stars = "★".repeat(e.lvl);
             const label = `${e.name}·${role.name}`;
-            ctx.font = "900 16px 'PingFang SC',sans-serif";
-            const lw = Math.max(ctx.measureText(label).width, ctx.measureText(stars).width) + 22;
-            const ly = PY(e.y) - 108;
+            ctx.font = fontPx(16);
+            const lw = Math.max(ctx.measureText(label).width, ctx.measureText(stars).width) + 22 * textBoost;
+            const lh = 42 * textBoost, ly = PY(e.y) - 66 - lh;
             ctx.fillStyle = e.unpaid ? "rgba(110,110,110,0.92)" : "rgba(255,250,238,0.96)";
-            rr(ctx, e.x - lw / 2, ly, lw, 42, 13); ctx.fill();
+            rr(ctx, e.x - lw / 2, ly, lw, lh, 13 * textBoost); ctx.fill();
             ctx.strokeStyle = e.unpaid ? "#888" : role.color; ctx.lineWidth = 2.8; ctx.stroke();
             ctx.fillStyle = e.unpaid ? "#fff" : "#5b3a16"; ctx.textBaseline = "middle";
-            ctx.fillText(label, e.x, ly + 14);
-            ctx.fillStyle = "#e8a90c"; ctx.font = "900 14px sans-serif";
-            ctx.fillText(stars, e.x, ly + 32);
+            ctx.fillText(label, e.x, ly + 14 * textBoost);
+            ctx.fillStyle = "#e8a90c"; ctx.font = fontPx(14);
+            ctx.fillText(stars, e.x, ly + 32 * textBoost);
             ctx.textBaseline = "alphabetic";
             if (e.unpaid) drawEmoji(ctx, "💤", e.x + 34, PY(e.y) - 58, 26);
             if (e.bubbleT > 0 && e.bubble) {
-                ctx.font = "900 17px 'PingFang SC',sans-serif";
-                const bw2 = ctx.measureText(e.bubble).width + 26;
-                const byy = PY(e.y) - 152;
-                ctx.fillStyle = "rgba(255,255,255,0.97)"; rr(ctx, e.x - bw2 / 2, byy, bw2, 34, 15); ctx.fill();
+                ctx.font = fontPx(17);
+                const bw2 = ctx.measureText(e.bubble).width + 26 * textBoost;
+                const bh2 = 34 * textBoost, byy = PY(e.y) - 66 - lh - 10 - bh2;
+                ctx.fillStyle = "rgba(255,255,255,0.97)"; rr(ctx, e.x - bw2 / 2, byy, bw2, bh2, 15 * textBoost); ctx.fill();
                 ctx.strokeStyle = "#d9c39a"; ctx.lineWidth = 2.6; ctx.stroke();
-                poly(ctx, [[e.x - 7, byy + 33], [e.x + 7, byy + 33], [e.x, byy + 44]], "rgba(255,255,255,0.97)");
+                poly(ctx, [[e.x - 7, byy + bh2 - 1], [e.x + 7, byy + bh2 - 1], [e.x, byy + bh2 + 11]], "rgba(255,255,255,0.97)");
                 ctx.fillStyle = e.unpaid ? "#c62828" : "#23401f"; ctx.textBaseline = "middle";
-                ctx.fillText(e.bubble, e.x, byy + 18); ctx.textBaseline = "alphabetic";
+                ctx.fillText(e.bubble, e.x, byy + 18 * textBoost); ctx.textBaseline = "alphabetic";
             }
         });
     }
@@ -3927,9 +3954,9 @@ function draw(ctx, g, viewW, viewH, dpr) {
             hat: "straw", pants: "#3a86c4", shoes: "#e63946",
         });
         const label = `${g.basket.length + g.pendingBasket}/${cap(g)}`;
-        ctx.font = "900 20px sans-serif";
+        ctx.font = "900 20px " + FONT_STACK;
         if (label !== headLabelCache) { headLabelCache = label; headLabelW = ctx.measureText(label).width + 52; }
-        const pop = 1 + g.basketBounce * 0.16;
+        const pop = (1 + g.basketBounce * 0.16) * textBoost;
         ctx.save();
         ctx.translate(g.px, PY(g.py) - 100);
         ctx.scale(pop, pop);
@@ -3981,8 +4008,8 @@ function draw(ctx, g, viewW, viewH, dpr) {
         if (f.kind === "coin") {
             drawCoin(ctx, p.x, p.y, f.amount >= 20 ? 17 : 13);
             if (f.amount > 1) {
-                ctx.fillStyle = "#7a4a00"; ctx.font = "900 15px sans-serif";
-                ctx.strokeStyle = "rgba(255,248,220,0.9)"; ctx.lineWidth = 4;
+                ctx.fillStyle = "#7a4a00"; ctx.font = fontPx(15);
+                ctx.strokeStyle = "rgba(255,248,220,0.9)"; ctx.lineWidth = 3; ctx.lineJoin = "round";
                 ctx.strokeText(`${f.amount}`, p.x, p.y - 21);
                 ctx.fillText(`${f.amount}`, p.x, p.y - 21);
             }
@@ -4014,8 +4041,8 @@ function draw(ctx, g, viewW, viewH, dpr) {
         ctx.closePath(); ctx.fill(); ctx.restore();
     }
     ctx.globalAlpha = 1;
-    ctx.font = "900 24px 'PingFang SC',sans-serif";
-    ctx.lineWidth = 6;
+    ctx.font = fontPx(24);
+    ctx.lineWidth = 4.5;
     ctx.strokeStyle = "rgba(90,55,15,0.8)";
     ctx.lineJoin = "round";
     for (const f of g.floaters) {
@@ -4071,7 +4098,7 @@ function draw(ctx, g, viewW, viewH, dpr) {
         zoneRect(3300, 960, 840, 440, "#7c5cbf");
         zoneRect(3300, 1780, 840, 640, "#5b8e7d");
         /* 未解锁区:正常颜色 + 小锁标记 */
-        ctx.font = "10px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.font = "11px " + FONT_STACK; ctx.textAlign = "center"; ctx.textBaseline = "middle";
         for (const z of lockedZones(g))
             ctx.fillText("🔒", mx + (z.x + z.w / 2) * sx, my + (z.y + z.h / 2) * sy);
         ctx.textBaseline = "alphabetic";
@@ -4084,14 +4111,14 @@ function draw(ctx, g, viewW, viewH, dpr) {
         ctx.beginPath(); ctx.arc(mx + g.px * sx, my + g.py * sy, 4.2, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = "#e63946"; ctx.lineWidth = 2; ctx.stroke();
         /* 传送 affordance:地图下方小标签,冷却时显示剩余秒数 */
-        ctx.font = "900 10.5px 'PingFang SC',sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.font = "900 11px " + FONT_STACK; ctx.textAlign = "center"; ctx.textBaseline = "middle";
         ctx.fillStyle = (g.teleportCd || 0) > 0 ? "rgba(255,240,200,0.55)" : "#ffe9a8";
         ctx.fillText((g.teleportCd || 0) > 0 ? `🌀 冷却 ${Math.ceil(g.teleportCd)}s` : "🌀 点区域传送", mx + mw / 2, my + mh + 11);
         /* 关闭徽章:点右上角✕收起小地图(点击判定见 minimapHit) */
         ctx.beginPath(); ctx.arc(mx + mw - 6, my + 6, 11, 0, Math.PI * 2);
         ctx.fillStyle = "rgba(91,58,22,0.92)"; ctx.fill();
         ctx.strokeStyle = "rgba(255,250,238,0.9)"; ctx.lineWidth = 1.8; ctx.stroke();
-        ctx.fillStyle = "#fff3d6"; ctx.font = "900 12px sans-serif";
+        ctx.fillStyle = "#fff3d6"; ctx.font = "900 12px " + FONT_STACK;
         ctx.fillText("✕", mx + mw - 6, my + 6.5);
         ctx.textBaseline = "alphabetic";
         ctx.restore();
@@ -4453,13 +4480,20 @@ function syncCanvasSize() {
   var w = canvas.clientWidth, h = canvas.clientHeight;
   if (!w || !h || (w === frameW && h === frameH)) return;
   frameW = w; frameH = h;
-  var dpr = Math.min(1.5, window.devicePixelRatio || 1);
-  if (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) dpr = Math.min(dpr, 1.25);
-  /* 后备像素总量封顶约 160 万,大屏框也不会过载;DPR 只随框尺寸定,不随画质档位变 */
-  dpr = Math.min(dpr, Math.sqrt(1600000 / (w * h)));
-  frameDpr = Math.max(1, dpr);
-  canvas.width = Math.round(w * frameDpr);
-  canvas.height = Math.round(h * frameDpr);
+  /* 清晰度根源:旧版 DPR 封顶 1.5,手机原生 2.6~3 被压到一半再拉伸,文字必糊。
+     现在跟随原生 DPR 最高 3(低核设备 2.5),手机基本原生分辨率绘制;
+     后备像素总量封顶约 360 万守住流畅,大屏框自动回落。
+     DPR 只随框尺寸定,不随画质档位变,画布不来回重设不闪烁 */
+  var dpr = Math.min(3, window.devicePixelRatio || 1);
+  if (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) dpr = Math.min(dpr, 2.5);
+  dpr = Math.min(dpr, Math.sqrt(3600000 / (w * h)));
+  dpr = Math.max(1, dpr);
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  frameDpr = canvas.width / w; /* 与 backing store 严格一致,ctx 一次缩放到位,不二次拉伸 */
+  /* 静态地面块分辨率跟上实际需要(1×视角相机比例×DPR),变化时才清缓存重建 */
+  var needScale = Math.round(Math.max(1.25, Math.min(1.65, (w / 580) * frameDpr)) * 20) / 20;
+  if (Math.abs(needScale - staticScale) > 0.01) { staticScale = needScale; staticTiles = new Map(); }
 }
 function loop(now) {
   var rawDt = (now - last) / 1000;
