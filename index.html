@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
 <meta name="color-scheme" content="light" />
 <meta name="theme-color" content="#4e9440" />
-<meta name="description" content="鸡蛋大亨：背着筐收鸡蛋、煎鸡蛋、卖给顾客、收钱升级，解锁孵化区，扩建商业区，东边商业带烘焙蛋糕、逛夜市、接批发订单，成为鸡蛋大亨。打开就能玩，进度保存在本机浏览器。" />
+<meta name="description" content="鸡蛋大亨：前期在清爽核心农场收鸡蛋、煎鸡蛋、卖给顾客、收钱升级；累计盈利破万后开放大地图，解锁地皮与东边商业带，烘焙蛋糕、逛夜市、接批发订单。还有每日签到、皮肤和金币转盘，进度保存在本机浏览器。" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🥚%3C/text%3E%3C/svg%3E" />
 <title>鸡蛋大亨</title>
 <style>
@@ -488,6 +488,122 @@
   }
   @media (max-width: 340px) { .store-grid { grid-template-columns: 1fr; } }
   @media (prefers-reduced-motion: reduce) { .panel-toast.show, .up-card.flash { animation: none; } }
+
+  /* ===== 开始游戏首页 ===== */
+  .home-screen {
+    position: absolute; inset: 0; z-index: 9; display: none; overflow-y: auto;
+    background: linear-gradient(180deg, #8fd3f4 0%, #cdeffd 34%, #a8dd8e 62%, #63b04e 100%);
+    padding: calc(14px + var(--safe-t)) calc(14px + var(--safe-r)) calc(22px + var(--safe-b)) calc(14px + var(--safe-l));
+    touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  }
+  .home-screen.show { display: block; }
+  .home-inner { max-width: 560px; margin: 0 auto; }
+  .home-logo { text-align: center; margin-top: 2px; }
+  .home-logo .logo-egg {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 74px; height: 74px; border-radius: 50% 50% 50% 50% / 58% 58% 42% 42%;
+    background: linear-gradient(180deg, #fffdf4, #ffeec2); border: 3.5px solid #a9744f;
+    font-size: 40px; box-shadow: 0 5px 0 rgba(110,69,23,.5), 0 14px 28px rgba(46,74,28,.35);
+  }
+  .home-logo h1 {
+    margin: 6px 0 0; font-size: clamp(42px, 11vw, 62px); font-weight: 900; letter-spacing: .04em;
+    color: #fffaf0; line-height: 1.12;
+    text-shadow: 0 3px 0 #c96a1e, 0 6px 0 rgba(110,69,23,.55), 0 12px 26px rgba(46,74,28,.45);
+  }
+  .home-logo p { margin: 4px 0 0; font-size: 15px; font-weight: 900; color: #2e5b24; letter-spacing: .18em; }
+  .home-scene {
+    margin-top: 14px; border-radius: 26px; overflow: hidden; border: 3.5px solid rgba(169,116,79,.9);
+    box-shadow: 0 6px 0 rgba(110,69,23,.45), 0 18px 38px rgba(46,74,28,.35); background: #bfe9f7;
+  }
+  .home-scene svg { display: block; width: 100%; height: auto; }
+  .home-progress {
+    margin-top: 14px; display: flex; align-items: center; gap: 12px;
+    background: linear-gradient(180deg, rgba(255,250,240,.97), rgba(255,237,201,.97));
+    border: 2.5px solid #a9744f; border-radius: 20px; padding: 10px 14px;
+    box-shadow: 0 4px 0 rgba(110,69,23,.5);
+  }
+  .home-progress canvas { flex: none; width: 62px; height: 76px; }
+  .home-progress .hp-main { flex: 1; min-width: 0; }
+  .home-progress .hp-title { font-size: 16px; font-weight: 900; color: #7a4a16; line-height: 1.4; overflow-wrap: break-word; }
+  .home-progress .hp-sub { margin-top: 2px; font-size: 13.5px; font-weight: 800; color: #8a6a35; line-height: 1.6; overflow-wrap: break-word; }
+  .home-start {
+    margin-top: 14px; width: 100%; min-height: 68px; border-radius: 22px; cursor: pointer;
+    border: 3px solid #c98a06; font-family: inherit; font-size: 26px; font-weight: 900; letter-spacing: .06em;
+    color: #7a4a00; background: linear-gradient(180deg, #ffe873, #ffb627);
+    box-shadow: 0 6px 0 rgba(160,105,10,.75), 0 16px 32px rgba(46,74,28,.4);
+    padding: 10px 14px; line-height: 1.3;
+  }
+  .home-start:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(160,105,10,.75); }
+  .home-entries { margin-top: 14px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .home-entry {
+    position: relative; min-height: 78px; border-radius: 19px; cursor: pointer; font-family: inherit;
+    border: 2.5px solid #a9744f; background: linear-gradient(180deg, #fffaf0, #ffedc9); color: #5b3a16;
+    box-shadow: 0 4px 0 rgba(110,69,23,.5); padding: 8px 4px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  }
+  .home-entry:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(110,69,23,.5); }
+  .home-entry .he-icon { font-size: 27px; line-height: 1.15; }
+  .home-entry .he-label { font-size: 14.5px; font-weight: 900; line-height: 1.25; white-space: nowrap; }
+  .home-entry .he-sub { font-size: 11.5px; font-weight: 800; color: #a07c46; line-height: 1.25; white-space: nowrap; }
+  .red-dot {
+    position: absolute; top: -6px; right: -4px; min-width: 21px; height: 21px; padding: 0 5px;
+    border-radius: 999px; background: #e63946; color: #fff; border: 2.5px solid #fffaf0;
+    font-size: 12px; font-weight: 900; line-height: 17px; text-align: center; display: none;
+    box-shadow: 0 3px 8px rgba(60,35,5,.4); pointer-events: none;
+  }
+  .red-dot.show { display: block; }
+  .home-note { margin: 12px 4px 0; text-align: center; font-size: 13px; font-weight: 800; color: #2e5b24; line-height: 1.65; overflow-wrap: break-word; }
+  @media (max-width: 380px) {
+    .home-entries { gap: 7px; }
+    .home-entry { min-height: 72px; border-radius: 16px; }
+    .home-entry .he-icon { font-size: 24px; }
+    .home-entry .he-label { font-size: 13.5px; }
+    .home-start { font-size: 23px; min-height: 62px; }
+  }
+  /* ===== 签到 / 转盘 / 皮肤 ===== */
+  .sign-grid { margin-top: 14px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+  .sign-day {
+    border: 2.5px solid #e3d0a8; border-radius: 17px; padding: 10px 4px 9px; text-align: center;
+    background: linear-gradient(180deg, #ffffff, #fff8ea); color: #8a6a35;
+  }
+  .sign-day .sd-day { font-size: 12.5px; font-weight: 900; line-height: 1.3; }
+  .sign-day .sd-icon { font-size: 26px; line-height: 1.35; }
+  .sign-day .sd-reward { font-size: 12.5px; font-weight: 900; line-height: 1.45; overflow-wrap: break-word; }
+  .sign-day.claimed { opacity: .58; background: linear-gradient(180deg, #e4f6da, #cdeedd); border-color: #7fb069; }
+  .sign-day.today { border-color: #c98a06; background: linear-gradient(180deg, #fff3b0, #ffd93d); color: #7a4a00; box-shadow: 0 3px 0 rgba(160,105,10,.55); }
+  .sign-day.big { grid-column: span 2; }
+  .wheel-wrap { position: relative; width: min(258px, 72vw); margin: 12px auto 2px; }
+  .wheel-wrap svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 10px 20px rgba(60,35,5,.35)); }
+  #wheelSvg { transition: transform 4.2s cubic-bezier(.12,.8,.08,1); transform-origin: 50% 50%; }
+  .wheel-pointer {
+    position: absolute; left: 50%; top: -8px; transform: translateX(-50%); z-index: 2;
+    width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent;
+    border-top: 26px solid #e63946; filter: drop-shadow(0 3px 3px rgba(60,35,5,.4));
+  }
+  .prize-list { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 7px 12px; }
+  .prize-list .pz { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 800; color: #5b3a16; line-height: 1.45; min-width: 0; }
+  .prize-list .pz i { flex: none; width: 13px; height: 13px; border-radius: 4px; border: 1.5px solid rgba(90,55,15,.45); }
+  .prize-list .pz b { margin-left: auto; white-space: nowrap; color: #d96c1e; }
+  .skin-grid { margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+  .skin-card {
+    border: 2.5px solid #e3d0a8; border-radius: 19px; padding: 11px 10px 12px; text-align: center;
+    background: linear-gradient(180deg, #ffffff, #fff8ea);
+  }
+  .skin-card.on { border-color: #4f9a3e; background: linear-gradient(180deg, #e4f6da, #f4fbef); box-shadow: 0 3px 0 rgba(70,140,60,.5); }
+  .skin-card canvas { width: 76px; height: 92px; }
+  .skin-card .sk-name { font-size: 16px; font-weight: 900; color: #4a3319; line-height: 1.4; }
+  .skin-card .sk-desc { margin-top: 2px; font-size: 12.5px; font-weight: 700; color: #8a6a35; line-height: 1.55; overflow-wrap: break-word; }
+  .skin-card .sk-btn {
+    margin-top: 9px; width: 100%; min-height: 44px; border-radius: 14px; cursor: pointer; font-family: inherit;
+    border: 2.5px solid #c98a06; background: linear-gradient(180deg, #ffe873, #ffb627); color: #7a4a00;
+    font-size: 15px; font-weight: 900; box-shadow: 0 3px 0 rgba(160,105,10,.6); padding: 6px 8px; line-height: 1.35;
+  }
+  .skin-card .sk-btn:active { transform: translateY(2px); box-shadow: none; }
+  .skin-card .sk-btn:disabled { background: #eee4cd; border-color: #d8cbb0; color: #a39478; box-shadow: none; cursor: default; }
+  .skin-card.on .sk-btn:disabled { background: linear-gradient(180deg, #7cc95e, #4f9a3e); border-color: #3c7a30; color: #fff; }
+  @media (max-width: 380px) { .prize-list { grid-template-columns: 1fr; } .sign-grid { gap: 7px; } }
+  @media (prefers-reduced-motion: reduce) { #wheelSvg { transition: none; } }
+  #signOverlay, #wheelOverlay, #skinOverlay { padding-bottom: calc(14px + var(--safe-b)); }
 </style>
 </head>
 <body>
@@ -495,7 +611,9 @@
   <canvas id="cv" aria-label="鸡蛋大亨游戏画面：在画面任意处按住拖动或用 WASD 移动小人，走进发光圈自动收蛋、煎蛋、卖蛋、收钱"></canvas>
 
   <div class="hud-top" id="hudTop">
+    <button type="button" class="pill" id="btnHome" aria-label="返回首页">🏠 首页</button>
     <span class="pill coins" id="hudCoins">🪙 0</span>
+    <span class="pill" id="hudExpand">🗺️ 扩图 0/10000</span>
     <span class="pill" id="hudBasket">🧺 0/5</span>
     <span class="pill" id="hudHens">🐔 2 只</span>
     <span class="pill" id="hudComm">🏪 路边小摊</span>
@@ -538,6 +656,8 @@
         <h2>⚙️ 设置</h2>
         <button type="button" class="settings-x" id="btnSettingsX" aria-label="关闭设置">✕</button>
       </div>
+      <button type="button" class="secondary" id="btnSettingsHome">🏠 返回首页</button>
+      <button type="button" class="secondary" id="btnSettingsSkin">👕 换皮肤（签到 / 转盘获得）</button>
       <section class="settings-section" aria-labelledby="soundTitle">
         <h3 id="soundTitle">🔊 声音设置</h3>
         <div class="sound-card">
@@ -560,25 +680,29 @@
       <section class="settings-section" aria-labelledby="howtoTitle">
         <h3 id="howtoTitle">🥚 玩法介绍</h3>
       <ol>
-        <li><b>移动</b>：手机或鼠标在画面<b>任意空白处按住拖动</b>，透明摇杆圈会在手指处出现、内圈跟随手指，松手消失停下；电脑也可用 WASD / 方向键。整张地图<b>自由行走、没有任何屏蔽阻挡</b>：所有区域、建筑、桌椅、树木、招牌全部不挡路，可以任意直线穿行，不用只走小路。<b>未解锁区域也能直接走进去看</b>——建筑和地面都已建好、正常显示，边界有一圈金色虚线光圈和花坛边，入口木牌写着区域名和解锁价格；只是<b>能进不能用</b>，功能和加成要解锁后才启用。唯一限制是不能走出地图最外边界。</li>
+        <li>🏠 <b>首页</b>：打开游戏先到首页，看进度点「开始/继续游戏」进农场；每日签到、金币转盘、皮肤衣柜、设置都在首页。游戏里点顶部「🏠 首页」或设置里的「返回首页」可随时回首页，进度自动保存，首页时经营暂停、双倍/移速计时不白耗。</li>
+        <li>🗺️ <b>分阶段地图</b>：前期只有清爽的<b>核心小地图</b>——西北鸡舍收蛋、中部暂存箱+煎蛋区、东南商业区售卖收银、东北孵化区，升级只用底部「⬆️升级」按钮，不挤不乱。顶部「🗺️ 扩图 x/10000」是进度：<b>累计盈利（赚到的金币总数，不是当前余额）满 10000</b>，庆祝弹窗后开放外围大地图——扩建鸡舍/美食广场/员工宿舍/金蛋牧场、西南升级区和东边商业带（烘焙坊/夜市/订单站）全部出现，各地皮仍按原价逐个解锁购买。老存档累计盈利已满或已解锁过外围地皮的直接大地图。</li>
+        <li><b>移动</b>：手机或鼠标在画面<b>任意空白处按住拖动</b>，透明摇杆圈会在手指处出现、内圈跟随手指，松手消失停下；电脑也可用 WASD / 方向键。当前开放的地图内<b>自由行走、没有任何屏蔽阻挡</b>，建筑桌椅树木招牌都不挡路。扩图后未解锁地皮也能走进去看（金色光圈+入口木牌写价格），只是<b>能进不能用</b>，解锁后功能才启用。唯一限制是不能走出当前地图边界。</li>
         <li>🏃 <b>疾跑</b>：把摇杆内圈推满到外圈边缘（圈变金色）、电脑按住 Shift，速度 ×1.6，脚下扬尘带速度线，赶路不用慢慢走。</li>
-        <li>🗺️ <b>小地图与快速传送</b>：小地图默认收起，只显示底部的🗺️地图按钮，不遮挡画面；点🗺️展开小地图，再点一次按钮或点小地图右上角的✕收起，展开/收起状态会记住。展开时点小地图上的任意区域，直接传送到该区域入口（2 秒冷却，光圈动画）；未解锁区域也能传到入口进去看，只是功能仍未启用，解锁后才能用。</li>
+        <li>🗺️ <b>小地图与快速传送</b>：小地图默认收起，点底部🗺️展开、再点或点右上角✕收起，状态会记住。前期小地图只显示核心四区，扩图后显示全图；点任意区域色块直接传送到该区域入口（2 秒冷却）。</li>
         <li><b>视角缩放</b>：手机双指捏合、电脑滚轮，或点右侧竖排的「+ / −」小按钮（可长按，中间显示当前百分比），在 40%–180% 之间缩放；双击画面恢复 100%。缩到最小能总览大半张大地图，放到最大看清细节。视角倍率会自动记住，下次打开恢复。画面铺满全屏，长屏上下、横屏左右自动多看一点地图，不拉伸变形。底部只有升级、任务、设置、地图四个按钮，员工在顶部、缩放在右侧。</li>
         <li><b>不用点按钮</b>：走进地面的发光圈就自动干活，走出来就停。</li>
         <li>🐔 鸡舍收蛋进背筐 → 📦 把生蛋放进<b>暂存箱</b>，煎蛋区<b>自动下锅煎蛋</b>（不用站在圈里），煎好自动上出餐台 → 去出餐台取煎蛋 → 🏪 商业区放上柜台卖给顾客 → 🪙 收银台收钱。站在煎蛋圈里可以让煎蛋加速 ×1.5，也可以把背筐生蛋直接下锅，但都不是必需。</li>
         <li>🎯 <b>新手引导</b>：左上任务条按收蛋→煎蛋→卖蛋→收钱→升级背筐→解锁孵化区→雇员工→扩建商业一步步带你，脚下红箭头指路、任务条写清进度（如收蛋 3/5）；金币不够买下一步时，箭头会先指你去卖蛋攒钱，不用在牌子前干等。走完核心引导发一次性大奖：<b>金币 +500、双倍收益 5 分钟</b>（卖蛋/蛋糕/小费/订单收入翻倍）。点任务条「跳过引导」可跳过自由经营，但不发完成大奖；老存档已走完的不会重复引导和发奖。</li>
         <li>📦 <b>暂存箱</b>（煎蛋区西北角）：把背筐里的生鸡蛋（金鸡蛋也可以）背进暂存箱的发光圈自动存入（上限 60 个，满了会提示、蛋不会丢）。<b>只要暂存箱里有生蛋、锅空闲，煎蛋区就自动下锅</b>，人物走远也照常煎，煎好自动上出餐台，循环到暂存箱没蛋或出餐台满（20 个）为止；出餐台取走后自动继续。想留着孵化或烤蛋糕的蛋别放暂存箱，背在筐里带过去。</li>
-        <li>⬆️ <b>升级</b>：点底部金色「⬆️升级」按钮打开升级面板，背筐、鞋子、鸡舍、煎蛋区、孵化区、商业扩建、招聘、培训 8 项都在里面，金币够点按钮立刻升级，不用再跑去西南升级区。地图西南的升级牌保留着，走过去站牌上也能升级，价格一样、已付金额和面板互通（在牌子上付了一部分，面板只收剩余）。</li>
+        <li>⬆️ <b>升级</b>：点底部金色「⬆️升级」按钮打开升级面板，背筐、鞋子、鸡舍、煎蛋区、孵化区、商业扩建、招聘、培训 8 项都在里面，金币够点按钮立刻升级。前期地图上没有升级牌、就用这个按钮；盈利破万扩图后西南升级区和地图升级牌出现，站牌上也能升级，价格一样、已付金额和面板互通。</li>
         <li>📋 <b>任务</b>：点底部「📋任务」按钮，里面有三个页签——<b>每日任务</b>（每天 3 个，如卖煎蛋、收金币，完成领金币，每日重置）、<b>成就</b>（累计卖蛋、解锁地皮、雇满员工等里程碑，达成领一次奖）、<b>仓库</b>（背筐、暂存箱、出餐台、柜台等库存一目了然）。有奖励可领时按钮上会出现红色数字提醒。</li>
-        <li>🗺️ <b>大地图</b>：鸡舍在西北、孵化区在东北、煎蛋区在中部、商业区在东南，西南是升级区，东边新开一条<b>商业带</b>（烘焙坊、夜市小吃街、批发订单站），主路相连、路牌指引，点底部🗺️地图按钮展开小地图看全图位置。</li>
-        <li>🏞️ <b>解锁地皮</b>：地图四周有 4 块地皮，建筑都已建好正常显示，未解锁时边界有金色光圈围着、<b>能进不能用</b>（功能和加成不生效）；走进去或走到附近会提示名称、解锁价格和差额，站在解锁牌上、金币够时自动扣钱解锁（解锁后光圈消散、功能启用），金币不够只提示差额不扣钱：北边<b>扩建鸡舍</b>（600，母鸡上限+6、鸡窝+20）、东边<b>美食广场</b>（1000，顾客更多、售价+10%）、西边<b>员工宿舍</b>（1500，员工上限+2、工资-20%）、南边<b>金蛋牧场</b>（2500，孵化位+2、金母鸡和金鸡蛋更常见）。</li>
+        <li>🏞️ <b>解锁地皮（扩图后）</b>：大地图四周有 4 块地皮，未解锁时金色光圈围着、能进不能用；站在解锁牌上、金币够时自动扣钱解锁，不够只提示差额：北边<b>扩建鸡舍</b>（600，母鸡上限+6、鸡窝+20）、东边<b>美食广场</b>（1000，顾客更多、售价+10%）、西边<b>员工宿舍</b>（1500，员工上限+2、工资-20%）、南边<b>金蛋牧场</b>（2500，孵化位+2、金母鸡和金鸡蛋更常见）。</li>
         <li>👥 <b>雇佣员工</b>：在「⬆️升级」面板点招聘，花 200 金币雇第一名员工（之后每次 ×1.8，商业区扩建一级上限 +1，解锁员工宿舍再 +2，最多 8 名），培训也在升级面板。点顶部「👥员工」按钮打开面板，随时切换岗位。</li>
         <li>岗位：🧺收蛋员搬蛋进暂存箱（自动煎蛋）、🍳煎蛋员守锅加速自动煎蛋并提高完美率、🚶送餐员送煎蛋上柜台、🛎️售货员让顾客买更快更耐心、💰收银员自动收钱、🐣孵化员（解锁孵化区后）搬蛋孵化。员工每 60 秒领一次工资（5 金币 × 等级），金币不够会停工，攒够自动恢复。</li>
         <li>东北孵化区未解锁时同样有金色光圈围着、能进不能用（玻璃穹顶和孵化器都看得见，但不能孵化），站在它南边的解锁牌上花 100 金币解锁后才能孵：生鸡蛋孵成小鸡长大下蛋，鸡群越滚越大；金母鸡还能下金鸡蛋，煎好卖 75 金币！</li>
         <li>生鸡蛋 2 金币、煎蛋 6 金币、完美煎蛋 15 金币。扩建到早餐摊后生鸡蛋也能直接卖。</li>
-        <li>🎂 <b>东边商业带</b>（后期目标，未解锁时建筑正常显示、金色光圈围着，能进不能用，走进去有提示，站解锁牌够钱自动解锁、解锁后功能才启用）：<b>烘焙坊</b> 3000——生鸡蛋烤成蛋糕（约 9 秒），蛋糕卖 18 金币（煎蛋 3 倍），金蛋糕 150；走进烘焙区自动放蛋、去取蛋糕台取蛋糕、上柜台卖。<b>夜市小吃街</b> 5000——每 3 分钟开 60 秒夜市（傍晚色调、灯串亮起、顶部倒计时），夜市期间顾客明显增多、售价 +50%；平时夜市柜台也能正常卖煎蛋和蛋糕。<b>批发订单站</b> 8000——随机大额订单（生鸡蛋/煎蛋/蛋糕，限时 2 分钟），走进交付区自动交付背筐和库存里的货，完成有大额奖励+时间奖金，超时自动刷新不惩罚。</li>
-        <li>👑 <b>VIP 顾客</b>偶尔出现（金色衣服+皇冠）：买得更多、优先买蛋糕等贵货，还额外给 50% 小费。新员工岗位：🎂烘焙员（搬蛋烤蛋糕、取蛋糕上架）、📦订单员（搬货去订单站交付），解锁对应地皮后在员工面板可选。</li>
-        <li>⚙️ <b>设置</b>：点底部的⚙️设置按钮打开设置面板，音效开关、音量调节和这份玩法介绍都在里面；声音设置会自动记住。</li>
+        <li>🎂 <b>东边商业带</b>（盈利破万扩图后出现；未解锁时金色光圈围着、能进不能用，站解锁牌够钱自动解锁）：<b>烘焙坊</b> 3000——生鸡蛋烤成蛋糕（约 9 秒），蛋糕卖 18 金币（煎蛋 3 倍），金蛋糕 150；走进烘焙区自动放蛋、去取蛋糕台取蛋糕、上柜台卖。<b>夜市小吃街</b> 5000——每 3 分钟开 60 秒夜市（傍晚色调、灯串亮起、顶部倒计时），夜市期间顾客明显增多、售价 +50%；平时夜市柜台也能正常卖煎蛋和蛋糕。<b>批发订单站</b> 8000——随机大额订单（生鸡蛋/煎蛋/蛋糕，限时 2 分钟），走进交付区自动交付背筐和库存里的货，完成有大额奖励+时间奖金，超时自动刷新不惩罚。</li>
+        <li>👑 <b>VIP 顾客</b>偶尔出现（金色衣服+皇冠）：买得更多、优先买蛋糕等贵货，还额外给 50% 小费。扩图后新员工岗位：🎂烘焙员、📦订单员，解锁对应地皮后在员工面板可选；前期员工面板只显示核心岗位。</li>
+        <li>📅 <b>每日签到</b>（首页入口，红点提示可签）：连续 7 天一轮，第 1-6 天金币/双倍收益/移速+30%，第 7 天大奖<b>节日农夫皮肤</b>；每天只能签 1 次（按本机日期记录防重复领），<b>断签重置回第 1 天、不补签</b>，领完一轮下一轮重新开始。</li>
+        <li>🎡 <b>金币转盘</b>（首页入口）：200 金币转 1 次，概率在转盘面板明示（谢谢参与 20%、金币 100/300/800、双倍收益、移速、皮肤碎片、随机皮肤 1%），奖品都是游戏内道具、无现金无实物，转动停格后发奖。</li>
+        <li>👕 <b>皮肤</b>：默认农夫、金色大亨、厨师、太空人、节日农夫共 5 款，签到/转盘/碎片兑换（5 碎片换 1 款）获得；在首页皮肤衣柜或设置里换装，游戏里人物立刻变装，存档记住已拥有和当前皮肤。</li>
+        <li>⚙️ <b>设置</b>：首页或底部⚙️打开设置面板，返回首页、换皮肤、音效开关、音量调节和这份玩法介绍都在里面；声音设置会自动记住。底部始终只有升级、任务、设置、地图四个按钮。</li>
         <li>进度自动保存在这台设备的浏览器里，关掉页面下次打开接着玩。</li>
       </ol>
       </section>
@@ -643,6 +767,155 @@
     </div>
   </div>
 
+  <!-- 开始游戏首页:打开先到这里,点开始进游戏;游戏内点顶部🏠或设置里返回 -->
+  <div class="home-screen show" id="homeScreen" role="dialog" aria-label="鸡蛋大亨首页">
+    <div class="home-inner">
+      <div class="home-logo">
+        <span class="logo-egg" aria-hidden="true">🥚</span>
+        <h1>鸡蛋大亨</h1>
+        <p>收鸡蛋 · 煎鸡蛋 · 卖遍全城</p>
+      </div>
+      <div class="home-scene" aria-hidden="true">
+        <svg viewBox="0 0 560 250" role="img" aria-label="农场插画">
+          <rect width="560" height="250" fill="#bfe9f7"/>
+          <circle cx="486" cy="46" r="30" fill="#ffd93d"/>
+          <circle cx="486" cy="46" r="42" fill="rgba(255,217,61,.28)"/>
+          <g fill="#ffffff" opacity=".92">
+            <ellipse cx="92" cy="46" rx="46" ry="17"/><ellipse cx="126" cy="38" rx="34" ry="15"/>
+            <ellipse cx="330" cy="34" rx="40" ry="14"/><ellipse cx="360" cy="27" rx="28" ry="12"/>
+          </g>
+          <path d="M0 168 Q140 108 300 152 T560 140 V250 H0 Z" fill="#8fd06e"/>
+          <path d="M0 198 Q180 152 360 188 T560 184 V250 H0 Z" fill="#63b04e"/>
+          <!-- 谷仓 -->
+          <g>
+            <rect x="196" y="118" width="150" height="96" fill="#c94f42"/>
+            <rect x="196" y="118" width="150" height="96" fill="none" stroke="#8e2f26" stroke-width="4"/>
+            <path d="M182 122 L271 62 L360 122 Z" fill="#8e2f26"/>
+            <path d="M196 118 L271 70 L346 118 Z" fill="#e8e2d4"/>
+            <rect x="246" y="152" width="52" height="62" fill="#7c3a2d"/>
+            <path d="M246 152 L298 214 M298 152 L246 214" stroke="#e8e2d4" stroke-width="5"/>
+            <rect x="256" y="96" width="30" height="28" fill="#fff3c4" stroke="#8e2f26" stroke-width="4"/>
+            <circle cx="271" cy="84" r="9" fill="#ffd93d" stroke="#c98a06" stroke-width="3"/>
+          </g>
+          <!-- 筒仓 -->
+          <g>
+            <rect x="366" y="92" width="44" height="122" rx="8" fill="#dfe7ec"/>
+            <path d="M366 100 Q388 66 410 100 Z" fill="#9fb4c0"/>
+            <path d="M366 132 H410 M366 164 H410 M366 196 H410" stroke="#b9c9d2" stroke-width="4"/>
+          </g>
+          <!-- 树 -->
+          <g>
+            <rect x="118" y="150" width="13" height="52" rx="5" fill="#8b5e34"/>
+            <circle cx="124" cy="122" r="42" fill="#4f9a3e"/>
+            <circle cx="96" cy="140" r="28" fill="#63b04e"/>
+            <circle cx="152" cy="140" r="28" fill="#57ab63"/>
+            <circle cx="108" cy="116" r="6" fill="#e63946"/><circle cx="140" cy="132" r="6" fill="#e63946"/><circle cx="124" cy="146" r="6" fill="#ffd93d"/>
+          </g>
+          <!-- 栅栏 -->
+          <g stroke="#a9744f" stroke-width="6" stroke-linecap="round">
+            <path d="M16 216 H176 M392 216 H544"/>
+          </g>
+          <g fill="#c98a4b">
+            <rect x="28" y="196" width="10" height="38" rx="3"/><rect x="74" y="196" width="10" height="38" rx="3"/>
+            <rect x="120" y="196" width="10" height="38" rx="3"/><rect x="164" y="196" width="10" height="38" rx="3"/>
+            <rect x="404" y="196" width="10" height="38" rx="3"/><rect x="452" y="196" width="10" height="38" rx="3"/>
+            <rect x="500" y="196" width="10" height="38" rx="3"/>
+          </g>
+          <!-- 母鸡与鸡蛋 -->
+          <g>
+            <ellipse cx="468" cy="196" rx="27" ry="21" fill="#ffffff"/>
+            <circle cx="492" cy="178" r="13" fill="#ffffff"/>
+            <circle cx="486" cy="164" r="6" fill="#e63946"/><circle cx="494" cy="162" r="7" fill="#e63946"/><circle cx="502" cy="165" r="6" fill="#e63946"/>
+            <path d="M504 178 L520 183 L504 188 Z" fill="#f59e0b"/>
+            <circle cx="495" cy="176" r="2.6" fill="#222"/>
+            <ellipse cx="462" cy="198" rx="15" ry="9" fill="#efe4d2"/>
+            <path d="M458 216 v10 M478 216 v10" stroke="#e08a1e" stroke-width="4" stroke-linecap="round"/>
+            <ellipse cx="428" cy="222" rx="11" ry="14" fill="#fff8ea" stroke="#e3d0a8" stroke-width="2.5"/>
+            <ellipse cx="104" cy="226" rx="11" ry="14" fill="#fff8ea" stroke="#e3d0a8" stroke-width="2.5"/>
+            <ellipse cx="132" cy="230" rx="9" ry="12" fill="#ffe873" stroke="#e0aa2e" stroke-width="2.5"/>
+          </g>
+          <path d="M238 250 Q271 222 304 250 Z" fill="#dcbd84"/>
+        </svg>
+      </div>
+      <div class="home-progress">
+        <canvas id="homePlayer" width="124" height="152" aria-hidden="true"></canvas>
+        <div class="hp-main">
+          <div class="hp-title" id="homeProgressTitle">新农场开张！</div>
+          <div class="hp-sub" id="homeProgressSub">从收第一筐鸡蛋开始，累计盈利破万开放大地图。</div>
+        </div>
+      </div>
+      <button type="button" class="home-start" id="btnStartGame">▶ 开始游戏</button>
+      <div class="home-entries">
+        <button type="button" class="home-entry" id="btnHomeSign" aria-label="打开每日签到">
+          <span class="he-icon" aria-hidden="true">📅</span><span class="he-label">每日签到</span>
+          <span class="he-sub" id="homeSignSub">7天领皮肤</span>
+          <span class="red-dot" id="signDot" aria-hidden="true">!</span>
+        </button>
+        <button type="button" class="home-entry" id="btnHomeWheel" aria-label="打开金币转盘">
+          <span class="he-icon" aria-hidden="true">🎡</span><span class="he-label">金币转盘</span>
+          <span class="he-sub">200金币/次</span>
+        </button>
+        <button type="button" class="home-entry" id="btnHomeSkin" aria-label="打开皮肤衣柜">
+          <span class="he-icon" aria-hidden="true">👕</span><span class="he-label">皮肤衣柜</span>
+          <span class="he-sub" id="homeSkinSub">默认农夫</span>
+        </button>
+        <button type="button" class="home-entry" id="btnHomeSettings" aria-label="打开设置">
+          <span class="he-icon" aria-hidden="true">⚙️</span><span class="he-label">设置</span>
+          <span class="he-sub">声音·玩法</span>
+        </button>
+      </div>
+      <p class="home-note" id="homeNote">前期核心农场清清爽爽：鸡舍、煎蛋、售卖、孵化。<br>累计盈利满 10000 金币，开放外围大地图！</p>
+    </div>
+  </div>
+
+  <div class="overlay" id="signOverlay" role="dialog" aria-modal="true" aria-label="每日签到">
+    <div class="dialog">
+      <div class="settings-head">
+        <h2>📅 每日签到</h2>
+        <button type="button" class="settings-x" id="btnSignX" aria-label="关闭签到">✕</button>
+      </div>
+      <div class="panel-sub"><span class="coins-now" id="signCoins">🪙 0</span><span id="signStatus">连续签到 7 天一轮，第 7 天大奖皮肤！</span></div>
+      <div class="sign-grid" id="signGrid"></div>
+      <div class="panel-toast" id="signToast" role="status"></div>
+      <button type="button" class="primary" id="btnSignClaim">今日签到领奖</button>
+      <p class="settings-note">规则：每天只能签到 1 次（按本机日期记录，重复打开不能重复领）；连续签到按第 1→7 天领奖，领完第 7 天后下一轮从第 1 天重新开始；<b>断签（漏签一天）进度重置回第 1 天</b>，暂不支持补签，所以记得天天来。双倍收益/移速奖励领取后立即计时，进游戏生效。</p>
+      <button type="button" class="secondary" id="btnSignClose">关闭</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="wheelOverlay" role="dialog" aria-modal="true" aria-label="金币转盘">
+    <div class="dialog">
+      <div class="settings-head">
+        <h2>🎡 金币转盘</h2>
+        <button type="button" class="settings-x" id="btnWheelX" aria-label="关闭转盘">✕</button>
+      </div>
+      <div class="panel-sub"><span class="coins-now" id="wheelCoins">🪙 0</span><span>200 金币转 1 次，奖品都是游戏内道具，没有现金和实物。</span></div>
+      <div class="wheel-wrap">
+        <div class="wheel-pointer" aria-hidden="true"></div>
+        <div id="wheelSvgWrap"></div>
+      </div>
+      <div class="panel-toast" id="wheelToast" role="status"></div>
+      <button type="button" class="primary" id="btnWheelSpin">🎡 转一次（200🪙）</button>
+      <div class="prize-list" id="wheelPrizes"></div>
+      <p class="settings-note">概率如上明示（合计 100%），每次独立随机；皮肤奖为随机一款未拥有的转盘皮肤（金色大亨/厨师/太空人），已集齐则改发 800 金币；皮肤碎片集满 5 个可在皮肤衣柜兑换一款皮肤。</p>
+      <button type="button" class="secondary" id="btnWheelClose">关闭</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="skinOverlay" role="dialog" aria-modal="true" aria-label="皮肤衣柜">
+    <div class="dialog settings-dialog">
+      <div class="settings-head">
+        <h2>👕 皮肤衣柜</h2>
+        <button type="button" class="settings-x" id="btnSkinX" aria-label="关闭皮肤衣柜">✕</button>
+      </div>
+      <div class="panel-sub"><span class="coins-now" id="skinShards">🧩 碎片 0/5</span><span>换装立刻生效，游戏里的人物马上变装，存档会记住。</span></div>
+      <div class="panel-toast" id="skinToast" role="status"></div>
+      <div class="skin-grid" id="skinGrid"></div>
+      <button type="button" class="primary" id="btnShardExchange">🧩 5 个碎片兑换一款皮肤</button>
+      <button type="button" class="secondary" id="btnSkinClose">关闭</button>
+    </div>
+  </div>
+
 </div>
 
 <script>
@@ -650,7 +923,151 @@
 /* ================= 鸡蛋大亨（纯前端单页版） =================
    全部逻辑在浏览器运行，进度存 localStorage。
    导出为单个 HTML 放到任意静态托管（GitHub Pages 等）即可游玩。 */
-const WORLD_W = 4400, WORLD_H = 2620; /* 东扩商业带:烘焙坊/夜市/批发订单站,区域拉开不挤 */
+const WORLD_W = 4400, WORLD_H = 2620; /* 大地图:东扩商业带烘焙坊/夜市/批发订单站 */
+/* 分阶段地图:前期只开放核心小地图(鸡舍/暂存箱+煎蛋/售卖收银/孵化),
+   外围地皮与东边商业带完全不显示、不占地图,东界收缩到核心区;
+   累计盈利(totalEarned,非当前余额)满 10000 后开放大地图,
+   外围区域出现、仍按原价逐个解锁购买。老存档累计盈利已满或已解锁
+   过外围地皮的直接大地图,不丢进度 */
+const SMALL_W = 3020, EXPAND_TARGET = 10000;
+function mapExpanded(g) {
+    return !!(g && (g.mapExpanded || (g.totalEarned || 0) >= EXPAND_TARGET ||
+        (g.lands && LANDS.some((l) => g.lands[l.key]))));
+}
+const worldW = (g) => mapExpanded(g) ? WORLD_W : SMALL_W;
+/* 皮肤:默认农夫 + 签到/转盘获得;外观字段直接喂给 drawPerson */
+const PLAYER_SKINS = {
+    farmer:   { name: "默认农夫", icon: "👨‍🌾", shirt: "#ff6b6b", pants: "#3a86c4", shoes: "#e63946", hat: "straw", desc: "开局自带，草帽红衫", obtain: "开局拥有" },
+    tycoon:   { name: "金色大亨", icon: "👑", shirt: "#f5b301", pants: "#37474f", shoes: "#263238", hat: "crown", desc: "金光闪闪，老板派头", obtain: "转盘 / 碎片兑换" },
+    chef:     { name: "大厨师", icon: "👨‍🍳", shirt: "#f4f6f8", pants: "#455a64", shoes: "#37474f", hat: "chef", apron: true, desc: "煎蛋专家，白围裙", obtain: "转盘 / 碎片兑换" },
+    astro:    { name: "太空人", icon: "👨‍🚀", shirt: "#eceff1", pants: "#90a4ae", shoes: "#e63946", hat: "helmet", desc: "鸡蛋也要上太空", obtain: "转盘 / 碎片兑换" },
+    festival: { name: "节日农夫", icon: "🧧", shirt: "#d62828", pants: "#7c2d12", shoes: "#f5b301", hat: "festival", desc: "红红火火过大年", obtain: "签到第 7 天大奖" },
+};
+const SKIN_KEYS = Object.keys(PLAYER_SKINS);
+const WHEEL_SKIN_POOL = ["tycoon", "chef", "astro"];
+const skinOf = (g) => PLAYER_SKINS[g && g.skin] || PLAYER_SKINS.farmer;
+function grantSkin(g, id) {
+    if (!PLAYER_SKINS[id]) return false;
+    if (!Array.isArray(g.skinsOwned)) g.skinsOwned = ["farmer"];
+    if (g.skinsOwned.indexOf(id) >= 0) return false;
+    g.skinsOwned.push(id);
+    return true;
+}
+function randomUnownedSkin(g, pool) {
+    const left = (pool || WHEEL_SKIN_POOL).filter((id) => !(g.skinsOwned || []).includes(id));
+    return left.length ? left[Math.floor(Math.random() * left.length)] : null;
+}
+/* 7 天签到:连续 7 天一轮,第 7 天大奖节日皮肤;断签重置回第 1 天,不补签 */
+const SIGN_REWARDS = [
+    { icon: "🪙", label: "金币 100", coins: 100 },
+    { icon: "🔥", label: "双倍收益 5 分钟", double: 300 },
+    { icon: "🪙", label: "金币 200", coins: 200 },
+    { icon: "🏃", label: "移速 +30% 10 分钟", speed: 600 },
+    { icon: "🪙", label: "金币 350", coins: 350 },
+    { icon: "🔥", label: "双倍收益 10 分钟", double: 600 },
+    { icon: "🧧", label: "节日农夫皮肤", skin: "festival" },
+];
+function dateStrOf(d) {
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function signinNextDay(g, today) {
+    today = today || dateStrOf(new Date());
+    if (g.signLast === today) return 0; /* 今天已签,防重复领 */
+    if ((g.signStreak || 0) >= 7) return 1; /* 上一轮领完,新一轮从第 1 天 */
+    const y = new Date(); y.setDate(y.getDate() - 1);
+    if (g.signLast === dateStrOf(y)) return (g.signStreak || 0) + 1; /* 连续签到 */
+    return 1; /* 断签重置 */
+}
+const canSignin = (g) => signinNextDay(g) > 0;
+function claimSignin(g, today) {
+    today = today || dateStrOf(new Date());
+    const day = signinNextDay(g, today);
+    if (!day) return { ok: false, reason: "already" };
+    const r = SIGN_REWARDS[day - 1];
+    g.signLast = today;
+    g.signStreak = day;
+    let text = r.label;
+    if (r.coins) addCoins(g, r.coins);
+    if (r.double) g.doubleT = Math.max(g.doubleT || 0, r.double);
+    if (r.speed) g.speedT = Math.max(g.speedT || 0, r.speed);
+    if (r.skin) {
+        if (grantSkin(g, r.skin)) text = "节日农夫皮肤（去衣柜换上）";
+        else { addCoins(g, 1000); text = "节日皮肤已拥有，改发金币 1000"; }
+    }
+    g.coinPop = 1;
+    burst(g, g.px, g.py - 60, ["#ffd93d", "#ff8fab", "#95d5b2", "#6ec1e4"], 36);
+    floater(g, g.px, g.py - 120, `📅 签到第 ${day} 天：${text}`, "#ffd93d");
+    beep(g, 988, 0.16, "triangle", 0.09);
+    setTimeout(() => beep(g, 1479, 0.2, "triangle", 0.09), 120);
+    return { ok: true, day, text };
+}
+/* 金币转盘:200/次,概率明示合计 100%,奖品均为游戏内道具 */
+const WHEEL_COST = 200;
+const WHEEL_PRIZES = [
+    { id: "none",   label: "谢谢参与",   short: "谢谢", prob: 20, color: "#b8c4cc" },
+    { id: "c100",   label: "金币 100",   short: "100",  prob: 25, color: "#ffd93d", coins: 100 },
+    { id: "c300",   label: "金币 300",   short: "300",  prob: 18, color: "#ffb627", coins: 300 },
+    { id: "double", label: "双倍收益 5 分钟", short: "双倍", prob: 15, color: "#ff8fab", double: 300 },
+    { id: "speed",  label: "移速 +30% 10 分钟", short: "移速", prob: 10, color: "#7ae0d3", speed: 600 },
+    { id: "c800",   label: "金币 800",   short: "800",  prob: 7,  color: "#ff9f1a", coins: 800 },
+    { id: "shard",  label: "皮肤碎片 ×2", short: "碎片", prob: 4,  color: "#c3a6ff", shards: 2 },
+    { id: "skin",   label: "随机皮肤",   short: "皮肤", prob: 1,  color: "#e63946", skin: true },
+];
+function pickWheelPrize(rnd) {
+    let roll = (rnd === undefined ? Math.random() : rnd) * 100;
+    for (let i = 0; i < WHEEL_PRIZES.length; i++) {
+        roll -= WHEEL_PRIZES[i].prob;
+        if (roll < 0) return i;
+    }
+    return 0;
+}
+function applyWheelPrize(g, prize) {
+    let text = prize.label;
+    if (prize.coins) addCoins(g, prize.coins);
+    if (prize.double) g.doubleT = Math.max(g.doubleT || 0, prize.double);
+    if (prize.speed) g.speedT = Math.max(g.speedT || 0, prize.speed);
+    if (prize.shards) g.skinShards = (g.skinShards || 0) + prize.shards;
+    if (prize.skin) {
+        const id = randomUnownedSkin(g);
+        if (id && grantSkin(g, id)) text = `皮肤「${PLAYER_SKINS[id].name}」（去衣柜换上）`;
+        else { addCoins(g, 800); text = "皮肤已集齐，改发金币 800"; }
+    }
+    if (prize.id === "none") text = "谢谢参与，再接再厉";
+    g.coinPop = 1;
+    burst(g, g.px, g.py - 60, ["#ffd93d", "#ff8fab", "#95d5b2", "#6ec1e4"], 36);
+    floater(g, g.px, g.py - 120, `🎡 ${text}`, "#ffd93d");
+    return text;
+}
+function exchangeShards(g) {
+    if ((g.skinShards || 0) < 5) return { ok: false, reason: "shards" };
+    g.skinShards -= 5;
+    const id = randomUnownedSkin(g);
+    if (id && grantSkin(g, id)) return { ok: true, text: `兑换到皮肤「${PLAYER_SKINS[id].name}」` };
+    addCoins(g, 500);
+    return { ok: true, text: "皮肤已集齐，碎片改发金币 500" };
+}
+/* 累计盈利入账:所有赚到的金币都走这里,满 10000 触发扩图庆祝 */
+function addCoins(g, amount) {
+    if (!(amount > 0)) return;
+    const before = g.totalEarned || 0;
+    g.coins += amount;
+    g.totalEarned = before + amount;
+    g.coinPop = 1;
+    if (!g.mapExpanded && before < EXPAND_TARGET && g.totalEarned >= EXPAND_TARGET)
+        expandMap(g);
+}
+function expandMap(g) {
+    if (g.mapExpanded) return false;
+    g.mapExpanded = true;
+    g.mapExpandPending = true; /* 弹窗由页面外壳读 pending 显示 */
+    burst(g, g.px, g.py - 70, ["#ffd93d", "#ff8fab", "#95d5b2", "#6ec1e4", "#fff"], 52);
+    floater(g, g.px, g.py - 150, "🗺️ 盈利破万，大地图开放!", "#ffd93d");
+    flashHint(g, "🗺️ 盈利破万，大地图开放！外围地皮和东边商业带出现了", 4);
+    beep(g, 784, 0.18, "triangle", 0.09);
+    setTimeout(() => beep(g, 1047, 0.2, "triangle", 0.09), 140);
+    setTimeout(() => beep(g, 1568, 0.26, "triangle", 0.09), 280);
+    return true;
+}
 const POS = {
     coop:    { x: 430, y: 570, nestX: 430, nestY: 540, bldX: 430, bldY: 320 },
     coop2:   { x: 1500, y: 570, nestX: 1500, nestY: 540, bldX: 1500, bldY: 320 },
@@ -699,7 +1116,7 @@ const landOf = (key) => LANDS.find((l) => l.key === key);
 const HATCH_ZONE = { key: "hatch", name: "孵化区", cost: 100, effect: "孵小鸡长大下蛋", x: 2280, y: 150, w: 580, h: 510, padId: "hatchUnlock", signX: 2340, signY: 600 };
 function lockedZones(g) {
     const zones = [];
-    for (const l of LANDS)
+    if (mapExpanded(g)) for (const l of LANDS)
         if (!g.lands[l.key])
             zones.push({ key: l.key, name: l.name, cost: l.cost, effect: l.effect, x: l.x, y: l.y, w: l.w, h: l.h, padId: "land:" + l.key, signX: l.signX, signY: l.signY });
     if (!g.hatchUnlocked) zones.push(HATCH_ZONE);
@@ -721,8 +1138,8 @@ function nearbyLockedArea(g) {
     return best;
 }
 /* 自由移动:不查任何区域/建筑/装饰,只夹地图最外边界,不走出世界 */
-function moveFree(obj, xk, yk, dx, dy) {
-    obj[xk] = clamp(obj[xk] + dx, 36, WORLD_W - 36);
+function moveFree(g, obj, xk, yk, dx, dy) {
+    obj[xk] = clamp(obj[xk] + dx, 36, worldW(g) - 36);
     obj[yk] = clamp(obj[yk] + dy, 36, WORLD_H - 36);
 }
 
@@ -733,10 +1150,11 @@ function teleportZones(g) {
     const zones = [
         { key: "coopBase", name: "鸡舍", x: 80, y: 80, w: 700, h: 600, tx: 430, ty: 700, locked: false },
         { key: "fryBase", name: "煎蛋区", x: 1100, y: 900, w: 800, h: 600, tx: 1500, ty: 1350, locked: false },
-        { key: "upgradeBase", name: "升级区", x: 60, y: 1720, w: 1340, h: 820, tx: 745, ty: 2200, locked: false },
         { key: "commBase", name: "商业区", x: 2120, y: 1720, w: 800, h: 820, tx: 2800, ty: 2250, locked: false },
         { key: "hatch", name: "孵化区", x: HATCH_ZONE.x, y: HATCH_ZONE.y, w: HATCH_ZONE.w, h: HATCH_ZONE.h, tx: POS.hatchPad.x, ty: POS.hatchPad.y, locked: !g.hatchUnlocked, cost: 100 },
     ];
+    if (!mapExpanded(g)) return zones; /* 前期小地图只有核心四区可传送 */
+    zones.splice(2, 0, { key: "upgradeBase", name: "升级区", x: 60, y: 1720, w: 1340, h: 820, tx: 745, ty: 2200, locked: false });
     for (const l of LANDS)
         zones.push({ key: l.key, name: l.name, x: l.x, y: l.y, w: l.w, h: l.h, tx: l.padX, ty: l.padY, locked: !g.lands[l.key], cost: l.cost });
     return zones;
@@ -772,8 +1190,8 @@ try { minimapOpen = localStorage.getItem("ji-dan-da-heng-minimap") === "1"; } ca
    不挡底部按钮也不挡缩放,右上角✕关闭徽章完整可见。
    safeRightPx/safeBottomPx 由页面外壳实测安全区后写入(胶囊/宿主底栏避让) */
 let safeTopPx = 0, safeRightPx = 0, safeBottomPx = 0;
-function minimapRect(viewW, viewH) {
-    const mw = Math.round(Math.min(118, viewW * 0.3)), mh = Math.round(mw * WORLD_H / WORLD_W);
+function minimapRect(viewW, viewH, g) {
+    const mw = Math.round(Math.min(118, viewW * 0.3)), mh = Math.round(mw * WORLD_H / (g ? worldW(g) : WORLD_W));
     /* 底部四按钮占高约 8(底边距)+77(栏高)+安全区;小地图底边(含传送标签约 mh+24)
        停在四按钮上方约 10px;右侧缩放列宽约 48+右边距 10,小地图右边缘再让出 10px;矮屏时不顶进顶部 HUD/任务条太多,至少留 96 */
     let my = viewH ? viewH - mh - 34 - 81 - safeBottomPx : 290;
@@ -804,7 +1222,7 @@ const TASKS = [
     { text: "点「⬆️升级」雇员工（200🪙）", reward: 30, x: 915, y: 2385 },
     { text: "点「⬆️升级」扩建商业（200🪙）", reward: 50, x: 575, y: 2385 },
     { text: "点顶部「员工」选岗位/培训", reward: 20, x: 915, y: 2385 },
-    { text: "攒 600🪙解锁「扩建鸡舍」", reward: 80, x: 1500, y: 730 },
+    { text: "盈利破万开放大地图，再解锁「扩建鸡舍」（600🪙）", reward: 80, x: 1500, y: 730 },
     { text: "攒 3000🪙去东边解锁「烘焙坊」", reward: 150, x: 3120, y: 380 },
     { text: "在烘焙坊烤蛋糕并卖掉（18🪙）", reward: 100, x: 3480, y: 650 },
     { text: "攒 5000🪙解锁「夜市小吃街」", reward: 200, x: 3120, y: 1200 },
@@ -847,8 +1265,8 @@ function empPost(g, e) {
     /* 未解锁岗位的待命点在区域入口外,员工不在未解锁区干活(穿行抄近路不受限) */
     const base = { collector: [430, 640], fryer: [1450, 1300], deliverer: [1760, 1340], seller: [2240, 2050], cashier: [2800, 2090],
         hatcher: g.hatchUnlocked ? [2570, 660] : [2570, 775],
-        baker: g.lands.bakery ? [3700, 700] : [3050, 700],
-        orderer: g.lands.order ? [3700, 2360] : [3050, 2100] }[e.role];
+        baker: g.lands.bakery ? [3700, 700] : mapExpanded(g) ? [3050, 700] : [2800, 700],
+        orderer: g.lands.order ? [3700, 2360] : mapExpanded(g) ? [3050, 2100] : [2800, 2100] }[e.role];
     return { x: base[0] + off[0], y: base[1] + off[1] };
 }
 const cap = (g) => BASKET_CAPS[g.basketLvl] ?? 100;
@@ -881,6 +1299,9 @@ function freshGame() {
         employees: [], empSeq: 0, wageT: 60, totalWages: 0, rawBuffer: [], empPanelUsed: false,
         taskIdx: 0, guideSkipped: false, guideRewardClaimed: false, guideRewardPending: false, doubleT: 0,
         totalCollected: 0, totalFried: 0, totalSold: 0, totalMoneyCollected: 0, totalHatched: 0,
+        totalEarned: 0, mapExpanded: false, mapExpandPending: false,
+        skin: "farmer", skinsOwned: ["farmer"], skinShards: 0,
+        signLast: "", signStreak: 0, wheelSpins: 0, speedT: 0,
         totalCakes: 0, totalOrders: 0, cakeTray: [], order: null, orderT: 5, nightOn: false, nightT: 120,
         daily: null, achClaimed: [],
         muted: false, volume: 0.9, basket: [], nest: ["raw", "raw", "raw", "raw", "raw"], tray: [], counter: [], moneyPile: 0, paid: {},
@@ -910,9 +1331,9 @@ function syncEntities(g) {
         g.ovens.push({ item: null, t: 0, dur: 9, reserved: false });
 }
 function serialize(g) {
-    const { coins, basketLvl, shoeLvl, coopLvl, hatchUnlocked, hatchLvl, fryLvl, commercialLvl, hens, goldenHens, henBonus, lands, taskIdx, guideSkipped, guideRewardClaimed, guideRewardPending, doubleT, totalCollected, totalFried, totalSold, totalMoneyCollected, totalHatched, muted, volume, basket, nest, tray, counter, moneyPile, paid, wageT, totalWages, rawBuffer, empPanelUsed, empSeq, totalCakes, totalOrders, cakeTray, order, orderT, nightOn, nightT, daily, achClaimed } = g;
+    const { coins, basketLvl, shoeLvl, coopLvl, hatchUnlocked, hatchLvl, fryLvl, commercialLvl, hens, goldenHens, henBonus, lands, taskIdx, guideSkipped, guideRewardClaimed, guideRewardPending, doubleT, totalCollected, totalFried, totalSold, totalMoneyCollected, totalHatched, muted, volume, basket, nest, tray, counter, moneyPile, paid, wageT, totalWages, rawBuffer, empPanelUsed, empSeq, totalCakes, totalOrders, cakeTray, order, orderT, nightOn, nightT, daily, achClaimed, totalEarned, mapExpanded, mapExpandPending, skin, skinsOwned, skinShards, signLast, signStreak, wheelSpins, speedT } = g;
     const employees = g.employees.map((e) => ({ name: e.name, role: e.role, lvl: e.lvl, x: Math.round(e.x), y: Math.round(e.y), carry: e.carry, unpaid: e.unpaid }));
-    return JSON.stringify({ mapV2: 3, guideV: 2, coins, basketLvl, shoeLvl, coopLvl, hatchUnlocked, hatchLvl, fryLvl, commercialLvl, hens, goldenHens, henBonus: henBonus || 0, lands, taskIdx, guideSkipped: !!guideSkipped, guideRewardClaimed: !!guideRewardClaimed, guideRewardPending: !!guideRewardPending, doubleT: Math.max(0, Math.round(doubleT || 0)), totalCollected, totalFried, totalSold, totalMoneyCollected, totalHatched, muted, volume: clamp(Number.isFinite(volume) ? volume : 0.9, 0, 1), basket, nest, tray, counter, moneyPile, paid, employees, wageT, totalWages, rawBuffer, empPanelUsed, empSeq, totalCakes: totalCakes || 0, totalOrders: totalOrders || 0, cakeTray: cakeTray || [], order: order || null, orderT: orderT ?? 5, nightOn: !!nightOn, nightT: nightT ?? 120, daily: daily || null, achClaimed: Array.isArray(achClaimed) ? achClaimed : [] });
+    return JSON.stringify({ mapV2: 3, guideV: 2, coins, basketLvl, shoeLvl, coopLvl, hatchUnlocked, hatchLvl, fryLvl, commercialLvl, hens, goldenHens, henBonus: henBonus || 0, lands, taskIdx, guideSkipped: !!guideSkipped, guideRewardClaimed: !!guideRewardClaimed, guideRewardPending: !!guideRewardPending, doubleT: Math.max(0, Math.round(doubleT || 0)), totalCollected, totalFried, totalSold, totalMoneyCollected, totalHatched, muted, volume: clamp(Number.isFinite(volume) ? volume : 0.9, 0, 1), basket, nest, tray, counter, moneyPile, paid, employees, wageT, totalWages, rawBuffer, empPanelUsed, empSeq, totalCakes: totalCakes || 0, totalOrders: totalOrders || 0, cakeTray: cakeTray || [], order: order || null, orderT: orderT ?? 5, nightOn: !!nightOn, nightT: nightT ?? 120, daily: daily || null, achClaimed: Array.isArray(achClaimed) ? achClaimed : [], totalEarned: totalEarned || 0, mapExpanded: !!mapExpanded, mapExpandPending: !!mapExpandPending, skin: PLAYER_SKINS[skin] ? skin : "farmer", skinsOwned: Array.isArray(skinsOwned) ? skinsOwned.filter((id) => PLAYER_SKINS[id]) : ["farmer"], skinShards: skinShards || 0, signLast: signLast || "", signStreak: signStreak || 0, wheelSpins: wheelSpins || 0, speedT: Math.max(0, Math.round(speedT || 0)) });
 }
 function applySave(g, raw) {
     try {
@@ -930,6 +1351,22 @@ function applySave(g, raw) {
         if (!g.lands.night) { g.nightOn = false; }
         if (!g.lands.order) g.order = null;
         for (const l of LANDS) g.lands[l.key] = !!g.lands[l.key];
+        /* 分阶段地图迁移:旧存档无 totalEarned 时用累计收钱估算;
+           累计盈利已满 10000 或已解锁过外围地皮的老玩家直接大地图,不弹窗不丢进度 */
+        g.totalEarned = Number.isFinite(s.totalEarned) ? Math.max(0, s.totalEarned) : (g.totalMoneyCollected || 0);
+        g.mapExpanded = !!g.mapExpanded || g.totalEarned >= EXPAND_TARGET || LANDS.some((l) => g.lands[l.key]);
+        g.mapExpandPending = !!g.mapExpandPending && g.mapExpanded;
+        if (!g.mapExpanded) { g.nightOn = false; g.order = null; }
+        /* 皮肤/签到/转盘字段(旧存档兼容) */
+        if (!PLAYER_SKINS[g.skin]) g.skin = "farmer";
+        g.skinsOwned = Array.isArray(g.skinsOwned) ? g.skinsOwned.filter((id) => PLAYER_SKINS[id]) : [];
+        if (!g.skinsOwned.includes("farmer")) g.skinsOwned.unshift("farmer");
+        if (!g.skinsOwned.includes(g.skin)) g.skinsOwned.push(g.skin);
+        g.skinShards = Number.isFinite(g.skinShards) ? Math.max(0, Math.floor(g.skinShards)) : 0;
+        if (typeof g.signLast !== "string") g.signLast = "";
+        g.signStreak = Number.isFinite(g.signStreak) ? clamp(Math.floor(g.signStreak), 0, 7) : 0;
+        g.wheelSpins = Number.isFinite(g.wheelSpins) ? Math.max(0, Math.floor(g.wheelSpins)) : 0;
+        g.speedT = Number.isFinite(g.speedT) ? clamp(g.speedT, 0, 3600) : 0;
         if (g.taskIdx === 10 && !LANDS.some((l) => g.lands[l.key])) { /* 旧存档自由任务 -> 地皮任务 */ }
         /* 旧版任务链 7=扩建商业、8=雇员工,新版互换:按已完成情况迁移 taskIdx,
            已雇员工的跳到扩建步,已扩建未雇的回到雇员工步,两步都完成的进进阶目标 */
@@ -969,13 +1406,15 @@ function applySave(g, raw) {
         g.empSeq = Number.isFinite(s.empSeq) ? s.empSeq : 0;
         if (savedEmps && savedEmps.length) {
             for (const se of savedEmps.slice(0, 8)) {
-                const role = EMP_ROLES[se.role] ? se.role : "collector";
+                let role = EMP_ROLES[se.role] ? se.role : "collector";
+                if (!g.mapExpanded && role === "baker") role = "collector";
+                if (!g.mapExpanded && role === "orderer") role = "deliverer";
                 const e = makeEmployee(g, role, clamp(se.lvl || 1, 1, 5), se.x ?? 800, se.y ?? 600, false);
                 if (se.name) e.name = se.name;
                 e.carry = Array.isArray(se.carry) ? se.carry.slice(0, empCap(e)) : [];
                 e.unpaid = !!se.unpaid;
                 g.employees.push(e);
-                if (!s.mapV2 || e.x > WORLD_W - 45 || e.y > WORLD_H - 45) { const post = empPost(g, e); e.x = post.x; e.y = post.y; } /* 旧地图坐标失效,回岗位 */
+                if (!s.mapV2 || e.x > worldW(g) - 45 || e.y > WORLD_H - 45) { const post = empPost(g, e); e.x = post.x; e.y = post.y; } /* 旧地图/小地图外坐标失效,回岗位 */
             }
         } else if (s.helperEgg || s.helperCash) {
             if (s.helperEgg) g.employees.push(makeEmployee(g, "collector", 1, 430, 640, false));
@@ -988,8 +1427,8 @@ function applySave(g, raw) {
         delete g.cheat; delete g.infCoins; delete g.free; delete g.speed; /* 旧存档遗留开关字段:忽略并清理,下次存档不再写入 */
         syncEntities(g);
         /* 地图无屏蔽:人物/员工在任何区域都正常活动,只把坐标夹回世界边界内 */
-        g.px = clamp(g.px, 36, WORLD_W - 36); g.py = clamp(g.py, 36, WORLD_H - 36);
-        for (const e of g.employees) { e.x = clamp(e.x, 36, WORLD_W - 36); e.y = clamp(e.y, 36, WORLD_H - 36); e.route = []; e.routeKey = ""; }
+        g.px = clamp(g.px, 36, worldW(g) - 36); g.py = clamp(g.py, 36, WORLD_H - 36);
+        for (const e of g.employees) { e.x = clamp(e.x, 36, worldW(g) - 36); e.y = clamp(e.y, 36, WORLD_H - 36); e.route = []; e.routeKey = ""; }
     }
     catch { /* keep fresh */ }
 }
@@ -1012,6 +1451,9 @@ const PADS = [
         apply: (g) => unlockLand(g, l.key),
     })),
 ];
+/* 前期小地图:地图升级牌和地皮解锁牌完全不显示(升级走底部按钮),
+   只有孵化区解锁牌保留;扩图后全部出现 */
+const padVisible = (g, pad) => pad.id === "hatchUnlock" || mapExpanded(g);
 /* ================= 升级面板(与地图升级牌同一套 PADS/价格/已付金额) ================= */
 const UPGRADE_IDS = ["basket", "shoes", "coop", "fry", "hatchUp", "commercial", "hire", "train"];
 function upgradeInfo(g, pad) {
@@ -1058,7 +1500,7 @@ function upgradeInfo(g, pad) {
         case "hire":
             info.name = "招聘员工"; info.level = `${g.employees.length}/${empMax(g)} 名`;
             info.cur = g.employees.length ? `已有 ${g.employees.length} 名员工在干活` : "还没有员工，自己一个人忙";
-            if (g.employees.length >= empMax(g)) locked("员工满了，扩建商业或解锁员工宿舍增加上限");
+            if (g.employees.length >= empMax(g)) locked(mapExpanded(g) ? "员工满了，扩建商业或解锁员工宿舍增加上限" : "员工满了，扩建商业增加上限（盈利破万开放大地图后还能建员工宿舍）");
             else info.next = `<b>新员工入职</b>（自动安排岗位，顶部「员工」面板可切换）`;
             break;
         case "train": {
@@ -1149,7 +1591,7 @@ function claimDaily(g, id) {
     const t = g.daily.tasks.find((x) => x.id === id);
     if (!t || g.daily.claimed.indexOf(id) >= 0 || dailyProgress(g, t) < t.target) return 0;
     g.daily.claimed.push(id);
-    g.coins += t.reward; g.coinPop = 1;
+    addCoins(g, t.reward);
     floater(g, g.px, g.py - 110, `📅 每日任务完成 +${t.reward}🪙`, "#ffd93d");
     beep(g, 988, 0.15, "triangle", 0.09);
     setTimeout(() => beep(g, 1479, 0.18, "triangle", 0.09), 110);
@@ -1161,7 +1603,7 @@ const ACHIEVEMENTS = [
     { id: "sold300", icon: "🏪", name: "生意兴隆", desc: "累计卖出 300 个", target: 300, value: (g) => g.totalSold, reward: 250 },
     { id: "sold1500", icon: "👑", name: "鸡蛋大亨", desc: "累计卖出 1500 个", target: 1500, value: (g) => g.totalSold, reward: 800 },
     { id: "coins1000", icon: "🪙", name: "攒钱能手", desc: "累计收取 1000 金币", target: 1000, value: (g) => g.totalMoneyCollected, reward: 100 },
-    { id: "coins10000", icon: "💰", name: "富甲一方", desc: "累计收取 10000 金币", target: 10000, value: (g) => g.totalMoneyCollected, reward: 500 },
+    { id: "coins10000", icon: "💰", name: "富甲一方", desc: "累计盈利 10000 金币，开放大地图", target: 10000, value: (g) => g.totalEarned || 0, reward: 500 },
     { id: "hens10", icon: "🐔", name: "鸡群壮大", desc: "母鸡达到 10 只", target: 10, value: (g) => g.hens, reward: 120 },
     { id: "hens25", icon: "🐓", name: "养鸡大户", desc: "母鸡达到 25 只", target: 25, value: (g) => g.hens, reward: 400 },
     { id: "emp1", icon: "👥", name: "第一名员工", desc: "招聘 1 名员工", target: 1, value: (g) => g.employees.length, reward: 60 },
@@ -1180,7 +1622,7 @@ function claimAchievement(g, id) {
     const a = ACHIEVEMENTS.find((x) => x.id === id);
     if (!a || g.achClaimed.indexOf(id) >= 0 || a.value(g) < a.target) return 0;
     g.achClaimed.push(id);
-    g.coins += a.reward; g.coinPop = 1;
+    addCoins(g, a.reward);
     burst(g, g.px, g.py - 60, ["#ffd93d", "#ff8fab", "#95d5b2", "#6ec1e4"], 36);
     floater(g, g.px, g.py - 110, `🏆 成就「${a.name}」+${a.reward}🪙`, "#ffd93d");
     beep(g, 784, 0.16, "triangle", 0.09);
@@ -1345,7 +1787,7 @@ function addToBasket(g, item) {
 /* 全图自由行走、无任何屏蔽阻挡:区域/建筑/装饰都不挡路,未解锁区也能进。
    collide 只做兜底:夹地图最外边界,不走出世界 */
 function collide(g) {
-    g.px = clamp(g.px, 36, WORLD_W - 36);
+    g.px = clamp(g.px, 36, worldW(g) - 36);
     g.py = clamp(g.py, 36, WORLD_H - 36);
 }
 function taskDone(g) {
@@ -1360,7 +1802,7 @@ function taskDone(g) {
         case 7: return g.employees.length >= 1;
         case 8: return g.commercialLvl >= 2;
         case 9: return g.empPanelUsed;
-        case 10: return LANDS.some((l) => g.lands[l.key]);
+        case 10: return mapExpanded(g) && LANDS.some((l) => g.lands[l.key]);
         case 11: return !!g.lands.bakery;
         case 12: return (g.totalCakes || 0) >= 1;
         case 13: return !!g.lands.night;
@@ -1410,6 +1852,10 @@ function currentTask(g) {
     if (g.lands.night && g.nightOn && g.taskIdx >= 13)
         return { idx: g.taskIdx, text: `🌙 夜市开市！售价+50% · 剩${Math.ceil(g.nightT)}秒，快上货`, reward: 0, x: POS.night.x, y: POS.night.y };
     const idx = g.taskIdx, base = TASKS[idx] || TASKS[TASKS.length - 1];
+    if (!mapExpanded(g) && idx >= 10) {
+        const earn = earnStep(g);
+        return { idx, text: `🗺️ 累计盈利 ${Math.min(g.totalEarned || 0, EXPAND_TARGET)}/${EXPAND_TARGET} 开放外围大地图，先${earn.text}`, reward: 0, x: earn.x, y: earn.y };
+    }
     const mk = (text, x, y) => ({ idx, text, reward: base.reward, x, y });
     switch (idx) {
         case 0:
@@ -1443,7 +1889,7 @@ function currentTask(g) {
         }
         case 7: return buyStep(g, idx, "hire", 200, "点「⬆️升级」雇第一名员工", 915, 2385, "upgrade");
         case 8: return buyStep(g, idx, "commercial", COMM_COSTS[2], "点「⬆️升级」扩建到早餐摊", 575, 2385, "upgrade");
-        case 9: return mk("点顶部「员工」，选岗位/培训", 915, 2385);
+        case 9: return mk("点顶部「员工」，选岗位/培训", POS.counter.x, POS.counter.y);
         case 10: return buyStep(g, idx, "land:coop", 600, "解锁北边「扩建鸡舍」（母鸡+6）", 1500, 730);
         case 11: return buyStep(g, idx, "land:bakery", 3000, "去东边解锁「烘焙坊」烤蛋糕", 3120, 380);
         case 12: {
@@ -1466,7 +1912,7 @@ function grantGuideReward(g) {
     if (g.guideSkipped || g.guideRewardClaimed) return false;
     g.guideRewardClaimed = true;
     g.guideRewardPending = true;
-    g.coins += GUIDE_REWARD_COINS;
+    addCoins(g, GUIDE_REWARD_COINS);
     g.doubleT = Math.max(g.doubleT || 0, GUIDE_DOUBLE_SECS);
     g.coinPop = 1;
     burst(g, g.px, g.py - 60, ["#ffd93d", "#ff8fab", "#95d5b2", "#6ec1e4", "#fff"], 46);
@@ -1482,7 +1928,7 @@ function checkTask(g) {
         const doneIdx = g.taskIdx;
         const reward = TASKS[doneIdx]?.reward ?? 0;
         g.taskIdx++;
-        if (reward > 0) g.coins += reward;
+        if (reward > 0) addCoins(g, reward);
         const inGuide = doneIdx <= GUIDE_CORE_END && !g.guideSkipped && !g.guideRewardClaimed;
         floater(g, g.px, g.py - 110,
             inGuide ? `✅ 引导 ${doneIdx + 1}/${GUIDE_CORE_END + 1} 完成 +${reward}🪙` : `任务完成 +${reward}🪙`, "#ffd93d");
@@ -1501,12 +1947,12 @@ function update(g, dt, moveX, moveY, sprint) {
     const mag = Math.hypot(moveX, moveY);
     g.moving = mag > 0.12;
     g.sprinting = !!sprint && g.moving;
-    const speed = (405 + g.shoeLvl * 55) * (g.sprinting ? 1.6 : 1);
+    const speed = (405 + g.shoeLvl * 55) * (g.sprinting ? 1.6 : 1) * ((g.speedT || 0) > 0 ? 1.3 : 1); /* 签到/转盘移速+30% */
     if (g.moving) {
         const stepX = moveX / Math.max(1, mag) * speed * dt * Math.min(1, mag + 0.25);
         const stepY = moveY / Math.max(1, mag) * speed * dt * Math.min(1, mag + 0.25);
         const ox = g.px, oy = g.py;
-        moveFree(g, "px", "py", stepX, stepY); /* 全图自由行走,只夹地图最外边界 */
+        moveFree(g, g, "px", "py", stepX, stepY); /* 全图自由行走,只夹地图最外边界 */
         if (Math.abs(moveX) > 0.15)
             g.face = moveX > 0 ? 1 : -1;
         g.moveDirX = moveX / mag; g.moveDirY = moveY / mag;
@@ -1669,6 +2115,10 @@ function update(g, dt, moveX, moveY, sprint) {
             beep(g, 988, 0.12, "triangle", 0.06);
         }
     });
+    if ((g.speedT || 0) > 0) {
+        g.speedT -= dt;
+        if (g.speedT <= 0) { g.speedT = 0; flashHint(g, "🏃 移速加成结束", 2.2); }
+    }
     /* 双倍收益计时(新手引导大奖):到期提醒,剩余时间存档保留 */
     if (g.doubleT > 0) {
         g.doubleT -= dt;
@@ -1885,7 +2335,7 @@ function completeOrder(g) {
     if (!o) return;
     const bonus = Math.round(o.reward * 0.3 * clamp(o.tLeft / o.tMax, 0, 1));
     const total = (o.reward + bonus) * (g.doubleT > 0 ? 2 : 1); /* 双倍收益:订单收入翻倍 */
-    g.coins += total;
+    addCoins(g, total);
     g.totalOrders = (g.totalOrders || 0) + 1;
     g.order = null; g.orderT = 25;
     for (let i = 0; i < 14; i++)
@@ -1933,7 +2383,7 @@ function detectZone(g) {
     if (g.lands.night && dist(g.px, g.py, POS.night.x, POS.night.y) < 105) return "night";
     if (g.lands.order && dist(g.px, g.py, POS.order.x, POS.order.y) < 110) return "order";
     for (const pad of PADS)
-        if ((padCost(g, pad) !== null || pad.id === "hire" || pad.id === "train") && dist(g.px, g.py, pad.x, pad.y) < (pad.land ? 72 : 58))
+        if (padVisible(g, pad) && (padCost(g, pad) !== null || pad.id === "hire" || pad.id === "train") && dist(g.px, g.py, pad.x, pad.y) < (pad.land ? 72 : 58))
             return `pad:${pad.id}`;
     const locked = nearbyLockedArea(g);
     if (locked) return `locked:${locked.key}`;
@@ -2199,9 +2649,8 @@ function collectMoneyChunk(g, tx, ty, followPlayer) {
     g.moneyPile -= chunk;
     g.collectStreak++;
     fly(g, "coin", POS.cashier.moneyX + rand(-24, 24), POS.cashier.moneyY, tx, ty, () => {
-        g.coins += chunk;
+        addCoins(g, chunk);
         g.totalMoneyCollected += chunk;
-        g.coinPop = 1;
         beep(g, 880 + Math.min(900, g.collectStreak * 55), 0.08, "square", 0.04);
         if (wasPile - chunk <= 0) {
             const bx = followPlayer ? g.px : tx, by = followPlayer ? g.py : ty;
@@ -2224,7 +2673,7 @@ function hireEmployee(g) {
     if (role === "hatcher" && !g.hatchUnlocked) role = "collector";
     if (role === "baker" && !g.lands.bakery) role = "collector";
     if (role === "orderer" && !g.lands.order) role = "deliverer";
-    const e = makeEmployee(g, role, 1, 745 + rand(-30, 30), WORLD_H - 30, true);
+    const e = makeEmployee(g, role, 1, 1500 + rand(-30, 30), WORLD_H - 30, true);
     g.employees.push(e);
     beep(g, 988, 0.14, "triangle", 0.08);
     return e;
@@ -2273,7 +2722,7 @@ function empGo(g, e, tx, ty, dt) {
     if (d >= 8) {
         const step = Math.min(speed * dt, d); /* 步长钳制到目标距离防过冲打转 */
         const ox = e.x, oy = e.y;
-        moveFree(e, "x", "y", (tx - e.x) / d * step, (ty - e.y) / d * step);
+        moveFree(g, e, "x", "y", (tx - e.x) / d * step, (ty - e.y) / d * step);
         const moved = Math.hypot(e.x - ox, e.y - oy);
         if (Math.abs(tx - ox) > 12) e.face = tx > ox ? 1 : -1;
         e.phase += moved * 11 / 215; /* 步频按实际移动距离推进,随速度同步不打滑 */
@@ -2343,7 +2792,7 @@ function updateEmployees(g, dt) {
         const interval = Math.max(0.08, 0.17 - e.lvl * 0.015);
         const off = empOffset(g, e);
         if (e.state === "enter") {
-            if (empGo(g, e, 860 + off[0], 2100 + off[1] * 0.4, dt)) {
+            if (empGo(g, e, 1500 + off[0], 2100 + off[1] * 0.4, dt)) {
                 e.state = "work";
                 e.bubble = "老板好！"; e.bubbleT = 2.6;
                 e.route = []; e.routeKey = "";
@@ -2859,6 +3308,25 @@ function drawHat(ctx, hat, bob, color) {
         ctx.fillStyle = "#37474f"; rr(ctx, -13, -30, 26, 30, 4); ctx.fill();
         ctx.fillStyle = "#7c5cbf"; ctx.fillRect(-13, -9, 26, 7);
         ell(ctx, 0, 1, 23, 6, "#263238");
+    } else if (hat === "crown") {
+        poly(ctx, [[-17, 0], [-17, -18], [-7, -8], [0, -24], [7, -8], [17, -18], [17, 0]], "#ffd93d", "#c98a06", 2.4);
+        ell(ctx, 0, -12, 4, 4, "#e63946"); ell(ctx, -11, -6, 3, 3, "#3a86c4"); ell(ctx, 11, -6, 3, 3, "#58a447");
+        ctx.fillStyle = "#f5b301"; ctx.fillRect(-17, -3, 34, 5);
+    } else if (hat === "helmet") {
+        ctx.fillStyle = "rgba(190,230,250,0.42)";
+        ctx.beginPath(); ctx.arc(0, 6, 25, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#eceff1"; ctx.lineWidth = 4.5; ctx.stroke();
+        ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 3; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.arc(0, 6, 19, Math.PI * 1.12, Math.PI * 1.55); ctx.stroke();
+        ell(ctx, 20, 24, 6, 6, "#e63946", "#b92f35", 2);
+    } else if (hat === "festival") {
+        ctx.fillStyle = "#d62828";
+        ctx.beginPath(); ctx.ellipse(0, 0, 17, 14, 0, Math.PI, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#8e1f1f"; ctx.lineWidth = 2; ctx.stroke();
+        ell(ctx, 0, 1, 23, 5.5, "#a31f1f");
+        ctx.fillStyle = "#ffd93d"; ctx.fillRect(-17, -5, 34, 5);
+        ell(ctx, 0, -16, 6, 6, "#ffd93d", "#c98a06", 2);
+        ell(ctx, -19, -6, 5, 7, "#ff8fab"); ell(ctx, 19, -6, 5, 7, "#ff8fab");
     } else if (hat === "flower") {
         for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; ell(ctx, 11 + Math.cos(a) * 7, -12 + Math.sin(a) * 7, 6, 6, "#ffb7cd", "#e58bb1", 1.6); }
         ell(ctx, 11, -12, 4.5, 4.5, "#ffd93d");
@@ -3700,14 +4168,15 @@ function tableSprite() {
 }
 /* ---------- 静态地面（分块预渲染，只绘可见块，绘制时纵向压缩） ---------- */
 function drawStatic(ctx, g) {
+    const exp = mapExpanded(g), W = worldW(g); /* 前期小地图:外围地面/道路完全不画 */
     const rnd = seeded(20261229);
     ctx.fillStyle = linGrad(ctx, 0, 0, 0, WORLD_H, [[0, "#7cc35e"], [0.5, "#63b04e"], [1, "#4f9a3e"]]);
-    ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+    ctx.fillRect(0, 0, W, WORLD_H);
     for (let i = 0; i < 170; i++) {
-        ell(ctx, rnd() * WORLD_W, rnd() * WORLD_H, 60 + rnd() * 160, 34 + rnd() * 74,
+        ell(ctx, rnd() * W, rnd() * WORLD_H, 60 + rnd() * 160, 34 + rnd() * 74,
             rnd() > 0.5 ? "rgba(255,255,190,0.07)" : "rgba(30,90,30,0.08)");
     }
-    ctx.save(); ctx.translate(WORLD_W / 2, WORLD_H / 2); ctx.rotate(-0.32);
+    ctx.save(); ctx.translate(W / 2, WORLD_H / 2); ctx.rotate(-0.32);
     for (let x = -2200; x < 2200; x += 150) {
         ctx.fillStyle = "rgba(255,255,255,0.045)";
         ctx.fillRect(x, -1700, 75, 3400);
@@ -3721,12 +4190,12 @@ function drawStatic(ctx, g) {
     /* 道路网:主路加宽到 150(旧 76),横大道 y=790/1610,纵大道 x=940/2060/3020,
        另开 x=1500 直达路串起扩建鸡舍解锁牌-煎蛋区-金蛋牧场解锁牌;
        路面只做视觉引导,草地同样能走,哪里都不拦人 */
-    path(-30, 715, WORLD_W + 60, 150);
-    path(-30, 1535, WORLD_W + 60, 150);
+    path(-30, 715, W + 60, 150);
+    path(-30, 1535, W + 60, 150);
     path(865, -20, 150, WORLD_H + 40);
     path(1425, -20, 150, WORLD_H + 40);
     path(1985, -20, 150, WORLD_H + 40);
-    path(2945, -20, 150, WORLD_H + 40); /* 通往东边商业带的主路 */
+    if (exp) path(2945, -20, 150, WORLD_H + 40); /* 通往东边商业带的主路,扩图后出现 */
     const stones = (x0, y0, x1, y1, n, spread) => {
         for (let i = 0; i < n; i++) {
             const t = n === 1 ? 0.5 : i / (n - 1);
@@ -3736,12 +4205,12 @@ function drawStatic(ctx, g) {
             ell(ctx, sx - 5, sy - 4, 8, 4, "rgba(255,255,255,0.4)");
         }
     };
-    stones(60, 790, 4340, 790, 52, 96);
-    stones(60, 1610, 4340, 1610, 52, 96);
+    stones(60, 790, W - 60, 790, 52, 96);
+    stones(60, 1610, W - 60, 1610, 52, 96);
     stones(940, 60, 940, 2560, 30, 96);
     stones(1500, 60, 1500, 2560, 30, 96);
     stones(2060, 60, 2060, 2560, 30, 96);
-    stones(3020, 60, 3020, 2560, 30, 96);
+    if (exp) stones(3020, 60, 3020, 2560, 30, 96);
     /* 区域只用地面材质区分,不描边不做平台感,地图开阔无隔断 */
     const zoneBase = (x, y, w, h, fill) => {
         ctx.fillStyle = "rgba(46,74,28,0.10)"; rr(ctx, x + 4, y + 8, w, h, 36); ctx.fill();
@@ -3773,26 +4242,28 @@ function drawStatic(ctx, g) {
         for (let tx = x + 78; tx < x + w; tx += 78) { ctx.beginPath(); ctx.moveTo(tx, y + 10); ctx.lineTo(tx, y + h - 10); ctx.stroke(); }
         for (let ty = y + 78; ty < y + h; ty += 78) { ctx.beginPath(); ctx.moveTo(x + 10, ty); ctx.lineTo(x + w - 10, ty); ctx.stroke(); }
     };
-    /* 西北鸡舍 / 北边扩建鸡舍地皮 */
+    /* 西北鸡舍 / 北边扩建鸡舍地皮(扩图后) */
     sand(80, 80, 700, 600);
-    sand(1180, 150, 640, 470);
+    if (exp) sand(1180, 150, 640, 470);
     /* 东北孵化区 */
     tiles(2280, 150, 580, 510, linGrad(ctx, 0, 150, 0, 660, [[0, "#f6e8ee"], [1, "#ecd3de"]]), "rgba(190,140,165,0.4)");
-    /* 西边员工宿舍地皮 */
-    tiles(160, 960, 540, 440, linGrad(ctx, 0, 960, 0, 1400, [[0, "#e2f2e4"], [1, "#c8e4cc"]]), "rgba(110,170,125,0.4)");
+    /* 西边员工宿舍地皮(扩图后) */
+    if (exp) tiles(160, 960, 540, 440, linGrad(ctx, 0, 960, 0, 1400, [[0, "#e2f2e4"], [1, "#c8e4cc"]]), "rgba(110,170,125,0.4)");
     /* 中部煎蛋区:木地板 */
     zoneBase(1100, 900, 800, 600, linGrad(ctx, 0, 900, 0, 1500, [[0, "#e8bd85"], [1, "#d9a869"]]));
     ctx.strokeStyle = "rgba(150,100,50,0.45)"; ctx.lineWidth = 2.6;
     for (let y = 944; y < 1500; y += 44) { ctx.beginPath(); ctx.moveTo(1110, y); ctx.lineTo(1890, y); ctx.stroke(); }
     for (let i = 0; i < 30; i++) ell(ctx, 1124 + rnd() * 752, 924 + rnd() * 552, 7, 3.4, "rgba(150,100,50,0.3)");
-    /* 东边美食广场 */
-    tiles(2300, 960, 540, 440, linGrad(ctx, 0, 960, 0, 1400, [[0, "#fdeeda"], [1, "#f6d9b8"]]), "rgba(205,160,105,0.45)");
-    /* 西南升级区:浅紫木台(独立成区,加高加宽给 8 块牌留足间距) */
-    zoneBase(60, 1720, 1340, 820, linGrad(ctx, 0, 1720, 0, 2540, [[0, "#e6dcf5"], [1, "#d3c2ec"]]));
-    ctx.strokeStyle = "rgba(140,115,190,0.4)"; ctx.lineWidth = 2.6;
-    for (let y = 1766; y < 2540; y += 46) { ctx.beginPath(); ctx.moveTo(70, y); ctx.lineTo(1390, y); ctx.stroke(); }
-    /* 南边金蛋牧场 */
-    {
+    /* 东边美食广场(扩图后) */
+    if (exp) tiles(2300, 960, 540, 440, linGrad(ctx, 0, 960, 0, 1400, [[0, "#fdeeda"], [1, "#f6d9b8"]]), "rgba(205,160,105,0.45)");
+    /* 西南升级区:浅紫木台(扩图后出现;前期西南是开阔草地,升级走底部按钮) */
+    if (exp) {
+        zoneBase(60, 1720, 1340, 820, linGrad(ctx, 0, 1720, 0, 2540, [[0, "#e6dcf5"], [1, "#d3c2ec"]]));
+        ctx.strokeStyle = "rgba(140,115,190,0.4)"; ctx.lineWidth = 2.6;
+        for (let y = 1766; y < 2540; y += 46) { ctx.beginPath(); ctx.moveTo(70, y); ctx.lineTo(1390, y); ctx.stroke(); }
+    }
+    /* 南边金蛋牧场(扩图后) */
+    if (exp) {
         zoneBase(1560, 1780, 380, 680, linGrad(ctx, 0, 1780, 0, 2460, [[0, "#f7e3a1"], [1, "#ecc96e"]]));
         for (let i = 0; i < 95; i++) ell(ctx, 1584 + rnd() * 332, 1804 + rnd() * 632, 6 + rnd() * 14, 4 + rnd() * 7, rnd() > 0.5 ? "rgba(200,150,40,0.35)" : "rgba(255,248,210,0.55)");
     }
@@ -3802,22 +4273,27 @@ function drawStatic(ctx, g) {
         ctx.fillStyle = "rgba(230,57,70,0.75)"; rr(ctx, 2340, 1900, 120, 640, 18); ctx.fill();
         ctx.strokeStyle = "#ffd93d"; ctx.lineWidth = 4; rr(ctx, 2348, 1908, 104, 624, 14); ctx.stroke();
     }
-    /* 东边商业带:烘焙坊暖粉 / 夜市暖紫 / 订单站水泥灰,未解锁也正常铺地 */
-    tiles(3300, 150, 840, 510, linGrad(ctx, 0, 150, 0, 660, [[0, "#fdeef2"], [1, "#f6d3dc"]]), "rgba(205,140,165,0.45)");
-    tiles(3300, 960, 840, 440, linGrad(ctx, 0, 960, 0, 1400, [[0, "#e6dcf5"], [1, "#cdbcec"]]), "rgba(140,115,190,0.45)");
-    tiles(3300, 1780, 840, 640, linGrad(ctx, 0, 1780, 0, 2420, [[0, "#e2e8ee"], [1, "#c2d0dc"]]), "rgba(130,155,180,0.45)");
+    /* 东边商业带:烘焙坊暖粉 / 夜市暖紫 / 订单站水泥灰(扩图后出现,未解锁也正常铺地) */
+    if (exp) {
+        tiles(3300, 150, 840, 510, linGrad(ctx, 0, 150, 0, 660, [[0, "#fdeef2"], [1, "#f6d3dc"]]), "rgba(205,140,165,0.45)");
+        tiles(3300, 960, 840, 440, linGrad(ctx, 0, 960, 0, 1400, [[0, "#e6dcf5"], [1, "#cdbcec"]]), "rgba(140,115,190,0.45)");
+        tiles(3300, 1780, 840, 640, linGrad(ctx, 0, 1780, 0, 2420, [[0, "#e2e8ee"], [1, "#c2d0dc"]]), "rgba(130,155,180,0.45)");
+    }
     /* 草丛与小花(避开区域与道路) */
     const inZone = (x, y) =>
-        (x > 70 && x < 790 && y > 70 && y < 690) || (x > 1170 && x < 1830 && y > 140 && y < 630) ||
-        (x > 2270 && x < 2870 && y > 140 && y < 670) || (x > 150 && x < 710 && y > 950 && y < 1410) ||
-        (x > 1090 && x < 1910 && y > 890 && y < 1510) || (x > 2290 && x < 2850 && y > 950 && y < 1410) ||
-        (x > 50 && x < 1410 && y > 1710) || (x > 1550 && x < 1950 && y > 1770 && y < 2470) ||
-        (x > 2110 && x < 2930 && y > 1710) || (x > 3290 && x < 4150 && y > 140 && y < 670) ||
+        (x > 70 && x < 790 && y > 70 && y < 690) ||
+        (x > 2270 && x < 2870 && y > 140 && y < 670) ||
+        (x > 1090 && x < 1910 && y > 890 && y < 1510) ||
+        (x > 2110 && x < 2930 && y > 1710) ||
+        (exp && ((x > 1170 && x < 1830 && y > 140 && y < 630) || (x > 150 && x < 710 && y > 950 && y < 1410) ||
+        (x > 2290 && x < 2850 && y > 950 && y < 1410) || (x > 50 && x < 1410 && y > 1710) ||
+        (x > 1550 && x < 1950 && y > 1770 && y < 2470) || (x > 3290 && x < 4150 && y > 140 && y < 670) ||
         (x > 3290 && x < 4150 && y > 950 && y < 1410) || (x > 3290 && x < 4150 && y > 1770 && y < 2430) ||
+        (x > 2935 && x < 3105))) ||
         (y > 705 && y < 875) || (y > 1525 && y < 1695) || (x > 855 && x < 1025) || (x > 1415 && x < 1585) ||
-        (x > 1975 && x < 2145) || (x > 2935 && x < 3105);
+        (x > 1975 && x < 2145);
     for (let i = 0; i < 520; i++) {
-        const x = 36 + rnd() * (WORLD_W - 72), y = 36 + rnd() * (WORLD_H - 72);
+        const x = 36 + rnd() * (W - 72), y = 36 + rnd() * (WORLD_H - 72);
         if (inZone(x, y)) continue;
         ctx.strokeStyle = rnd() > 0.5 ? "rgba(46,120,44,0.75)" : "rgba(110,185,80,0.8)";
         ctx.lineWidth = 2.6; ctx.lineCap = "round";
@@ -3828,20 +4304,20 @@ function drawStatic(ctx, g) {
     }
     const flowerCols = ["#ffffff", "#ffb7cd", "#ffd93d", "#ff8fab", "#c3a6ff"];
     for (let i = 0; i < 180; i++) {
-        const x = 40 + rnd() * (WORLD_W - 80), y = 40 + rnd() * (WORLD_H - 80);
+        const x = 40 + rnd() * (W - 80), y = 40 + rnd() * (WORLD_H - 80);
         if (inZone(x, y)) continue;
         const col = flowerCols[Math.floor(rnd() * flowerCols.length)];
         for (let p = 0; p < 5; p++) { const a = p / 5 * Math.PI * 2; ell(ctx, x + Math.cos(a) * 4.6, y + Math.sin(a) * 4.6, 3.8, 3.8, col); }
         ell(ctx, x, y, 2.8, 2.8, "#f59e0b");
     }
     for (let i = 0; i < 140; i++) {
-        const x = 36 + rnd() * (WORLD_W - 72), y = 36 + rnd() * (WORLD_H - 72);
+        const x = 36 + rnd() * (W - 72), y = 36 + rnd() * (WORLD_H - 72);
         if (inZone(x, y)) continue;
         ell(ctx, x, y, 4 + rnd() * 7, 3 + rnd() * 4, "rgba(210,200,180,0.75)", "rgba(150,140,115,0.5)", 1.6);
     }
     /* 三叶草斑块 + 路边小花,草地更有层次 */
     for (let i = 0; i < 200; i++) {
-        const x = 36 + rnd() * (WORLD_W - 72), y = 36 + rnd() * (WORLD_H - 72);
+        const x = 36 + rnd() * (W - 72), y = 36 + rnd() * (WORLD_H - 72);
         if (inZone(x, y)) continue;
         ell(ctx, x, y, 12 + rnd() * 16, 7 + rnd() * 8, rnd() > 0.5 ? "rgba(120,200,95,0.35)" : "rgba(40,110,40,0.28)");
         for (let k = 0; k < 3; k++) ell(ctx, x - 8 + rnd() * 16, y - 4 + rnd() * 8, 3.2, 3.2, "rgba(160,225,130,0.7)");
@@ -3851,20 +4327,20 @@ function drawStatic(ctx, g) {
             const t = rnd(), side = rnd() > 0.5 ? 1 : -1;
             const x = x0 + (x1 - x0) * t + (y0 === y1 ? 0 : side * (92 + rnd() * 16));
             const y = y0 + (y1 - y0) * t + (x0 === x1 ? 0 : side * (92 + rnd() * 16));
-            if (x < 30 || x > WORLD_W - 30 || y < 30 || y > WORLD_H - 30) continue;
+            if (x < 30 || x > W - 30 || y < 30 || y > WORLD_H - 30) continue;
             const col = flowerCols[Math.floor(rnd() * flowerCols.length)];
             ell(ctx, x, y + 3, 9, 4.5, "rgba(46,110,44,0.5)");
             for (let p = 0; p < 5; p++) { const a = p / 5 * Math.PI * 2; ell(ctx, x + Math.cos(a) * 4.2, y + Math.sin(a) * 4.2, 3.5, 3.5, col); }
             ell(ctx, x, y, 2.6, 2.6, "#f59e0b");
         }
     };
-    roadFlowers(60, 790, 4340, 790, 46);
-    roadFlowers(60, 1610, 4340, 1610, 46);
+    roadFlowers(60, 790, W - 60, 790, 46);
+    roadFlowers(60, 1610, W - 60, 1610, 46);
     roadFlowers(940, 60, 940, 2560, 30);
     roadFlowers(2060, 60, 2060, 2560, 30);
-    roadFlowers(3020, 60, 3020, 2560, 30);
+    if (exp) roadFlowers(3020, 60, 3020, 2560, 30);
     ctx.strokeStyle = "rgba(46,74,28,0.2)"; ctx.lineWidth = 5;
-    ctx.strokeRect(30, 34, WORLD_W - 60, WORLD_H - 60);
+    ctx.strokeRect(30, 34, W - 60, WORLD_H - 60);
 }
 /* 分块缓存:600x575 一块,只生成/绘制视口可见块,不整张大画布硬扛。
    staticScale 按实际需要定(相机比例×DPR,见 syncCanvasSize):地面无文字,
@@ -3873,7 +4349,7 @@ const TILE_W = 600, TILE_H = 575;
 let staticScale = 1.25;
 let staticTiles = new Map(), staticKey = "";
 function ensureStaticTile(g, tx, ty) {
-    const key = String(g.commercialLvl); /* 地面建模与解锁状态无关,只随商业扩建变化 */
+    const key = g.commercialLvl + (mapExpanded(g) ? ":big" : ":small"); /* 地面随商业扩建与扩图阶段变化 */
     if (key !== staticKey) { staticTiles = new Map(); staticKey = key; }
     const tk = tx + "," + ty;
     let tile = staticTiles.get(tk);
@@ -3945,7 +4421,7 @@ function draw(ctx, g, viewW, viewH, dpr) {
     textBoost = clamp(0.55 / scale, 1, 1.6);
     const vw = viewW / scale, vh = viewH / scale;
     const clampCam = (c, view, world) => view >= world + 160 ? world / 2 : clamp(c, view / 2 - 80, world - view / 2 + 80);
-    const camX = clampCam(g.camX, vw, WORLD_W);
+    const camX = clampCam(g.camX, vw, worldW(g));
     const camY = clampCam(PY(g.camY), vh, WORLD_H * SQUASH);
     const viewL = camX - vw / 2, viewR = camX + vw / 2;
     const viewT = (camY - vh / 2) / SQUASH, viewB = (camY + vh / 2) / SQUASH;
@@ -3966,7 +4442,7 @@ function draw(ctx, g, viewW, viewH, dpr) {
     /* 静态地面分块(纵向压缩):只生成/绘制视口可见的 600x575 块 */
     {
         const tx0 = clamp(Math.floor(viewL / TILE_W), 0, Math.ceil(WORLD_W / TILE_W) - 1);
-        const tx1 = clamp(Math.floor(viewR / TILE_W), 0, Math.ceil(WORLD_W / TILE_W) - 1);
+        const tx1 = clamp(Math.floor(viewR / TILE_W), 0, Math.ceil(worldW(g) / TILE_W) - 1);
         const ty0 = clamp(Math.floor(viewT / TILE_H), 0, Math.ceil(WORLD_H / TILE_H) - 1);
         const ty1 = clamp(Math.floor(viewB / TILE_H), 0, Math.ceil(WORLD_H / TILE_H) - 1);
         for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) {
@@ -4071,7 +4547,7 @@ function draw(ctx, g, viewW, viewH, dpr) {
     if (g.lands.night && vis(POS.night.x, POS.night.y, 230)) triggerCircle(ctx, g, POS.night.x, POS.night.y, 105, "moon", g.activeZone === "night");
     if (g.lands.order && vis(POS.order.x, POS.order.y, 230)) triggerCircle(ctx, g, POS.order.x, POS.order.y, 110, "box", g.activeZone === "order");
     for (const pad of PADS) {
-        if (!vis(pad.x, pad.y, 150)) continue;
+        if (!padVisible(g, pad) || !vis(pad.x, pad.y, 150)) continue;
         const cost = padCost(g, pad);
         if (cost === null && pad.id !== "hire" && pad.id !== "train") continue;
         const paid = g.paid[pad.id] ?? 0;
@@ -4089,14 +4565,18 @@ function draw(ctx, g, viewW, viewH, dpr) {
     }
     /* 地面阴影层 */
     const shadow = (x, y, rx) => { if (vis(x, y, rx + 40)) groundShadow(ctx, x, PY(y), rx, rx * 0.3); };
+    const exp = mapExpanded(g);
     shadow(POS.coop.bldX, POS.coop.bldY, 185); shadow(POS.hatch.bldX, POS.hatch.bldY, 200);
     shadow(1500, 1120, 265); shadow(POS.counter.bldX, POS.counter.bldY, 250);
-    shadow(POS.cashier.bldX, POS.cashier.bldY, 105); shadow(POS.board.x, POS.board.y, 165);
-    shadow(POS.coop2.bldX, POS.coop2.bldY, 185); shadow(POS.dorm.bldX, POS.dorm.bldY, 210);
-    shadow(POS.counter2.bldX, POS.counter2.bldY, 250); shadow(POS.gold.bldX, POS.gold.bldY, 185);
-    shadow(POS.bakery.bldX, POS.bakery.bldY, 250); shadow(POS.night.bldX, POS.night.bldY, 280);
-    shadow(POS.order.bldX, POS.order.bldY, 250);
-    for (const d of DECOR) shadow(d.x, d.y, d.kind === "tree" ? 72 : d.kind === "bush" ? 56 : 24);
+    shadow(POS.cashier.bldX, POS.cashier.bldY, 105);
+    if (exp) {
+        shadow(POS.board.x, POS.board.y, 165);
+        shadow(POS.coop2.bldX, POS.coop2.bldY, 185); shadow(POS.dorm.bldX, POS.dorm.bldY, 210);
+        shadow(POS.counter2.bldX, POS.counter2.bldY, 250); shadow(POS.gold.bldX, POS.gold.bldY, 185);
+        shadow(POS.bakery.bldX, POS.bakery.bldY, 250); shadow(POS.night.bldX, POS.night.bldY, 280);
+        shadow(POS.order.bldX, POS.order.bldY, 250);
+    }
+    for (const d of DECOR) if (exp || d.x < SMALL_W - 40) shadow(d.x, d.y, d.kind === "tree" ? 72 : d.kind === "bush" ? 56 : 24);
     for (const h of g.hensList) shadow(h.x, h.y + 16, 26);
     for (const c of g.chicks) shadow(c.x, c.y + 12, 17);
     for (const c of g.customers) shadow(c.x, c.y + 26, 27);
@@ -4147,7 +4627,7 @@ function draw(ctx, g, viewW, viewH, dpr) {
     const add = (y, fn) => ents.push({ y, seq: ents.length, fn });
     /* 建筑 */
     add(POS.coop.bldY, () => drawBuilding(ctx, coopSprite(g), POS.coop.bldX, PY(POS.coop.bldY)));
-    add(POS.coop2.bldY, () => drawBuilding(ctx, g.lands.coop ? coopSprite(g, "二号鸡舍") : coopSprite(g, "二号鸡舍", "扩建鸡舍"), POS.coop2.bldX, PY(POS.coop2.bldY)));
+    if (exp) add(POS.coop2.bldY, () => drawBuilding(ctx, g.lands.coop ? coopSprite(g, "二号鸡舍") : coopSprite(g, "二号鸡舍", "扩建鸡舍"), POS.coop2.bldX, PY(POS.coop2.bldY)));
     add(POS.hatch.bldY - 114, () => drawBuilding(ctx, hatchBackSprite(), POS.hatch.bldX, PY(POS.hatch.bldY)));
     add(POS.hatch.bldY + 4, () => drawBuilding(ctx, hatchGlassSprite(), POS.hatch.bldX, PY(POS.hatch.bldY)));
     add(1000, () => drawBuilding(ctx, fryBackSprite(g), 1500, PY(1120)));
@@ -4155,14 +4635,16 @@ function draw(ctx, g, viewW, viewH, dpr) {
     add(1820, () => drawBuilding(ctx, commBackSprite(g), POS.counter.bldX, PY(POS.counter.bldY)));
     add(1900, () => drawBuilding(ctx, commFrontSprite(g), POS.counter.bldX, PY(POS.counter.bldY)));
     add(POS.cashier.bldY, () => drawBuilding(ctx, cashierSprite(), POS.cashier.bldX, PY(POS.cashier.bldY)));
-    add(POS.board.y, () => drawBuilding(ctx, upgradeBoardSprite(), POS.board.x, PY(POS.board.y)));
-    add(POS.dorm.bldY, () => drawBuilding(ctx, dormSprite(), POS.dorm.bldX, PY(POS.dorm.bldY)));
-    add(POS.counter2.bldY, () => drawBuilding(ctx, foodSprite(), POS.counter2.bldX, PY(POS.counter2.bldY)));
-    add(POS.gold.bldY, () => drawBuilding(ctx, goldBarnSprite(), POS.gold.bldX, PY(POS.gold.bldY)));
-    add(POS.bakery.bldY, () => drawBuilding(ctx, bakerySprite(), POS.bakery.bldX, PY(POS.bakery.bldY)));
-    add(POS.night.bldY, () => drawBuilding(ctx, nightSprite(), POS.night.bldX, PY(POS.night.bldY)));
-    add(POS.order.bldY, () => drawBuilding(ctx, orderSprite(), POS.order.bldX, PY(POS.order.bldY)));
-    for (const sp of SIGNPOSTS) {
+    if (exp) {
+        add(POS.board.y, () => drawBuilding(ctx, upgradeBoardSprite(), POS.board.x, PY(POS.board.y)));
+        add(POS.dorm.bldY, () => drawBuilding(ctx, dormSprite(), POS.dorm.bldX, PY(POS.dorm.bldY)));
+        add(POS.counter2.bldY, () => drawBuilding(ctx, foodSprite(), POS.counter2.bldX, PY(POS.counter2.bldY)));
+        add(POS.gold.bldY, () => drawBuilding(ctx, goldBarnSprite(), POS.gold.bldX, PY(POS.gold.bldY)));
+        add(POS.bakery.bldY, () => drawBuilding(ctx, bakerySprite(), POS.bakery.bldX, PY(POS.bakery.bldY)));
+        add(POS.night.bldY, () => drawBuilding(ctx, nightSprite(), POS.night.bldX, PY(POS.night.bldY)));
+        add(POS.order.bldY, () => drawBuilding(ctx, orderSprite(), POS.order.bldX, PY(POS.order.bldY)));
+    }
+    for (const sp of exp ? SIGNPOSTS : []) {
         if (!vis(sp.x, sp.y, 240)) continue;
         add(sp.y, () => {
             const fy = PY(sp.y);
@@ -4201,17 +4683,19 @@ function draw(ctx, g, viewW, viewH, dpr) {
         });
     };
     chimneySmoke(POS.coop.bldX, POS.coop.bldY, 65, 256, 0);
-    chimneySmoke(POS.coop2.bldX, POS.coop2.bldY, 65, 256, 0.37);
-    chimneySmoke(POS.bakery.bldX, POS.bakery.bldY, 142, 290, 0.71);
+    if (exp) {
+        chimneySmoke(POS.coop2.bldX, POS.coop2.bldY, 65, 256, 0.37);
+        chimneySmoke(POS.bakery.bldX, POS.bakery.bldY, 142, 290, 0.71);
+    }
     /* 烘焙坊窗口暖光(呼吸) */
-    if (vis(POS.bakery.bldX, POS.bakery.bldY, 420)) add(POS.bakery.bldY + 1, () => {
+    if (exp && vis(POS.bakery.bldX, POS.bakery.bldY, 420)) add(POS.bakery.bldY + 1, () => {
         const gl = ctx.createRadialGradient(POS.bakery.bldX - 10, PY(POS.bakery.bldY) - 66, 12, POS.bakery.bldX - 10, PY(POS.bakery.bldY) - 66, 250);
         gl.addColorStop(0, `rgba(255,196,100,${0.20 + Math.sin(g.time * 1.8) * 0.05})`);
         gl.addColorStop(1, "rgba(255,196,100,0)");
         ell(ctx, POS.bakery.bldX - 10, PY(POS.bakery.bldY) - 66, 250, 120, gl);
     });
     /* 金蛋牧场金光星点(限量 8 点呼吸闪烁) */
-    if (vis(POS.gold.bldX, POS.gold.bldY, 420)) add(POS.gold.bldY + 3, () => {
+    if (exp && vis(POS.gold.bldX, POS.gold.bldY, 420)) add(POS.gold.bldY + 3, () => {
         const pts = [[-210, -60], [-150, -190], [-60, -260], [40, -300], [140, -220], [205, -110], [90, -70], [-110, -110]];
         pts.forEach(([ox, oy], i) => {
             const tw = 0.35 + 0.65 * Math.abs(Math.sin(g.time * 2.2 + i * 1.9));
@@ -4225,19 +4709,19 @@ function draw(ctx, g, viewW, viewH, dpr) {
     if (g.commercialLvl >= 3) {
         add(1980, () => { if (vis(2220, 1980, 130)) drawBuilding(ctx, tableSprite(), 2220, PY(1980)); });
     }
-    {
+    if (exp) {
         add(1360, () => { if (vis(2360, 1360, 140)) drawBuilding(ctx, tableSprite(), 2360, PY(1360)); });
         add(1360, () => { if (vis(2780, 1360, 140)) drawBuilding(ctx, tableSprite(), 2780, PY(1360)); });
         add(1220, () => { if (vis(2320, 1220, 140)) drawBuilding(ctx, tableSprite(), 2320, PY(1220)); });
     }
-    {
+    if (exp) {
         add(2050, () => { if (vis(1620, 2050, 120)) drawBuilding(ctx, bushSprite(1), 1620, PY(2050)); });
         add(2050, () => { if (vis(1880, 2050, 120)) drawBuilding(ctx, bushSprite(0), 1880, PY(2050)); });
         add(2420, () => { if (vis(1620, 2420, 120)) drawBuilding(ctx, bushSprite(0), 1620, PY(2420)); });
         add(2420, () => { if (vis(1880, 2420, 120)) drawBuilding(ctx, bushSprite(1), 1880, PY(2420)); });
     }
     for (const d of DECOR) {
-        if (!vis(d.x, d.y, 320)) continue;
+        if ((!exp && d.x >= SMALL_W - 40) || !vis(d.x, d.y, 320)) continue;
         add(d.y, () => drawBuilding(ctx,
             d.kind === "tree" ? treeSprite(d.v) : d.kind === "lamp" ? lampSprite() : bushSprite(d.v),
             d.x, PY(d.y)));
@@ -4275,7 +4759,7 @@ function draw(ctx, g, viewW, viewH, dpr) {
         }
     };
     add(POS.coop.nestY + 8, () => drawNest(POS.coop.nestX, POS.coop.nestY, g.lands.coop ? g.nest.filter((_, i) => i % 2 === 0) : g.nest, g.lands.coop ? Math.ceil(g.nest.length / 2) : g.nest.length));
-    add(POS.coop2.nestY + 8, () => drawNest(POS.coop2.nestX, POS.coop2.nestY, g.lands.coop ? g.nest.filter((_, i) => i % 2 === 1) : [], g.lands.coop ? Math.floor(g.nest.length / 2) : 0));
+    if (exp) add(POS.coop2.nestY + 8, () => drawNest(POS.coop2.nestX, POS.coop2.nestY, g.lands.coop ? g.nest.filter((_, i) => i % 2 === 1) : [], g.lands.coop ? Math.floor(g.nest.length / 2) : 0));
     /* 孵化器 */
     g.incubators.forEach((inc, i) => {
         const p = incPos(i);
@@ -4415,8 +4899,8 @@ function draw(ctx, g, viewW, viewH, dpr) {
         }
     });
     if (g.lands.food) add(POS.counter2.eggY + 30, () => drawCounterEggs(POS.counter2.eggX, POS.counter2.eggY, g.counter.filter((_, i) => i % 2 === 1)));
-    /* 烤箱 x3 + 蛋糕台 */
-    {
+    /* 烤箱 x3 + 蛋糕台(扩图后) */
+    if (exp) {
         g.ovens.forEach((oven, i) => {
             const op = ovenPos(i);
             add(op.y + 20, () => {
@@ -4469,8 +4953,8 @@ function draw(ctx, g, viewW, viewH, dpr) {
     }
     /* 夜市柜台上的货(与主柜台共享库存,分半显示) */
     if (g.lands.night) add(POS.night.eggY + 30, () => drawCounterEggs(POS.night.eggX, POS.night.eggY, g.counter.filter((_, i) => i % 2 === 1)));
-    /* 订单进度牌 */
-    add(POS.order.bldY - 300, () => {
+    /* 订单进度牌(扩图后) */
+    if (exp) add(POS.order.bldY - 300, () => {
         const bx = POS.order.bldX, by = PY(POS.order.bldY - 300);
         if (!vis(bx, POS.order.bldY - 300, 320)) return;
         ctx.save(); ctx.translate(bx, by + 46); ctx.scale(textBoost, textBoost); ctx.translate(-bx, -(by + 46));
@@ -4539,7 +5023,7 @@ function draw(ctx, g, viewW, viewH, dpr) {
     /* 升级牌（木牌告示） */
     for (const pad of PADS) {
         const cost = padCost(g, pad);
-        if ((cost === null && pad.id !== "hire" && pad.id !== "train") || !vis(pad.x, pad.y, 160)) continue;
+        if (!padVisible(g, pad) || (cost === null && pad.id !== "hire" && pad.id !== "train") || !vis(pad.x, pad.y, 160)) continue;
         add(pad.y + 8, () => {
             const paid = g.paid[pad.id] ?? 0;
             const fy = PY(pad.y) + 10;
@@ -4579,7 +5063,7 @@ function draw(ctx, g, viewW, viewH, dpr) {
             ctx.restore();
         });
     }
-    add(1920, () => {
+    if (exp) add(1920, () => {
         if (!vis(POS.board.x, 1914, 220)) return;
         ctx.save(); ctx.translate(POS.board.x, PY(1914)); ctx.scale(textBoost, textBoost); ctx.translate(-POS.board.x, -PY(1914));
         ctx.fillStyle = "rgba(90,55,15,0.82)"; rr(ctx, POS.board.x - 118, PY(1914) - 17, 236, 34, 17); ctx.fill();
@@ -4683,9 +5167,10 @@ function draw(ctx, g, viewW, viewH, dpr) {
             ctx.restore();
         }
         drawBasketBack(ctx, g.px - g.face * 27, PY(g.py) - 18 + bounce, bw, g.basketLvl, g.basket, shake);
+        const sk = skinOf(g);
         drawPerson(ctx, g.px, PY(g.py), {
-            shirt: "#ff6b6b", face: g.face, phase: g.walkPhase, moving: g.moving,
-            hat: "straw", pants: "#3a86c4", shoes: "#e63946",
+            shirt: sk.shirt, face: g.face, phase: g.walkPhase, moving: g.moving,
+            hat: sk.hat, hatColor: sk.shirt, pants: sk.pants, shoes: sk.shoes, apron: !!sk.apron,
         });
         const label = `${g.basket.length + g.pendingBasket}/${cap(g)}`;
         ctx.font = "900 20px " + FONT_STACK;
@@ -4819,24 +5304,27 @@ function draw(ctx, g, viewW, viewH, dpr) {
     }
     /* 小地图(底部四按钮上方、缩放列左侧,轻量):默认收起不绘制不遮挡;展开时区域色块 + 玩家白点 + 任务红点 */
     if (minimapOpen) {
-        const { mw, mh, mx, my } = minimapRect(viewW, viewH); /* 在底部四按钮上方 */
+        const { mw, mh, mx, my } = minimapRect(viewW, viewH, g); /* 在底部四按钮上方 */
         ctx.save();
         ctx.globalAlpha = 0.92;
         ctx.fillStyle = "rgba(46,74,28,0.85)"; rr(ctx, mx - 4, my - 4, mw + 8, mh + 24, 12); ctx.fill();
         ctx.strokeStyle = "rgba(255,250,238,0.85)"; ctx.lineWidth = 2; ctx.stroke();
         ctx.fillStyle = "#63b04e"; rr(ctx, mx, my, mw, mh, 8); ctx.fill();
-        const sx = mw / WORLD_W, sy = mh / WORLD_H;
+        const sx = mw / worldW(g), sy = mh / WORLD_H;
         const zoneRect = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(mx + x * sx, my + y * sy, w * sx, h * sy); };
         zoneRect(80, 80, 700, 600, "#e9c46a"); zoneRect(1100, 900, 800, 600, "#e0aa6a");
-        zoneRect(1180, 150, 640, 470, "#e9c46a");
         zoneRect(2280, 150, 580, 510, "#f2b8d0");
-        zoneRect(160, 960, 540, 440, "#95d5b2");
-        zoneRect(2300, 960, 540, 440, "#f4a261");
-        zoneRect(1560, 1780, 380, 680, "#ffd93d");
-        zoneRect(60, 1720, 1340, 820, "#b8a6dd"); zoneRect(2120, 1720, 800, 820, "#7fb6d9");
-        zoneRect(3300, 150, 840, 510, "#ff8fab");
-        zoneRect(3300, 960, 840, 440, "#7c5cbf");
-        zoneRect(3300, 1780, 840, 640, "#5b8e7d");
+        zoneRect(2120, 1720, 800, 820, "#7fb6d9");
+        if (mapExpanded(g)) {
+            zoneRect(1180, 150, 640, 470, "#e9c46a");
+            zoneRect(160, 960, 540, 440, "#95d5b2");
+            zoneRect(2300, 960, 540, 440, "#f4a261");
+            zoneRect(1560, 1780, 380, 680, "#ffd93d");
+            zoneRect(60, 1720, 1340, 820, "#b8a6dd");
+            zoneRect(3300, 150, 840, 510, "#ff8fab");
+            zoneRect(3300, 960, 840, 440, "#7c5cbf");
+            zoneRect(3300, 1780, 840, 640, "#5b8e7d");
+        }
         /* 未解锁区:正常颜色 + 小锁标记 */
         ctx.font = "11px " + FONT_STACK; ctx.textAlign = "center"; ctx.textBaseline = "middle";
         for (const z of lockedZones(g))
@@ -4896,7 +5384,13 @@ var el = {};
  "soundToggle","soundState","volumeRow","volumeRange","volumeValue","volumeIcon",
  "guideOverlay","guideTitle","guideBody","btnGuidePrimary","btnGuideSecondary",
  "joy","joyKnob","empOverlay","empHead","empList","btnEmpClose",
- "btnZoomIn","btnZoomOut","zoomTip","empCount"].forEach(function (id) { el[id] = document.getElementById(id); });
+ "btnZoomIn","btnZoomOut","zoomTip","empCount",
+ "btnHome","hudExpand","homeScreen","btnStartGame","homeProgressTitle","homeProgressSub","homePlayer","homeNote",
+ "btnHomeSign","homeSignSub","signDot","btnHomeWheel","btnHomeSkin","homeSkinSub","btnHomeSettings",
+ "signOverlay","btnSignX","btnSignClose","btnSignClaim","signGrid","signCoins","signStatus","signToast",
+ "wheelOverlay","btnWheelX","btnWheelClose","btnWheelSpin","wheelSvgWrap","wheelPrizes","wheelCoins","wheelToast",
+ "skinOverlay","btnSkinX","btnSkinClose","skinGrid","skinShards","skinToast","btnShardExchange",
+ "btnSettingsHome","btnSettingsSkin"].forEach(function (id) { el[id] = document.getElementById(id); });
 var gameEl = document.getElementById("game");
 
 var keys = new Set();
@@ -4947,7 +5441,7 @@ function stopMoveInput() {
 }
 ["pointerdown", "pointermove", "pointerup", "pointercancel"].forEach(function (type) {
   gameEl.addEventListener(type, function (e) {
-    if (e.target.closest && (e.target.closest("button") || e.target.closest(".overlay") || e.target.closest(".bottom-bar") || e.target.closest(".zoom-side"))) return; /* 底部四按钮/右侧缩放按下不触发摇杆/捏合 */
+    if (e.target.closest && (e.target.closest("button") || e.target.closest(".overlay") || e.target.closest(".home-screen") || e.target.closest(".bottom-bar") || e.target.closest(".zoom-side"))) return; /* 底部四按钮/右侧缩放按下不触发摇杆/捏合 */
     if (type === "pointerdown") {
       activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (activePointers.size === 2) {
@@ -4975,7 +5469,7 @@ function stopMoveInput() {
 window.addEventListener("blur", function () { activePointers.clear(); ignoredPointers.clear(); pinch = null; stopMoveInput(); });
 /* 滚轮缩放：只缩放不滚动页面；弹窗打开时放行让弹窗自己滚动 */
 window.addEventListener("wheel", function (e) {
-  if (e.target.closest && e.target.closest(".overlay")) return;
+  if (e.target.closest && (e.target.closest(".overlay") || e.target.closest(".home-screen"))) return;
   e.preventDefault();
   var dy = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);
   setZoom(camZoomTarget * Math.exp(-dy * 0.0016));
@@ -5016,7 +5510,7 @@ function minimapHit(e) {
   if (!minimapOpen) return null; /* 收起时不遮挡画面、不误触传送,拖动移动照常 */
   var rect = canvas.getBoundingClientRect();
   var x = e.clientX - rect.left, y = e.clientY - rect.top;
-  var mm = minimapRect(rect.width, rect.height);
+  var mm = minimapRect(rect.width, rect.height, game);
   if (x < mm.mx - 6 || x > mm.mx + mm.mw + 6 || y < mm.my - 6 || y > mm.my + mm.mh + 20) return null;
   var close = Math.hypot(x - (mm.mx + mm.mw - 9), y - (mm.my + 9)) < 21; /* 右上角✕关闭徽章,点击区比徽章大一圈好点 */
   return { x: x, y: y, mm: mm, close: close };
@@ -5072,7 +5566,7 @@ function endDrag(e) {
       if (hit && hit.close) {
         setMinimapOpen(false); /* 点✕收起,不传送 */
       } else if (hit) {
-        var wx = (hit.x - hit.mm.mx) / hit.mm.mw * WORLD_W;
+        var wx = (hit.x - hit.mm.mx) / hit.mm.mw * worldW(game);
         var wy = (hit.y - hit.mm.my) / hit.mm.mh * WORLD_H;
         var zone = teleportZones(game).find(function (z) { return wx >= z.x && wx <= z.x + z.w && wy >= z.y && wy <= z.y + z.h; });
         if (zone) teleportTo(game, zone);
@@ -5163,10 +5657,13 @@ window.addEventListener("keydown", function (e) {
   else if (el.taskOverlay.classList.contains("show")) closePanel(el.taskOverlay, el.btnTask);
   else if (el.settingsOverlay.classList.contains("show")) setSettingsOpen(false);
   else if (el.empOverlay.classList.contains("show")) el.empOverlay.classList.remove("show");
+  else if (el.signOverlay.classList.contains("show")) el.signOverlay.classList.remove("show");
+  else if (el.skinOverlay.classList.contains("show")) el.skinOverlay.classList.remove("show");
+  else if (el.wheelOverlay.classList.contains("show") && !wheelSpinning) el.wheelOverlay.classList.remove("show");
 });
 /* ---- 面板通用:同时只开一个,打开不触发摇杆 ---- */
 function anyPanelOpen() {
-  return [el.settingsOverlay, el.upgradeOverlay, el.taskOverlay, el.empOverlay, el.guideOverlay]
+  return [el.settingsOverlay, el.upgradeOverlay, el.taskOverlay, el.empOverlay, el.guideOverlay, el.signOverlay, el.wheelOverlay, el.skinOverlay]
     .some(function (o) { return o.classList.contains("show"); });
 }
 function syncPanelBtns() {
@@ -5175,7 +5672,7 @@ function syncPanelBtns() {
   el.btnSettings.setAttribute("aria-expanded", el.settingsOverlay.classList.contains("show") ? "true" : "false");
 }
 function closePanels(except) {
-  [el.settingsOverlay, el.upgradeOverlay, el.taskOverlay, el.empOverlay].forEach(function (o) {
+  [el.settingsOverlay, el.upgradeOverlay, el.taskOverlay, el.empOverlay, el.signOverlay, el.wheelOverlay, el.skinOverlay].forEach(function (o) {
     if (o !== except) o.classList.remove("show");
   });
   syncPanelBtns();
@@ -5308,7 +5805,10 @@ function renderTaskPanel() {
     return progCard(def.icon, def.text(t.target), "今日进度 · 完成领金币", prog, t.target,
       rewardBtn("daily", t.id, t.reward, claimed, prog >= t.target, t.target - prog), claimed);
   }).join("") + "</div><p class=\"settings-note\">每日任务每天 0 点重置，进度从今天开始算。</p>";
-  el.tabAch.innerHTML = "<div class=\"card-list\">" + ACHIEVEMENTS.map(function (a) {
+  var achList = mapExpanded(game) ? ACHIEVEMENTS : ACHIEVEMENTS.filter(function (a) {
+    return ["lands1", "lands7", "cakes30", "orders1"].indexOf(a.id) < 0;
+  });
+  el.tabAch.innerHTML = "<div class=\"card-list\">" + achList.map(function (a) {
     var prog = a.value(game);
     var claimed = game.achClaimed.indexOf(a.id) >= 0;
     return progCard(a.icon, a.name, a.desc, prog, a.target,
@@ -5318,7 +5818,7 @@ function renderTaskPanel() {
     { icon: "🧺", name: "背筐", num: game.basket.length + "/" + cap(game), arr: game.basket },
     { icon: "📦", name: "暂存箱", num: game.rawBuffer.length + "/" + RAWBOX_CAP, arr: game.rawBuffer },
     { icon: "🍳", name: "出餐台", num: game.tray.length + "/" + TRAY_CAP, arr: game.tray },
-    { icon: "🎂", name: "取蛋糕台", num: game.cakeTray.length + " 个", arr: game.cakeTray },
+    ...(mapExpanded(game) ? [{ icon: "🎂", name: "取蛋糕台", num: game.cakeTray.length + " 个", arr: game.cakeTray }] : []),
     { icon: "🏪", name: "柜台", num: game.counter.length + " 个", arr: game.counter },
     { icon: "🐔", name: "鸡窝", num: game.nest.length + "/" + nestCap(game), arr: game.nest },
     { icon: "🐣", name: "孵化中", num: game.incubators.filter(function (i) { return i.active; }).length + "/" + hatchSlots(game), arr: null },
@@ -5339,7 +5839,7 @@ function renderTaskPanel() {
       (chips ? "<div class=\"store-items\">" + chips + "</div>" : "<div class=\"store-empty\">" + (sec.arr ? "空的" : "—") + "</div>") +
       "</div>";
   }).join("") + "</div>" +
-    "<p class=\"settings-note\"><span class=\"nb\">累计已卖 " + game.totalSold + " 个</span> · <span class=\"nb\">累计收钱 " + game.totalMoneyCollected +
+    "<p class=\"settings-note\"><span class=\"nb\">累计已卖 " + game.totalSold + " 个</span> · <span class=\"nb\">累计盈利 " + (game.totalEarned || 0) + " 金币</span> · <span class=\"nb\">累计收钱 " + game.totalMoneyCollected +
     " 金币</span> · <span class=\"nb\">母鸡 " + game.hens + " 只</span> · <span class=\"nb\">员工 " + game.employees.length + " 名</span></p>";
 }
 el.btnTask.addEventListener("click", function () {
@@ -5390,7 +5890,7 @@ function renderEmpPanel() {
       : "<span>点底部「⬆️升级」按钮雇第一名员工（200 金币）</span>") +
     "<span>累计工资支出 " + g.totalWages + " 金币</span>" +
     (g.employees.length >= empMax(g)
-      ? "<span>员工满了，扩建商业区/解锁员工宿舍可增加上限</span>"
+      ? "<span>" + (mapExpanded(g) ? "员工满了，扩建商业区/解锁员工宿舍可增加上限" : "员工满了，扩建商业区可增加上限") + "</span>"
       : "<span>下一名招聘价 " + hireCost(g) + " 金币</span>");
   if (!g.employees.length) {
     el.empList.innerHTML = "<div class=\"emp-empty\">还没有员工 🐣<br>攒够 200 金币，点底部「⬆️升级」招聘，员工就会跑进来喊你老板！</div>";
@@ -5399,7 +5899,8 @@ function renderEmpPanel() {
   el.empList.innerHTML = g.employees.map(function (e, i) {
     var role = EMP_ROLES[e.role];
     var cost = trainCost(e);
-    var roleBtns = EMP_ROLE_KEYS.map(function (k) {
+    var roleKeys = mapExpanded(g) ? EMP_ROLE_KEYS : EMP_ROLE_KEYS.filter(function (k) { return k !== "baker" && k !== "orderer"; });
+    var roleBtns = roleKeys.map(function (k) {
       var r = EMP_ROLES[k];
       var locked = (k === "hatcher" && !g.hatchUnlocked) || (k === "baker" && !g.lands.bakery) || (k === "orderer" && !g.lands.order);
       return "<button type=\"button\" data-emp=\"" + i + "\" data-role=\"" + k + "\"" +
@@ -5444,12 +5945,244 @@ el.empList.addEventListener("click", function (ev) {
 });
 syncSoundUI();
 
+
+/* ---- 开始游戏首页 / 签到 / 转盘 / 皮肤 ---- */
+var homeOpen = true; /* 打开先到首页,点开始进游戏;首页时游戏暂停不耗双倍/移速计时 */
+function drawSkinPreview(canvas, skinId) {
+  var c = canvas.getContext("2d");
+  var sk = PLAYER_SKINS[skinId] || PLAYER_SKINS.farmer;
+  c.clearRect(0, 0, canvas.width, canvas.height);
+  c.save();
+  c.fillStyle = "rgba(99,176,78,.28)";
+  c.beginPath(); c.ellipse(canvas.width / 2, canvas.height - 12, canvas.width * 0.36, 10, 0, 0, Math.PI * 2); c.fill();
+  c.restore();
+  drawPerson(c, canvas.width / 2, canvas.height - 34, {
+    shirt: sk.shirt, face: 1, phase: 0, moving: false, scale: canvas.width / 76,
+    hat: sk.hat, hatColor: sk.shirt, pants: sk.pants, shoes: sk.shoes, apron: !!sk.apron,
+  });
+}
+function renderHome() {
+  var g = game;
+  var started = g.totalSold > 0 || g.coins > 0 || g.taskIdx > 0 || (g.totalEarned || 0) > 0;
+  el.homeProgressTitle.textContent = started ? "继续你的农场进度" : "新农场开张！";
+  el.homeProgressSub.textContent = started
+    ? "🪙 " + g.coins + " 金币 · 🏪 " + (COMM_NAMES[g.commercialLvl] || "") + " Lv." + g.commercialLvl +
+      (mapExpanded(g) ? " · 🗺️ 大地图已开放" : " · 🗺️ 扩图 " + Math.min(g.totalEarned || 0, EXPAND_TARGET) + "/" + EXPAND_TARGET) +
+      " · 👕 " + skinOf(g).name
+    : "从收第一筐鸡蛋开始，累计盈利破万开放大地图。当前皮肤：" + skinOf(g).name;
+  el.btnStartGame.textContent = started ? "▶ 继续游戏" : "▶ 开始游戏";
+  var signable = canSignin(g);
+  el.signDot.classList.toggle("show", signable);
+  el.homeSignSub.textContent = signable ? "今日可签到！" : "今日已签到";
+  el.homeSkinSub.textContent = skinOf(g).name;
+  el.homeNote.innerHTML = mapExpanded(g)
+    ? "🗺️ 大地图已开放：外围地皮和东边商业带等你逐个解锁。<br>烘焙蛋糕、夜市小吃街、批发订单，冲鸡蛋大亨！"
+    : "前期核心农场清清爽爽：鸡舍、煎蛋、售卖、孵化。<br>累计盈利满 10000 金币，开放外围大地图！";
+  drawSkinPreview(el.homePlayer, g.skin);
+}
+function openHome() {
+  saveNow();
+  closePanels(null);
+  el.guideOverlay.classList.remove("show");
+  stopMoveInput(); keys.clear();
+  homeOpen = true;
+  el.homeScreen.classList.add("show");
+  renderHome();
+}
+function startGame() {
+  ensureAudio();
+  homeOpen = false;
+  el.homeScreen.classList.remove("show");
+  syncHud();
+  beep(game, 784, 0.14, "triangle", 0.08);
+  setTimeout(function () { beep(game, 1175, 0.16, "triangle", 0.08); }, 110);
+}
+el.btnStartGame.addEventListener("click", startGame);
+el.btnHome.addEventListener("click", function () { ensureAudio(); openHome(); });
+el.btnSettingsHome.addEventListener("click", function () { ensureAudio(); setSettingsOpen(false); openHome(); });
+el.btnHomeSettings.addEventListener("click", function () { ensureAudio(); setSettingsOpen(true); });
+el.btnSettingsSkin.addEventListener("click", function () { ensureAudio(); renderSkinPanel(); openPanel(el.skinOverlay, el.btnSkinX); });
+
+function renderSignPanel() {
+  var g = game;
+  var next = signinNextDay(g);
+  el.signCoins.textContent = "🪙 " + g.coins;
+  el.signStatus.textContent = next
+    ? "今天是连续签到第 " + next + " 天，点下方按钮领奖！"
+    : "今日已签到（连续第 " + (g.signStreak || 0) + " 天），明天再来。";
+  el.signGrid.innerHTML = SIGN_REWARDS.map(function (r, i) {
+    var day = i + 1;
+    var claimed = !next ? day <= (g.signStreak || 0) : day < next;
+    var cls = "sign-day" + (day === 7 ? " big" : "") + (claimed ? " claimed" : day === next ? " today" : "");
+    return "<div class=\"" + cls + "\"><div class=\"sd-day\">第 " + day + " 天" + (claimed ? " ✅" : "") + "</div>" +
+      "<div class=\"sd-icon\" aria-hidden=\"true\">" + r.icon + "</div>" +
+      "<div class=\"sd-reward\">" + r.label + "</div></div>";
+  }).join("");
+  el.btnSignClaim.disabled = !next;
+  el.btnSignClaim.textContent = next ? "📅 今日签到领奖（第 " + next + " 天）" : "✅ 今日已签到，明天再来";
+  el.btnSignClaim.style.opacity = next ? "" : ".55";
+}
+el.btnHomeSign.addEventListener("click", function () {
+  ensureAudio(); renderSignPanel(); openPanel(el.signOverlay, el.btnSignX);
+});
+el.btnSignClaim.addEventListener("click", function () {
+  ensureAudio();
+  var res = claimSignin(game);
+  if (res.ok) {
+    saveNow(); syncHud(); renderSignPanel(); renderHome();
+    showToast(el.signToast, "🎉 签到成功！第 " + res.day + " 天奖励：" + res.text);
+  } else {
+    showToast(el.signToast, "今天已经签过啦，明天再来（断签会重置哦）");
+    renderSignPanel();
+  }
+});
+function closeSign() { el.signOverlay.classList.remove("show"); renderHome(); }
+el.btnSignX.addEventListener("click", closeSign);
+el.btnSignClose.addEventListener("click", closeSign);
+el.signOverlay.addEventListener("click", function (e) { if (e.target === el.signOverlay) closeSign(); });
+
+/* 转盘:按概率比例画扇区,先定奖再转到对应扇区停格发奖 */
+var wheelDeg = 0, wheelSpinning = false;
+function buildWheel() {
+  var cx = 160, cy = 160, r = 148, a0 = -90, parts = [];
+  WHEEL_PRIZES.forEach(function (pz) {
+    var sweep = pz.prob / 100 * 360, a1 = a0 + sweep;
+    var x0 = cx + r * Math.cos(a0 * Math.PI / 180), y0 = cy + r * Math.sin(a0 * Math.PI / 180);
+    var x1 = cx + r * Math.cos(a1 * Math.PI / 180), y1 = cy + r * Math.sin(a1 * Math.PI / 180);
+    parts.push("<path d=\"M" + cx + " " + cy + " L" + x0.toFixed(1) + " " + y0.toFixed(1) +
+      " A" + r + " " + r + " 0 " + (sweep > 180 ? 1 : 0) + " 1 " + x1.toFixed(1) + " " + y1.toFixed(1) +
+      " Z\" fill=\"" + pz.color + "\" stroke=\"#fffaf0\" stroke-width=\"3\"/>");
+    if (pz.prob <= 4) { a0 = a1; return; } /* 小扇区不塞标签,颜色对照下方概率表 */
+    var mid = (a0 + a1) / 2, lr = 102;
+    var lx = cx + lr * Math.cos(mid * Math.PI / 180), ly = cy + lr * Math.sin(mid * Math.PI / 180);
+    parts.push("<text x=\"" + lx.toFixed(1) + "\" y=\"" + ly.toFixed(1) + "\" text-anchor=\"middle\" dominant-baseline=\"middle\" " +
+      "font-size=\"16\" font-weight=\"900\" fill=\"#5b3a16\" " +
+      "transform=\"rotate(" + (mid + 90).toFixed(1) + " " + lx.toFixed(1) + " " + ly.toFixed(1) + ")\">" + pz.short + "</text>");
+    a0 = a1;
+  });
+  el.wheelSvgWrap.innerHTML =
+    "<svg id=\"wheelSvg\" viewBox=\"0 0 320 320\" role=\"img\" aria-label=\"金币转盘\">" + parts.join("") +
+    "<circle cx=\"160\" cy=\"160\" r=\"148\" fill=\"none\" stroke=\"#a9744f\" stroke-width=\"7\"/>" +
+    "<circle cx=\"160\" cy=\"160\" r=\"42\" fill=\"#fffaf0\" stroke=\"#a9744f\" stroke-width=\"5\"/>" +
+    "<text x=\"160\" y=\"150\" text-anchor=\"middle\" font-size=\"30\">🥚</text>" +
+    "<text x=\"160\" y=\"182\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"900\" fill=\"#7a4a16\">200🪙</text></svg>";
+  el.wheelPrizes.innerHTML = WHEEL_PRIZES.map(function (pz) {
+    return "<div class=\"pz\"><i style=\"background:" + pz.color + "\"></i><span>" + pz.label + "</span><b>" + pz.prob + "%</b></div>";
+  }).join("");
+}
+function renderWheelPanel() {
+  el.wheelCoins.textContent = "🪙 " + game.coins;
+  el.btnWheelSpin.disabled = wheelSpinning || game.coins < WHEEL_COST;
+  el.btnWheelSpin.textContent = wheelSpinning ? "🎡 转盘转动中…"
+    : game.coins < WHEEL_COST ? "金币不够（需 200，先去卖蛋赚钱）" : "🎡 转一次（200🪙）";
+  el.btnWheelSpin.style.opacity = el.btnWheelSpin.disabled ? ".6" : "";
+}
+el.btnHomeWheel.addEventListener("click", function () {
+  ensureAudio();
+  if (!document.getElementById("wheelSvg")) buildWheel();
+  renderWheelPanel();
+  openPanel(el.wheelOverlay, el.btnWheelX);
+});
+el.btnWheelSpin.addEventListener("click", function () {
+  ensureAudio();
+  if (wheelSpinning) return; /* 防重复点击 */
+  if (game.coins < WHEEL_COST) { showToast(el.wheelToast, "金币不够 200，先去卖蛋赚钱再来转"); renderWheelPanel(); return; }
+  game.coins -= WHEEL_COST;
+  game.wheelSpins = (game.wheelSpins || 0) + 1;
+  saveNow();
+  var idx = pickWheelPrize();
+  var prize = WHEEL_PRIZES[idx];
+  var a0 = -90;
+  for (var i = 0; i < idx; i++) a0 += WHEEL_PRIZES[i].prob / 100 * 360;
+  var mid = a0 + prize.prob / 100 * 180 + 90; /* 扇区中心相对正上方指针的角度 */
+  var target = ((360 - mid) % 360 + 360) % 360;
+  var delta = 5 * 360 + ((target - (wheelDeg % 360)) % 360 + 360) % 360;
+  wheelDeg += delta;
+  wheelSpinning = true;
+  renderWheelPanel();
+  el.btnWheelX.disabled = true; el.btnWheelClose.disabled = true;
+  var svg = document.getElementById("wheelSvg");
+  if (svg) svg.style.transform = "rotate(" + wheelDeg + "deg)";
+  beep(game, 660, 0.12, "triangle", 0.07);
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  setTimeout(function () {
+    var text = applyWheelPrize(game, prize);
+    wheelSpinning = false;
+    el.btnWheelX.disabled = false; el.btnWheelClose.disabled = false;
+    saveNow(); syncHud(); renderWheelPanel(); renderHome();
+    showToast(el.wheelToast, prize.id === "none" ? "🎡 " + text : "🎉 恭喜抽中：" + text);
+    beep(game, prize.id === "none" ? 392 : 1175, 0.18, "triangle", 0.09);
+  }, reduced ? 80 : 4350);
+});
+function closeWheel() { if (!wheelSpinning) { el.wheelOverlay.classList.remove("show"); renderHome(); } }
+el.btnWheelX.addEventListener("click", closeWheel);
+el.btnWheelClose.addEventListener("click", closeWheel);
+el.wheelOverlay.addEventListener("click", function (e) { if (e.target === el.wheelOverlay) closeWheel(); });
+
+function renderSkinPanel() {
+  var g = game;
+  el.skinShards.textContent = "🧩 碎片 " + (g.skinShards || 0) + "/5";
+  el.btnShardExchange.disabled = (g.skinShards || 0) < 5;
+  el.btnShardExchange.style.opacity = el.btnShardExchange.disabled ? ".55" : "";
+  el.skinGrid.innerHTML = SKIN_KEYS.map(function (id) {
+    var sk = PLAYER_SKINS[id];
+    var owned = (g.skinsOwned || []).indexOf(id) >= 0;
+    var on = g.skin === id;
+    return "<div class=\"skin-card" + (on ? " on" : "") + "\">" +
+      "<canvas width=\"152\" height=\"184\" data-skin-preview=\"" + id + "\" aria-hidden=\"true\"></canvas>" +
+      "<div class=\"sk-name\">" + sk.icon + " " + sk.name + "</div>" +
+      "<div class=\"sk-desc\">" + sk.desc + "<br>" + (owned ? "已拥有" : "🔒 " + sk.obtain) + "</div>" +
+      "<button type=\"button\" class=\"sk-btn\" data-wear=\"" + id + "\"" + (on || !owned ? " disabled" : "") + ">" +
+      (on ? "✅ 穿着中" : owned ? "换上这套" : "未拥有") + "</button></div>";
+  }).join("");
+  el.skinGrid.querySelectorAll("[data-skin-preview]").forEach(function (cv) {
+    drawSkinPreview(cv, cv.getAttribute("data-skin-preview"));
+  });
+}
+el.btnHomeSkin.addEventListener("click", function () {
+  ensureAudio(); renderSkinPanel(); openPanel(el.skinOverlay, el.btnSkinX);
+});
+el.skinGrid.addEventListener("click", function (ev) {
+  var btn = ev.target.closest ? ev.target.closest("[data-wear]") : null;
+  if (!btn || btn.disabled) return;
+  ensureAudio();
+  var id = btn.getAttribute("data-wear");
+  if (!PLAYER_SKINS[id] || (game.skinsOwned || []).indexOf(id) < 0) return;
+  game.skin = id;
+  saveNow(); renderSkinPanel(); renderHome();
+  showToast(el.skinToast, "👕 已换上「" + PLAYER_SKINS[id].name + "」，进游戏看看！");
+  beep(game, 988, 0.14, "triangle", 0.08);
+});
+el.btnShardExchange.addEventListener("click", function () {
+  ensureAudio();
+  var res = exchangeShards(game);
+  if (res.ok) {
+    saveNow(); syncHud(); renderSkinPanel(); renderHome();
+    showToast(el.skinToast, "🎉 " + res.text);
+  } else {
+    showToast(el.skinToast, "碎片不够 5 个，去转盘抽碎片吧");
+  }
+});
+function closeSkin() { el.skinOverlay.classList.remove("show"); renderHome(); }
+el.btnSkinX.addEventListener("click", closeSkin);
+el.btnSkinClose.addEventListener("click", closeSkin);
+el.skinOverlay.addEventListener("click", function (e) { if (e.target === el.skinOverlay) closeSkin(); });
+renderHome();
+
 /* ---- 新手引导弹窗:完成大奖(pending 驱动,只弹一次) / 跳过确认 ---- */
 var guideMode = "";
+function showExpandReward() {
+  guideMode = "expand";
+  el.guideTitle.textContent = "🎉 盈利破万，大地图开放！";
+  el.guideBody.innerHTML = "累计盈利已满 <b>10000 金币</b>，外围大地图正式开放：<br>🏞️ 扩建鸡舍、美食广场、员工宿舍、金蛋牧场<br>🎂 东边商业带：烘焙坊、夜市小吃街、批发订单站<br>西南升级区和地图升级牌也出现了。各地皮仍按原价逐个解锁，点底部🗺️地图看全图、点区域传送！";
+  el.btnGuidePrimary.textContent = "太棒了，去逛大地图！";
+  el.btnGuideSecondary.style.display = "none";
+  el.guideOverlay.classList.add("show");
+}
 function showGuideReward() {
   guideMode = "reward";
   el.guideTitle.textContent = "🎉 新手引导完成！";
-  el.guideBody.innerHTML = "你已走完收蛋 → 煎蛋 → 卖蛋 → 收钱 → 升级背筐 → 解锁孵化区 → 雇员工 → 扩建商业的核心循环，奖励已经发放：<br><b>🪙 金币 +500</b><br><b>🔥 双倍收益 5 分钟</b>（卖蛋、蛋糕、小费、批发订单收入全部翻倍，顶部有倒计时）<br>接下来解锁地皮、烘焙坊、夜市和订单站，继续当鸡蛋大亨！";
+  el.guideBody.innerHTML = "你已走完收蛋 → 煎蛋 → 卖蛋 → 收钱 → 升级背筐 → 解锁孵化区 → 雇员工 → 扩建商业的核心循环，奖励已经发放：<br><b>🪙 金币 +500</b><br><b>🔥 双倍收益 5 分钟</b>（卖蛋、蛋糕、小费、批发订单收入全部翻倍，顶部有倒计时）<br>接下来在核心农场好好经营，<b>累计盈利满 10000 金币就开放外围大地图</b>，到时解锁地皮、烘焙坊、夜市和订单站，继续当鸡蛋大亨！";
   el.btnGuidePrimary.textContent = "太棒了，继续赚钱！";
   el.btnGuideSecondary.style.display = "none";
   el.guideOverlay.classList.add("show");
@@ -5467,6 +6200,7 @@ el.btnGuidePrimary.addEventListener("click", function () {
   ensureAudio();
   el.guideOverlay.classList.remove("show");
   if (guideMode === "reward") { game.guideRewardPending = false; saveNow(); }
+  if (guideMode === "expand") { game.mapExpandPending = false; saveNow(); renderHome(); }
   guideMode = "";
 });
 el.btnGuideSecondary.addEventListener("click", function () {
@@ -5496,6 +6230,9 @@ function syncHud() {
   setHud("hens", el.hudHens, "🐔 " + game.hens + "/" + henCap(game) + " 只");
   setHud("comm", el.hudComm, "🏪 " + (COMM_NAMES[game.commercialLvl] || ""));
   setHud("sold", el.hudSold, "🍳 已卖 " + game.totalSold);
+  var expandText = mapExpanded(game) ? "🗺️ 大地图已开放"
+    : "🗺️ 扩图 " + Math.min(game.totalEarned || 0, EXPAND_TARGET) + "/" + EXPAND_TARGET;
+  setHud("expand", el.hudExpand, expandText);
   setHud("emp", el.empCount, game.employees.length + "/" + empMax(game)); /* 顶部员工按钮人数徽标 */
   if (el.empOverlay.classList.contains("show")) {
     var cd = document.getElementById("empWageCd");
@@ -5521,14 +6258,26 @@ function syncHud() {
   var skipShow = inGuide ? "" : "none";
   if (hudCache.skipShow !== skipShow) { hudCache.skipShow = skipShow; el.btnSkipGuide.style.display = skipShow; }
   /* 大奖弹窗:发奖后 pending 置位,等其他弹窗关掉再弹,只弹一次 */
-  if (game.guideRewardPending && !el.guideOverlay.classList.contains("show") &&
+  if (!homeOpen && game.guideRewardPending && !el.guideOverlay.classList.contains("show") &&
       !el.settingsOverlay.classList.contains("show") && !el.empOverlay.classList.contains("show") &&
-      !el.upgradeOverlay.classList.contains("show") && !el.taskOverlay.classList.contains("show"))
+      !el.upgradeOverlay.classList.contains("show") && !el.taskOverlay.classList.contains("show") &&
+      !el.signOverlay.classList.contains("show") && !el.wheelOverlay.classList.contains("show") &&
+      !el.skinOverlay.classList.contains("show"))
     showGuideReward();
+  else if (!homeOpen && game.mapExpandPending && !el.guideOverlay.classList.contains("show") &&
+      !el.settingsOverlay.classList.contains("show") && !el.empOverlay.classList.contains("show") &&
+      !el.upgradeOverlay.classList.contains("show") && !el.taskOverlay.classList.contains("show") &&
+      !el.signOverlay.classList.contains("show") && !el.wheelOverlay.classList.contains("show") &&
+      !el.skinOverlay.classList.contains("show"))
+    showExpandReward();
   var evParts = [];
   if (game.doubleT > 0) {
     var ds = Math.ceil(game.doubleT);
     evParts.push("🔥 双倍收益 " + Math.floor(ds / 60) + ":" + String(ds % 60).padStart(2, "0"));
+  }
+  if ((game.speedT || 0) > 0) {
+    var ss = Math.ceil(game.speedT);
+    evParts.push("🏃 移速+30% " + Math.floor(ss / 60) + ":" + String(ss % 60).padStart(2, "0"));
   }
   if (game.lands.order && game.order)
     evParts.push("📦 " + ITEM_NAMES[game.order.item] + " " + game.order.got + "/" + game.order.need + " · " + Math.ceil(game.order.tLeft) + "秒");
@@ -5615,7 +6364,7 @@ function loop(now) {
   if (keys.has("s") || keys.has("arrowdown")) my += 1;
   /* 疾跑:Shift,或浮动摇杆推满(幅度≥0.92) */
   var sprint = keys.has("shift") || Math.hypot(joy.x, joy.y) >= 0.92;
-  update(game, dt, mx, my, sprint);
+  if (!homeOpen) update(game, dt, mx, my, sprint); /* 首页暂停经营,双倍/移速计时不白耗 */
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   draw(ctx, game, w, h, dpr);
   hudT -= dt; saveT -= dt;
