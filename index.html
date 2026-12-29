@@ -2667,6 +2667,46 @@ function draw(ctx, g, viewW, viewH, dpr) {
     for (const c of g.customers) shadow(c.x, c.y + 26, 27);
     for (const e of g.employees) shadow(e.x, e.y + 27, 28);
     shadow(g.px, g.py + 28, 30);
+    /* 任务指引:脚下光圈 + 红色箭头。画在地面层(实体之下),不遮挡人物和背筐;
+       箭头按地面投影旋转,始终指向当前任务目标,随人物移动/目标变化实时转向 */
+    const task = currentTask(g);
+    if (task && g.taskIdx < TASKS.length - 1) {
+        const fx = g.px, fy = PY(g.py) + 29; /* 鞋底位置 */
+        const dx = task.x - g.px, dy = task.y - g.py;
+        const distT = Math.hypot(dx, dy);
+        const pulse = Math.sin(g.time * 5);
+        /* 脚下光圈:椭圆贴地,轻微脉动 */
+        const ringR = 50 + pulse * 2.5;
+        ctx.save();
+        ctx.globalAlpha = 0.88 + pulse * 0.12;
+        ell(ctx, fx, fy, ringR, ringR * SQUASH, "rgba(255,90,90,0.16)");
+        ctx.strokeStyle = "rgba(255,255,255,0.92)"; ctx.lineWidth = 6.4;
+        ctx.beginPath(); ctx.ellipse(fx, fy, ringR, ringR * SQUASH, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = "#e63946"; ctx.lineWidth = 3.6;
+        ctx.beginPath(); ctx.ellipse(fx, fy, ringR, ringR * SQUASH, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+        /* 箭头:尾部藏在鞋下、箭头伸出脚边;北向时箭尖从帽子上方露出。
+           已到目标附近时缩短并淡出,避免越过目标或原地乱转 */
+        if (distT > 42) {
+            const lf = clamp(distT / 180, 0.6, 1);
+            ctx.save();
+            ctx.globalAlpha = clamp((distT - 42) / 36, 0, 1);
+            ctx.translate(fx, fy);
+            ctx.scale(1, SQUASH); /* 地面投影:纵向压缩与地图一致 */
+            ctx.rotate(Math.atan2(dy, dx));
+            ctx.translate(26 + pulse * 4, 0); /* 沿指向轻微脉动前推 */
+            ctx.scale(lf, lf);
+            ctx.fillStyle = linGrad(ctx, 0, 0, 100, 0, [[0, "#ff8a7b"], [1, "#e63946"]]);
+            ctx.strokeStyle = "#fff"; ctx.lineWidth = 5; ctx.lineJoin = "round";
+            ctx.beginPath();
+            ctx.moveTo(0, -10.5); ctx.lineTo(58, -10.5); ctx.lineTo(58, -27);
+            ctx.lineTo(100, 0); ctx.lineTo(58, 27); ctx.lineTo(58, 10.5); ctx.lineTo(0, 10.5);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 4; ctx.lineCap = "round";
+            ctx.beginPath(); ctx.moveTo(9, -4.5); ctx.lineTo(50, -4.5); ctx.stroke();
+            ctx.restore();
+        }
+    }
     /* 深度排序实体 */
     const ents = [];
     const add = (y, fn) => ents.push({ y, seq: ents.length, fn });
@@ -3084,43 +3124,6 @@ function draw(ctx, g, viewW, viewH, dpr) {
     });
     ents.sort((a, b) => (a.y - b.y) || (a.seq - b.seq)); /* 同深度按加入顺序,避免前后层来回翻 */
     for (const e of ents) e.fn();
-    /* 任务箭头 */
-    const task = currentTask(g);
-    if (task && g.taskIdx < TASKS.length - 1 && vis(task.x, task.y - 110, 180)) {
-        const bob = Math.sin(g.time * 5) * 10;
-        ctx.save();
-        ctx.translate(task.x, PY(task.y) - 150 + bob);
-        const gl = ctx.createRadialGradient(0, 6, 4, 0, 6, 52);
-        gl.addColorStop(0, "rgba(255,90,90,0.4)"); gl.addColorStop(1, "rgba(255,90,90,0)");
-        ell(ctx, 0, 6, 52, 52, gl);
-        ctx.fillStyle = linGrad(ctx, 0, -30, 0, 38, [[0, "#ff7b7b"], [1, "#e63946"]]);
-        ctx.strokeStyle = "#fff"; ctx.lineWidth = 4.4; ctx.lineJoin = "round";
-        ctx.beginPath();
-        ctx.moveTo(0, 38); ctx.lineTo(-24, 4); ctx.lineTo(-10, 4); ctx.lineTo(-10, -30);
-        ctx.lineTo(10, -30); ctx.lineTo(10, 4); ctx.lineTo(24, 4);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-        ell(ctx, -4, -18, 3.4, 8, "rgba(255,255,255,0.65)");
-        ctx.restore();
-    } else if (task && g.taskIdx < TASKS.length - 1) {
-        /* 大地图:目标在屏外时,屏幕边缘方向箭头指路 */
-        const ex = clamp(task.x, viewL + 64, viewR - 64);
-        const ey = clamp(task.y, viewT + 120, viewB - 110);
-        const ang = Math.atan2(PY(task.y - g.py), task.x - g.px);
-        const bob = Math.sin(g.time * 5) * 5;
-        ctx.save();
-        ctx.translate(ex + Math.cos(ang) * bob, PY(ey) + Math.sin(ang) * bob);
-        const gl = ctx.createRadialGradient(0, 0, 4, 0, 0, 48);
-        gl.addColorStop(0, "rgba(255,90,90,0.4)"); gl.addColorStop(1, "rgba(255,90,90,0)");
-        ell(ctx, 0, 0, 48, 48, gl);
-        ctx.rotate(ang - Math.PI / 2); /* 箭头形尖端朝下,旋转到目标方向 */
-        ctx.fillStyle = linGrad(ctx, 0, -30, 0, 38, [[0, "#ff7b7b"], [1, "#e63946"]]);
-        ctx.strokeStyle = "#fff"; ctx.lineWidth = 4.4; ctx.lineJoin = "round";
-        ctx.beginPath();
-        ctx.moveTo(0, 38); ctx.lineTo(-24, 4); ctx.lineTo(-10, 4); ctx.lineTo(-10, -30);
-        ctx.lineTo(10, -30); ctx.lineTo(10, 4); ctx.lineTo(24, 4);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.restore();
-    }
     /* 飞行物（抛物线 + 拖尾） */
     for (const f of g.flies) {
         const t = clamp(f.t, 0, 1);
