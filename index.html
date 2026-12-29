@@ -50,10 +50,11 @@
   .pill.sold { display: none; }
   @container (min-width: 640px) { .pill.sold { display: inline-block; } .pill { font-size: 15px; padding: 6px 14px; } }
 
-  /* 任务条:按钮已全部移到底部工具栏,任务条可用满宽(封顶 460),高度随内容自适应。
+  /* 任务条:可用满宽(封顶 460),高度随内容自适应;顶部 HUD 含员工按钮,窄屏会换成两行,
+     任务条下移避开第二行,宽屏 HUD 一行时再上移(见下方 container 查询)。
      标题行与说明行分两行;标题可换行、说明最多 2 行,任何窄屏都不挤压重叠 */
   .task {
-    position: absolute; left: calc(8px + var(--safe-l)); top: calc(92px + var(--safe-t));
+    position: absolute; left: calc(8px + var(--safe-l)); top: calc(134px + var(--safe-t));
     width: min(460px, calc(100% - 16px - var(--safe-l) - var(--safe-r))); height: auto;
     background: linear-gradient(180deg, #fffaf0, #fff0d2);
     border: 2.5px solid #a9744f; border-radius: 18px;
@@ -86,23 +87,23 @@
   }
   .dialog .secondary:active { transform: translateY(2px); }
 
-  /* ===== 底部工具栏:所有功能按钮统一排在屏幕底部一行 =====
-     升级/任务/员工/设置/地图/缩小/百分比/放大,图标+小字、等高好点;
-     底部安全区避让(--safe-b 含宿主底栏),窄屏自动缩小不溢出。
-     工具栏本身拦截按下,浮动摇杆在按钮区按下不触发(摇杆只认画布按下) */
+  /* ===== 底部只放 4 个按钮:升级 / 任务 / 设置 / 地图 =====
+     等宽大按钮、图标+小字好点;员工在顶部 HUD,缩放在右侧竖排,不进底部。
+     底部安全区避让(--safe-b 含宿主底栏)。
+     按钮区本身拦截按下,浮动摇杆在底部按钮区按下不触发(摇杆只认画布按下) */
   .bottom-bar {
     position: absolute; z-index: 6;
     left: 50%; transform: translateX(-50%);
     bottom: calc(8px + var(--safe-b));
-    width: min(680px, calc(100% - 16px - var(--safe-l) - var(--safe-r)));
-    display: flex; align-items: stretch; gap: 6px;
+    width: min(560px, calc(100% - 16px - var(--safe-l) - var(--safe-r)));
+    display: flex; align-items: stretch; gap: 8px;
     padding: 6px; border-radius: 22px;
     background: linear-gradient(180deg, rgba(255,250,240,.94), rgba(255,237,201,.94));
     border: 2.5px solid rgba(169,116,79,.85);
     box-shadow: 0 4px 0 rgba(110,69,23,.45), 0 12px 26px rgba(60,35,5,.35);
   }
   .bottom-bar button {
-    flex: 1 1 0; min-width: 0; height: 54px; min-height: 54px; position: relative;
+    flex: 1 1 0; min-width: 0; height: 60px; min-height: 60px; position: relative;
     border: 2.5px solid #a9744f; border-radius: 16px; cursor: pointer;
     background: linear-gradient(180deg, #fffaf0, #ffedc9); color: #5b3a16;
     font-family: inherit; font-weight: 900;
@@ -112,8 +113,8 @@
     user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   }
   .bottom-bar button:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(110,69,23,.55); }
-  .bottom-bar .tb-icon { font-size: 21px; line-height: 1.15; }
-  .bottom-bar .tb-label { font-size: 11.5px; line-height: 1.15; white-space: nowrap; }
+  .bottom-bar .tb-icon { font-size: 24px; line-height: 1.15; }
+  .bottom-bar .tb-label { font-size: 13.5px; line-height: 1.15; white-space: nowrap; }
   /* 升级:金色醒目(与旧右侧金色胶囊一致) */
   .bottom-bar button.upgrade {
     background: linear-gradient(180deg, #ffe873, #ffb627); border-color: #c98a06; color: #7a4a00;
@@ -121,13 +122,14 @@
   }
   /* 小地图展开 / 面板打开时金色高亮,一眼看出状态 */
   .bottom-bar button[aria-expanded="true"] { background: linear-gradient(180deg, #fff3b0, #ffd93d); border-color: #c98a06; }
-  /* 员工人数小徽标(右上角,不挤按钮文字) */
-  .tb-count {
-    position: absolute; top: -7px; right: -3px; min-width: 26px; height: 19px; padding: 0 5px;
+  /* 员工按钮在顶部 HUD 信息区:胶囊按钮 + 人数徽标 */
+  .pill.emp-btn { display: inline-flex; align-items: center; gap: 6px; }
+  .emp-count {
+    min-width: 30px; height: 20px; padding: 0 6px;
     border-radius: 999px; background: linear-gradient(180deg, #fff3b0, #ffd93d);
     border: 2px solid #c98a06; color: #7a4a00;
-    font-size: 10.5px; font-weight: 900; line-height: 16px; text-align: center;
-    box-shadow: 0 2px 6px rgba(60,35,5,.35); pointer-events: none;
+    font-size: 11px; font-weight: 900; line-height: 17px; text-align: center;
+    pointer-events: none;
   }
   .btn-badge {
     position: absolute; top: -7px; right: -3px; min-width: 20px; height: 20px; padding: 0 5px;
@@ -153,15 +155,26 @@
   @media (prefers-reduced-motion: reduce) {
     #upgradeGuideArrow, .bottom-bar button.upgrade.guide-pulse { animation: none; }
   }
-  /* 缩放 +/- 与百分比:同在底部工具栏,百分比常显在两按钮之间 */
-  .bottom-bar button.zoom-btn { touch-action: none; }
-  .bottom-bar button.zoom-btn .tb-icon { font-size: 24px; font-weight: 900; line-height: 1.05; }
+  /* 缩放 +/- 与百分比:右侧竖排小按钮(+ / 百分比 / −),在底部四按钮上方靠右;
+     小地图展开时排在其左侧,不互相遮挡(见 minimapRect) */
+  .zoom-side {
+    position: absolute; z-index: 6;
+    right: calc(10px + var(--safe-r)); bottom: calc(98px + var(--safe-b));
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+  .zoom-side button {
+    width: 48px; height: 48px; min-height: 48px; border-radius: 50%; cursor: pointer;
+    border: 2.5px solid #a9744f; background: linear-gradient(180deg, #fffaf0, #ffedc9);
+    color: #5b3a16; font-family: inherit; font-size: 26px; font-weight: 900; line-height: 1;
+    box-shadow: 0 3px 0 rgba(110,69,23,.55);
+    display: flex; align-items: center; justify-content: center; padding: 0;
+    touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  }
+  .zoom-side button:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(110,69,23,.55); }
   #zoomTip {
-    flex: .95 1 0; min-width: 0; align-self: stretch;
-    display: flex; align-items: center; justify-content: center;
-    padding: 2px 1px; border-radius: 16px;
+    min-width: 48px; padding: 3px 6px; border-radius: 999px; text-align: center;
     background: linear-gradient(180deg, rgba(91,58,22,.94), rgba(70,42,14,.94)); color: #fff3d6;
-    border: 2.5px solid rgba(255,217,61,.65); font-size: 13px; font-weight: 900;
+    border: 2.5px solid rgba(255,217,61,.65); font-size: 12.5px; font-weight: 900;
     pointer-events: none; white-space: nowrap;
   }
   /* 屏宽足够时 HUD 一行排完（含已卖/大额金币），任务条上移；窄屏 HUD 两行，任务条避开 */
@@ -170,30 +183,36 @@
   }
   @container (max-width: 420px) {
     .pill { font-size: 13px; padding: 5px 10px; }
-    .task { top: calc(88px + var(--safe-t)); padding: 8px 10px 9px; }
+    .task { top: calc(128px + var(--safe-t)); padding: 8px 10px 9px; }
     .task .t-label { font-size: 13px; }
     .task .t-text { font-size: 14.5px; line-height: 1.45; }
     #btnSkipGuide { padding: 3px 8px; font-size: 12px; }
     .hint span { font-size: 14px; padding: 8px 12px; border-radius: 16px; }
-    /* 窄屏:底部工具栏 8 格自动缩小(图标/小字/间距),一行排完不溢出 */
-    .bottom-bar { gap: 4px; padding: 5px; border-radius: 19px; width: calc(100% - 12px - var(--safe-l) - var(--safe-r)); }
-    .bottom-bar button { height: 50px; min-height: 50px; border-radius: 14px; border-width: 2px; }
-    .bottom-bar .tb-icon { font-size: 19px; }
-    .bottom-bar .tb-label { font-size: 10.5px; }
-    .bottom-bar button.zoom-btn .tb-icon { font-size: 22px; }
-    #zoomTip { font-size: 11.5px; border-radius: 14px; }
-    .tb-count { min-width: 24px; font-size: 10px; }
+    /* 窄屏:底部 4 个大按钮仍等宽好点,只略收间距;右侧缩放小按钮略小 */
+    .bottom-bar { gap: 6px; padding: 5px; border-radius: 20px; width: calc(100% - 12px - var(--safe-l) - var(--safe-r)); }
+    .bottom-bar button { height: 56px; min-height: 56px; border-radius: 15px; }
+    .bottom-bar .tb-icon { font-size: 22px; }
+    .bottom-bar .tb-label { font-size: 12.5px; }
+    .zoom-side { bottom: calc(92px + var(--safe-b)); }
+    .zoom-side button { width: 44px; height: 44px; min-height: 44px; font-size: 24px; }
+    #zoomTip { min-width: 44px; font-size: 11.5px; }
+    .emp-count { min-width: 27px; font-size: 10.5px; }
   }
-  /* 横屏矮屏:工具栏压扁一点少占画面,任务条上移 */
+  /* 横屏矮屏:底部四按钮压扁一点少占画面;够宽时 HUD 一行、任务条上移 */
   @container (max-height: 520px) {
+    .bottom-bar button { height: 48px; min-height: 48px; }
+    .bottom-bar .tb-icon { font-size: 19px; }
+    .bottom-bar .tb-label { font-size: 11.5px; }
+    .zoom-side { bottom: calc(80px + var(--safe-b)); }
+    .zoom-side button { width: 42px; height: 42px; min-height: 42px; font-size: 22px; }
+    #zoomTip { min-width: 42px; font-size: 11px; }
+  }
+  @container (max-height: 520px) and (min-width: 720px) {
     .task { top: calc(54px + var(--safe-t)); }
-    .bottom-bar button { height: 46px; min-height: 46px; }
-    .bottom-bar .tb-icon { font-size: 18px; }
-    .bottom-bar .tb-label { font-size: 10.5px; }
   }
 
   .hint {
-    position: absolute; left: 0; right: 0; bottom: calc(88px + var(--safe-b)); display: none; /* 在底部工具栏上方,不被遮挡 */
+    position: absolute; left: 0; right: 0; bottom: calc(96px + var(--safe-b)); display: none; /* 在底部四按钮上方,不被遮挡 */
     justify-content: center; padding: 0 calc(16px + var(--safe-r)) 0 calc(16px + var(--safe-l)); pointer-events: none;
   }
   .hint span {
@@ -206,7 +225,7 @@
   .hint.show { display: flex; }
 
   .keys-hint {
-    position: absolute; left: calc(12px + var(--safe-l)); bottom: calc(84px + var(--safe-b)); /* 工具栏上方 */
+    position: absolute; left: calc(12px + var(--safe-l)); bottom: calc(92px + var(--safe-b)); /* 底部四按钮上方 */
     font-size: 12px; font-weight: 700; color: rgba(255,250,238,.95);
     text-shadow: 0 1px 4px rgba(60,35,5,.65); pointer-events: none; display: none;
   }
@@ -246,7 +265,7 @@
   .overlay {
     position: absolute; inset: 0; z-index: 10; display: none;
     align-items: center; justify-content: center; background: rgba(46,32,12,.52);
-    padding: calc(16px + var(--safe-t)) calc(16px + var(--safe-r)) calc(90px + var(--safe-b)) calc(16px + var(--safe-l)); /* 底部预留工具栏高度,面板在工具栏上方 */
+    padding: calc(16px + var(--safe-t)) calc(16px + var(--safe-r)) calc(98px + var(--safe-b)) calc(16px + var(--safe-l)); /* 底部预留四按钮高度,面板在四按钮上方 */
     backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
   }
   .overlay.show { display: flex; }
@@ -445,6 +464,7 @@
     <span class="pill" id="hudBasket">🧺 0/5</span>
     <span class="pill" id="hudHens">🐔 2 只</span>
     <span class="pill" id="hudComm">🏪 路边小摊</span>
+    <button type="button" class="pill emp-btn" id="hudEmp" aria-label="打开员工面板">👥 员工<span class="emp-count" id="empCount">0/2</span></button>
     <span class="pill sold" id="hudSold">🍳 已卖 0</span>
     <span class="pill" id="hudEvent" style="display:none"></span>
   </div>
@@ -457,16 +477,19 @@
     <div class="t-text" id="hudTask">去西北鸡舍收鸡蛋（0/5）</div>
   </div>
 
-  <!-- 底部工具栏:所有功能按钮都在这里一行 -->
+  <!-- 底部只放 4 个按钮:升级 / 任务 / 设置 / 地图,等宽大按钮 -->
   <div class="bottom-bar" role="toolbar" aria-label="功能按钮">
     <button type="button" class="upgrade" id="btnUpgrade" aria-label="打开升级面板" aria-haspopup="dialog" aria-controls="upgradeOverlay" aria-expanded="false"><span id="upgradeGuideArrow" aria-hidden="true">⬇️</span><span class="tb-icon">⬆️</span><span class="tb-label">升级</span></button>
     <button type="button" id="btnTask" aria-label="打开任务面板（每日任务、成就、仓库）" aria-haspopup="dialog" aria-controls="taskOverlay" aria-expanded="false"><span class="tb-icon">📋</span><span class="tb-label">任务</span><span class="btn-badge" id="taskBadge"></span></button>
-    <button type="button" id="hudEmp" aria-label="打开员工面板"><span class="tb-icon">👥</span><span class="tb-label">员工</span><span class="tb-count" id="empCount">0/2</span></button>
     <button type="button" id="btnSettings" aria-label="打开设置（声音设置和玩法介绍）" aria-haspopup="dialog" aria-controls="settingsOverlay" aria-expanded="false"><span class="tb-icon">⚙️</span><span class="tb-label">设置</span></button>
     <button type="button" id="btnMap" aria-label="打开小地图" aria-expanded="false"><span class="tb-icon">🗺️</span><span class="tb-label">地图</span></button>
-    <button type="button" class="zoom-btn" id="btnZoomOut" aria-label="缩小视角"><span class="tb-icon">−</span><span class="tb-label">缩小</span></button>
+  </div>
+
+  <!-- 缩放:右侧竖排小按钮 + 百分比 -->
+  <div class="zoom-side" role="group" aria-label="视角缩放">
+    <button type="button" id="btnZoomIn" aria-label="放大视角">+</button>
     <div id="zoomTip" aria-hidden="true">100%</div>
-    <button type="button" class="zoom-btn" id="btnZoomIn" aria-label="放大视角"><span class="tb-icon">+</span><span class="tb-label">放大</span></button>
+    <button type="button" id="btnZoomOut" aria-label="缩小视角">−</button>
   </div>
 
   <div class="hint" id="hint"><span id="hintText"></span></div>
@@ -504,8 +527,8 @@
       <ol>
         <li><b>移动</b>：手机或鼠标在画面<b>任意空白处按住拖动</b>，透明摇杆圈会在手指处出现、内圈跟随手指，松手消失停下；电脑也可用 WASD / 方向键。整张地图<b>自由行走、没有任何屏蔽阻挡</b>：所有区域、建筑、桌椅、树木、招牌全部不挡路，可以任意直线穿行，不用只走小路。<b>未解锁区域也能直接走进去看</b>——建筑和地面都已建好、正常显示，边界有一圈金色虚线光圈和花坛边，入口木牌写着区域名和解锁价格；只是<b>能进不能用</b>，功能和加成要解锁后才启用。唯一限制是不能走出地图最外边界。</li>
         <li>🏃 <b>疾跑</b>：把摇杆内圈推满到外圈边缘（圈变金色）、电脑按住 Shift，速度 ×1.6，脚下扬尘带速度线，赶路不用慢慢走。</li>
-        <li>🗺️ <b>小地图与快速传送</b>：小地图默认收起，只显示底部工具栏的🗺️地图按钮，不遮挡画面；点🗺️展开小地图，再点一次按钮或点小地图右上角的✕收起，展开/收起状态会记住。展开时点小地图上的任意区域，直接传送到该区域入口（2 秒冷却，光圈动画）；未解锁区域也能传到入口进去看，只是功能仍未启用，解锁后才能用。</li>
-        <li><b>视角缩放</b>：手机双指捏合、电脑滚轮，或点底部工具栏的「− / +」按钮（可长按，中间显示当前百分比），在 40%–180% 之间缩放；双击画面恢复 100%。缩到最小能总览大半张大地图，放到最大看清细节。视角倍率会自动记住，下次打开恢复。画面铺满全屏，长屏上下、横屏左右自动多看一点地图，不拉伸变形，功能按钮都在底部工具栏。</li>
+        <li>🗺️ <b>小地图与快速传送</b>：小地图默认收起，只显示底部的🗺️地图按钮，不遮挡画面；点🗺️展开小地图，再点一次按钮或点小地图右上角的✕收起，展开/收起状态会记住。展开时点小地图上的任意区域，直接传送到该区域入口（2 秒冷却，光圈动画）；未解锁区域也能传到入口进去看，只是功能仍未启用，解锁后才能用。</li>
+        <li><b>视角缩放</b>：手机双指捏合、电脑滚轮，或点右侧竖排的「+ / −」小按钮（可长按，中间显示当前百分比），在 40%–180% 之间缩放；双击画面恢复 100%。缩到最小能总览大半张大地图，放到最大看清细节。视角倍率会自动记住，下次打开恢复。画面铺满全屏，长屏上下、横屏左右自动多看一点地图，不拉伸变形。底部只有升级、任务、设置、地图四个按钮，员工在顶部、缩放在右侧。</li>
         <li><b>不用点按钮</b>：走进地面的发光圈就自动干活，走出来就停。</li>
         <li>🐔 鸡舍收蛋进背筐 → 🍳 煎蛋区放进锅、再去出餐台取煎蛋 → 🏪 商业区放上柜台卖给顾客 → 🪙 收银台收钱。</li>
         <li>🎯 <b>新手引导</b>：左上任务条按收蛋→煎蛋→卖蛋→收钱→升级背筐→解锁孵化区→雇员工→扩建商业一步步带你，脚下红箭头指路、任务条写清进度（如收蛋 3/5）；金币不够买下一步时，箭头会先指你去卖蛋攒钱，不用在牌子前干等。走完核心引导发一次性大奖：<b>金币 +500、双倍收益 5 分钟</b>（卖蛋/蛋糕/小费/订单收入翻倍）。点任务条「跳过引导」可跳过自由经营，但不发完成大奖；老存档已走完的不会重复引导和发奖。</li>
@@ -514,7 +537,7 @@
         <li>📋 <b>任务</b>：点底部「📋任务」按钮，里面有三个页签——<b>每日任务</b>（每天 3 个，如卖煎蛋、收金币，完成领金币，每日重置）、<b>成就</b>（累计卖蛋、解锁地皮、雇满员工等里程碑，达成领一次奖）、<b>仓库</b>（背筐、暂存箱、出餐台、柜台等库存一目了然）。有奖励可领时按钮上会出现红色数字提醒。</li>
         <li>🗺️ <b>大地图</b>：鸡舍在西北、孵化区在东北、煎蛋区在中部、商业区在东南，西南是升级区，东边新开一条<b>商业带</b>（烘焙坊、夜市小吃街、批发订单站），主路相连、路牌指引，点底部🗺️地图按钮展开小地图看全图位置。</li>
         <li>🏞️ <b>解锁地皮</b>：地图四周有 4 块地皮，建筑都已建好正常显示，未解锁时边界有金色光圈围着、<b>能进不能用</b>（功能和加成不生效）；走进去或走到附近会提示名称、解锁价格和差额，站在解锁牌上、金币够时自动扣钱解锁（解锁后光圈消散、功能启用），金币不够只提示差额不扣钱：北边<b>扩建鸡舍</b>（600，母鸡上限+6、鸡窝+20）、东边<b>美食广场</b>（1000，顾客更多、售价+10%）、西边<b>员工宿舍</b>（1500，员工上限+2、工资-20%）、南边<b>金蛋牧场</b>（2500，孵化位+2、金母鸡和金鸡蛋更常见）。</li>
-        <li>👥 <b>雇佣员工</b>：在「⬆️升级」面板点招聘，花 200 金币雇第一名员工（之后每次 ×1.8，商业区扩建一级上限 +1，解锁员工宿舍再 +2，最多 8 名），培训也在升级面板。点底部「员工」按钮打开面板，随时切换岗位。</li>
+        <li>👥 <b>雇佣员工</b>：在「⬆️升级」面板点招聘，花 200 金币雇第一名员工（之后每次 ×1.8，商业区扩建一级上限 +1，解锁员工宿舍再 +2，最多 8 名），培训也在升级面板。点顶部「👥员工」按钮打开面板，随时切换岗位。</li>
         <li>岗位：🧺收蛋员搬蛋去煎蛋区、🍳煎蛋员守锅、🚶送餐员送煎蛋上柜台、🛎️售货员让顾客买更快更耐心、💰收银员自动收钱、🐣孵化员（解锁孵化区后）搬蛋孵化。员工每 60 秒领一次工资（5 金币 × 等级），金币不够会停工，攒够自动恢复。</li>
         <li>东北孵化区未解锁时同样有金色光圈围着、能进不能用（玻璃穹顶和孵化器都看得见，但不能孵化），站在它南边的解锁牌上花 100 金币解锁后才能孵：生鸡蛋孵成小鸡长大下蛋，鸡群越滚越大；金母鸡还能下金鸡蛋，煎好卖 75 金币！</li>
         <li>生鸡蛋 2 金币、煎蛋 6 金币、完美煎蛋 15 金币。扩建到早餐摊后生鸡蛋也能直接卖。</li>
@@ -709,17 +732,17 @@ function teleportTo(g, zone) {
 /* 小地图开关:默认收起只显示🗺️按钮,点按钮展开/收起,状态存本地设置记住 */
 let minimapOpen = false;
 try { minimapOpen = localStorage.getItem("ji-dan-da-heng-minimap") === "1"; } catch { /* 不可用时默认收起 */ }
-/* 小地图几何:绘制与点击共用同一份,保证点哪是哪;展开时在底部工具栏上方右侧,
-   不挡工具栏按钮,右上角✕关闭徽章完整可见。
+/* 小地图几何:绘制与点击共用同一份,保证点哪是哪;展开时在底部四按钮上方、右侧缩放竖排按钮左侧,
+   不挡底部按钮也不挡缩放,右上角✕关闭徽章完整可见。
    safeRightPx/safeBottomPx 由页面外壳实测安全区后写入(胶囊/宿主底栏避让) */
 let safeTopPx = 0, safeRightPx = 0, safeBottomPx = 0;
 function minimapRect(viewW, viewH) {
     const mw = Math.round(Math.min(118, viewW * 0.3)), mh = Math.round(mw * WORLD_H / WORLD_W);
-    /* 底部工具栏占高约 8(底边距)+66(栏高)+安全区;小地图底边(含传送标签约 mh+24)
-       停在工具栏上方 10px;矮屏时不顶进顶部 HUD/任务条太多,至少留 96 */
-    let my = viewH ? viewH - mh - 34 - 74 - safeBottomPx : 290;
+    /* 底部四按钮占高约 8(底边距)+77(栏高)+安全区;小地图底边(含传送标签约 mh+24)
+       停在四按钮上方约 10px;右侧缩放列宽约 48+右边距 10,小地图右边缘再让出 10px;矮屏时不顶进顶部 HUD/任务条太多,至少留 96 */
+    let my = viewH ? viewH - mh - 34 - 81 - safeBottomPx : 290;
     my = Math.max(96 + safeTopPx, my);
-    return { mw, mh, mx: Math.round(viewW - mw - 10 - safeRightPx), my: Math.round(my) };
+    return { mw, mh, mx: Math.round(viewW - mw - 68 - safeRightPx), my: Math.round(my) };
 }
 const BASKET_CAPS = [5, 10, 20, 35, 60, 100];
 const BASKET_NAMES = ["小竹筐", "大竹筐", "背篓", "大背篓", "推车", "金推车"];
@@ -744,7 +767,7 @@ const TASKS = [
     { text: "放生蛋进孵化区，孵出小鸡", reward: 30, x: 2570, y: 620 },
     { text: "点「⬆️升级」雇员工（200🪙）", reward: 30, x: 915, y: 2385 },
     { text: "点「⬆️升级」扩建商业（200🪙）", reward: 50, x: 575, y: 2385 },
-    { text: "点底部「员工」选岗位/培训", reward: 20, x: 915, y: 2385 },
+    { text: "点顶部「员工」选岗位/培训", reward: 20, x: 915, y: 2385 },
     { text: "攒 600🪙解锁「扩建鸡舍」", reward: 80, x: 1500, y: 730 },
     { text: "攒 3000🪙去东边解锁「烘焙坊」", reward: 150, x: 3120, y: 380 },
     { text: "在烘焙坊烤蛋糕并卖掉（18🪙）", reward: 100, x: 3480, y: 650 },
@@ -1000,7 +1023,7 @@ function upgradeInfo(g, pad) {
             info.name = "招聘员工"; info.level = `${g.employees.length}/${empMax(g)} 名`;
             info.cur = g.employees.length ? `已有 ${g.employees.length} 名员工在干活` : "还没有员工，自己一个人忙";
             if (g.employees.length >= empMax(g)) locked("员工满了，扩建商业或解锁员工宿舍增加上限");
-            else info.next = `<b>新员工入职</b>（自动安排岗位，底部「员工」面板可切换）`;
+            else info.next = `<b>新员工入职</b>（自动安排岗位，顶部「员工」面板可切换）`;
             break;
         case "train": {
             const t = trainTarget(g);
@@ -1384,7 +1407,7 @@ function currentTask(g) {
         }
         case 7: return buyStep(g, idx, "hire", 200, "点「⬆️升级」雇第一名员工", 915, 2385, "upgrade");
         case 8: return buyStep(g, idx, "commercial", COMM_COSTS[2], "点「⬆️升级」扩建到早餐摊", 575, 2385, "upgrade");
-        case 9: return mk("点底部「员工」，选岗位/培训", 915, 2385);
+        case 9: return mk("点顶部「员工」，选岗位/培训", 915, 2385);
         case 10: return buyStep(g, idx, "land:coop", 600, "解锁北边「扩建鸡舍」（母鸡+6）", 1500, 730);
         case 11: return buyStep(g, idx, "land:bakery", 3000, "去东边解锁「烘焙坊」烤蛋糕", 3120, 380);
         case 12: {
@@ -4713,9 +4736,9 @@ function draw(ctx, g, viewW, viewH, dpr) {
         ctx.fillStyle = ng;
         ctx.fillRect(0, 0, viewW, viewH);
     }
-    /* 小地图(底部工具栏上方右侧,轻量):默认收起不绘制不遮挡;展开时区域色块 + 玩家白点 + 任务红点 */
+    /* 小地图(底部四按钮上方、缩放列左侧,轻量):默认收起不绘制不遮挡;展开时区域色块 + 玩家白点 + 任务红点 */
     if (minimapOpen) {
-        const { mw, mh, mx, my } = minimapRect(viewW, viewH); /* 在底部工具栏上方 */
+        const { mw, mh, mx, my } = minimapRect(viewW, viewH); /* 在底部四按钮上方 */
         ctx.save();
         ctx.globalAlpha = 0.92;
         ctx.fillStyle = "rgba(46,74,28,0.85)"; rr(ctx, mx - 4, my - 4, mw + 8, mh + 24, 12); ctx.fill();
@@ -4839,7 +4862,7 @@ function stopMoveInput() {
 }
 ["pointerdown", "pointermove", "pointerup", "pointercancel"].forEach(function (type) {
   gameEl.addEventListener(type, function (e) {
-    if (e.target.closest && (e.target.closest("button") || e.target.closest(".overlay") || e.target.closest(".bottom-bar"))) return; /* 底部工具栏按下不触发摇杆/捏合 */
+    if (e.target.closest && (e.target.closest("button") || e.target.closest(".overlay") || e.target.closest(".bottom-bar") || e.target.closest(".zoom-side"))) return; /* 底部四按钮/右侧缩放按下不触发摇杆/捏合 */
     if (type === "pointerdown") {
       activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (activePointers.size === 2) {
@@ -5388,7 +5411,7 @@ function syncHud() {
   setHud("hens", el.hudHens, "🐔 " + game.hens + "/" + henCap(game) + " 只");
   setHud("comm", el.hudComm, "🏪 " + (COMM_NAMES[game.commercialLvl] || ""));
   setHud("sold", el.hudSold, "🍳 已卖 " + game.totalSold);
-  setHud("emp", el.empCount, game.employees.length + "/" + empMax(game)); /* 底部员工按钮人数徽标 */
+  setHud("emp", el.empCount, game.employees.length + "/" + empMax(game)); /* 顶部员工按钮人数徽标 */
   if (el.empOverlay.classList.contains("show")) {
     var cd = document.getElementById("empWageCd");
     if (cd) cd.textContent = Math.ceil(game.wageT);
