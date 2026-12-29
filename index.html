@@ -11,9 +11,11 @@
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   :root {
-    /* 9:16 游戏框可用高度：扣掉底部安全区/宿主底栏，避免框被遮 */
-    --avail-h: calc(100vh - max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-    --avail-h: calc(100dvh - max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    /* 安全区:刘海/胶囊/宿主底栏避让。画布铺满全屏,按钮锚点不变、只叠加安全区偏移 */
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-r: env(safe-area-inset-right, 0px);
+    --safe-l: env(safe-area-inset-left, 0px);
+    --safe-b: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
   }
   html, body { margin: 0; height: 100%; overscroll-behavior: none; }
   body {
@@ -21,32 +23,22 @@
     -webkit-text-size-adjust: 100%; text-rendering: optimizeLegibility;
     color: #4a3319; overflow: hidden; position: relative;
     height: 100vh; height: 100dvh;
-    display: flex; align-items: center; justify-content: center;
-    /* 框外填充：与农场一致的暖阳草地渐变（横屏两侧 / 长屏上下） */
-    background:
-      radial-gradient(130% 80% at 50% -10%, rgba(255,224,140,.55), rgba(255,224,140,0) 55%),
-      repeating-linear-gradient(115deg, rgba(255,255,255,.045) 0 90px, rgba(255,255,255,0) 90px 180px),
-      linear-gradient(180deg, #79bd5c 0%, #5da34a 48%, #3f7d33 100%);
+    background: #4e9440;
   }
-  body::after {
-    content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: radial-gradient(120% 100% at 50% 45%, rgba(0,0,0,0) 55%, rgba(28,54,20,.38) 100%);
-  }
-  /* 固定 9:16 竖屏框：手机尽量铺满，电脑/横屏居中，两侧渐变填充，不拉伸 */
+  /* 画面铺满全屏(竖屏/横屏/电脑都铺满,不留绿边、不拉伸):
+     视野按实际宽高比展开,长边多看一点地图(见 draw 的 baseViewScale) */
   #game {
-    position: relative; z-index: 1; flex: none; overflow: hidden;
-    width: min(100vw, calc(var(--avail-h) * 9 / 16));
-    height: min(var(--avail-h), calc(100vw * 16 / 9));
+    position: absolute; inset: 0; z-index: 1; overflow: hidden;
+    width: 100%; height: 100%;
     container-type: size;
-    background: #63b04e; border-radius: 16px;
-    box-shadow: 0 0 0 3px rgba(110,69,23,.5), 0 24px 70px rgba(23,48,18,.55);
+    background: #63b04e;
     user-select: none; -webkit-user-select: none; touch-action: none;
   }
   #cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 
   .hud-top {
     position: absolute; top: 0; left: 0; right: 0; pointer-events: none;
-    padding: 8px 8px 0;
+    padding: calc(8px + var(--safe-t)) calc(8px + var(--safe-r)) 0 calc(8px + var(--safe-l));
     display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;
   }
   .pill {
@@ -59,16 +51,29 @@
   @container (min-width: 640px) { .pill.sold { display: inline-block; } .pill { font-size: 15px; padding: 6px 14px; } }
 
   .task {
-    position: absolute; left: 8px; top: 92px;
-    max-width: calc(100% - 72px); background: linear-gradient(180deg, #fffaf0, #fff0d2);
+    position: absolute; left: calc(8px + var(--safe-l)); top: calc(92px + var(--safe-t));
+    max-width: min(480px, calc(100% - 72px - var(--safe-l) - var(--safe-r))); background: linear-gradient(180deg, #fffaf0, #fff0d2);
     border: 2.5px solid #a9744f; border-radius: 18px;
     padding: 8px 14px 9px; box-shadow: 0 3px 0 rgba(110,69,23,.5), 0 8px 18px rgba(60,35,5,.3); pointer-events: none;
   }
+  .task .t-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .task .t-label { font-size: 12px; font-weight: 900; color: #d96c1e; letter-spacing: .02em; }
   .task .t-text { font-size: 15px; font-weight: 900; line-height: 1.35; color: #4a3319; }
+  #btnSkipGuide {
+    pointer-events: auto; flex: none; min-height: 28px; padding: 3px 10px; border-radius: 999px;
+    border: 1.5px solid #d8cbb0; background: rgba(255,255,255,.55); color: #8a6a35;
+    font-size: 12px; font-weight: 800; font-family: inherit; cursor: pointer;
+  }
+  #btnSkipGuide:active { transform: translateY(1px); }
+  .dialog p { font-size: 15px; line-height: 1.65; margin: 12px 0 0; }
+  .dialog .secondary {
+    margin-top: 10px; width: 100%; min-height: 46px; border: 2.5px solid #d8cbb0; border-radius: 15px;
+    background: #fffaf0; color: #8a6a35; font-size: 15px; font-weight: 800; cursor: pointer; font-family: inherit;
+  }
+  .dialog .secondary:active { transform: translateY(2px); }
 
   .side-btns {
-    position: absolute; right: 8px; top: 92px;
+    position: absolute; right: calc(8px + var(--safe-r)); top: calc(92px + var(--safe-t));
     display: flex; flex-direction: column; gap: 8px;
   }
   .side-btns button {
@@ -80,11 +85,11 @@
   .side-btns button:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(110,69,23,.55); }
   /* 小地图开关:展开时金色高亮,一眼看出开/关状态 */
   .side-btns button[aria-expanded="true"] { background: linear-gradient(180deg, #fff3b0, #ffd93d); border-color: #c98a06; }
-  /* 视角缩放按钮：右下角竖排，与摇杆左右对称，不遮挡摇杆 */
+  /* 视角缩放按钮：右下角竖排 */
   .zoom-btns {
-    position: absolute; right: 14px; z-index: 5;
+    position: absolute; right: calc(14px + var(--safe-r)); z-index: 5;
     /* 抬高避开手机底部栏（宿主底栏/安全区），不被遮挡 */
-    bottom: max(84px, calc(20px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))));
+    bottom: max(84px, calc(20px + var(--safe-b)));
     display: flex; flex-direction: column; align-items: center; gap: 6px;
   }
   .zoom-btns button {
@@ -103,24 +108,30 @@
     opacity: 0; transition: opacity .35s ease; pointer-events: none;
   }
   #zoomTip.show { opacity: 1; }
-  /* 框宽足够时 HUD 一行排完（含已卖/大额金币），任务条上移；窄框 HUD 两行，任务条避开 */
+  /* 屏宽足够时 HUD 一行排完（含已卖/大额金币），任务条上移；窄屏 HUD 两行，任务条避开 */
   @container (min-width: 720px) {
-    .task { top: 54px; }
-    .side-btns { top: 54px; }
+    .task { top: calc(54px + var(--safe-t)); }
+    .side-btns { top: calc(54px + var(--safe-t)); }
   }
   @container (max-width: 420px) {
     .pill { font-size: 13px; padding: 5px 10px; }
-    .task { top: 88px; }
+    .task { top: calc(88px + var(--safe-t)); }
     .task .t-text { font-size: 14px; }
-    .side-btns { top: 88px; }
+    .side-btns { top: calc(88px + var(--safe-t)); }
     .side-btns button { width: 42px; height: 42px; min-height: 42px; font-size: 18px; }
-    .zoom-btns { right: 12px; }
+    .zoom-btns { right: calc(12px + var(--safe-r)); }
     .zoom-btns button { width: 44px; height: 44px; min-height: 44px; font-size: 24px; }
+  }
+  /* 横屏矮屏:右侧按钮列与缩放按钮同在右缘,缩放贴近底部避免两列相撞 */
+  @container (max-height: 520px) {
+    .task { top: calc(54px + var(--safe-t)); }
+    .side-btns { top: calc(54px + var(--safe-t)); }
+    .zoom-btns { bottom: calc(16px + var(--safe-b)); }
   }
 
   .hint {
-    position: absolute; left: 0; right: 0; bottom: 28px; display: none;
-    justify-content: center; padding: 0 16px; pointer-events: none;
+    position: absolute; left: 0; right: 0; bottom: calc(28px + var(--safe-b)); display: none;
+    justify-content: center; padding: 0 calc(16px + var(--safe-r)) 0 calc(16px + var(--safe-l)); pointer-events: none;
   }
   .hint span {
     background: linear-gradient(180deg, rgba(91,58,22,.94), rgba(70,42,14,.94)); color: #fff3d6; font-weight: 800; font-size: 15px;
@@ -128,35 +139,49 @@
     box-shadow: 0 6px 16px rgba(60,35,5,.4); text-align: center;
   }
   .hint.show { display: flex; }
-  @media (pointer: coarse) { .hint { bottom: 162px; } }
 
   .keys-hint {
-    position: absolute; left: 12px; bottom: 10px;
+    position: absolute; left: calc(12px + var(--safe-l)); bottom: calc(10px + var(--safe-b));
     font-size: 12px; font-weight: 700; color: rgba(255,250,238,.95);
     text-shadow: 0 1px 4px rgba(60,35,5,.65); pointer-events: none; display: none;
   }
   @media (pointer: fine) { .keys-hint { display: block; } }
 
+  /* 浮动透明摇杆:平时不显示;手指/鼠标在画面任意空白处按下时,
+     以按下点为圆心出现,内圈跟随手指偏移,松手消失。不拦截任何点击 */
   #joy {
-    position: absolute; left: 18px;
-    bottom: 20px;
-    width: 128px; height: 128px; border-radius: 50%;
-    border: 4px solid rgba(255,250,238,.75); background: radial-gradient(circle at 50% 42%, rgba(255,250,238,.28), rgba(60,35,5,.3));
-    box-shadow: inset 0 4px 14px rgba(60,35,5,.35), 0 8px 20px rgba(60,35,5,.3);
-    touch-action: none; display: none;
+    position: absolute; left: 0; top: 0; z-index: 6;
+    width: 132px; height: 132px; border-radius: 50%;
+    border: 2.5px solid rgba(255,255,255,.6);
+    background: radial-gradient(circle, rgba(255,255,255,.05) 0 58%, rgba(255,255,255,.13) 100%);
+    box-shadow: inset 0 0 0 1.5px rgba(60,35,5,.16), 0 0 0 1.5px rgba(60,35,5,.14);
+    pointer-events: none; opacity: 0;
+    transform: translate(-50%, -50%) scale(.86);
+    transition: opacity .12s ease, transform .12s ease;
   }
-  @media (pointer: coarse) { #joy { display: block; } }
+  #joy.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  /* 推满疾跑时圈变金色,一眼知道已进入疾跑 */
+  #joy.sprint { border-color: rgba(255,217,61,.95); }
   #joyKnob {
-    position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; border-radius: 50%;
-    background: linear-gradient(180deg, #fffaf0, #ffedc9); border: 3px solid #a9744f;
-    font-size: 25px; box-shadow: 0 4px 0 rgba(110,69,23,.55), 0 8px 18px rgba(60,35,5,.35);
-    display: flex; align-items: center; justify-content: center; pointer-events: none;
+    position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; border-radius: 50%;
+    background: rgba(255,255,255,.3); border: 2.5px solid rgba(255,255,255,.85);
+    box-shadow: inset 0 0 0 1.5px rgba(60,35,5,.14), 0 2px 10px rgba(60,35,5,.22);
+    pointer-events: none;
     transform: translate(-50%, -50%);
   }
+  #joyKnob::after {
+    content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px;
+    border-radius: 50%; background: rgba(255,255,255,.9);
+    box-shadow: 0 0 0 1.5px rgba(60,35,5,.18);
+    transform: translate(-50%, -50%);
+  }
+  #joy.sprint #joyKnob { background: rgba(255,217,61,.38); border-color: rgba(255,217,61,.95); }
+  @media (prefers-reduced-motion: reduce) { #joy { transition: none; } }
 
   .overlay {
     position: absolute; inset: 0; z-index: 10; display: none;
-    align-items: center; justify-content: center; background: rgba(46,32,12,.52); padding: 16px;
+    align-items: center; justify-content: center; background: rgba(46,32,12,.52);
+    padding: calc(16px + var(--safe-t)) calc(16px + var(--safe-r)) calc(16px + var(--safe-b)) calc(16px + var(--safe-l));
     backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
   }
   .overlay.show { display: flex; }
@@ -211,7 +236,7 @@
 </head>
 <body>
 <div id="game">
-  <canvas id="cv" aria-label="鸡蛋大亨游戏画面：用摇杆或 WASD 移动小人，走进发光圈自动收蛋、煎蛋、卖蛋、收钱"></canvas>
+  <canvas id="cv" aria-label="鸡蛋大亨游戏画面：在画面任意处按住拖动或用 WASD 移动小人，走进发光圈自动收蛋、煎蛋、卖蛋、收钱"></canvas>
 
   <div class="hud-top">
     <span class="pill coins" id="hudCoins">🪙 0</span>
@@ -224,8 +249,11 @@
   </div>
 
   <div class="task">
-    <div class="t-label">🎯 当前目标（跟红色箭头走）</div>
-    <div class="t-text" id="hudTask">去鸡舍收 5 个鸡蛋</div>
+    <div class="t-head">
+      <span class="t-label" id="hudTaskLabel">🎯 新手引导 1/9 · 跟红色箭头走</span>
+      <button type="button" id="btnSkipGuide">跳过引导</button>
+    </div>
+    <div class="t-text" id="hudTask">去西北鸡舍收鸡蛋（0/5）</div>
   </div>
 
   <div class="side-btns">
@@ -241,20 +269,21 @@
   </div>
 
   <div class="hint" id="hint"><span id="hintText"></span></div>
-  <div class="keys-hint">WASD / 方向键移动 · Shift 疾跑 · 点🗺️展开小地图、点区域传送 · 滚轮缩放</div>
+  <div class="keys-hint">WASD / 方向键或按住画面拖动移动 · Shift / 推满摇杆疾跑 · 点🗺️展开小地图、点区域传送 · 滚轮缩放</div>
 
-  <div id="joy" role="application" aria-label="虚拟摇杆"><div id="joyKnob">🧺</div></div>
+  <div id="joy" aria-hidden="true"><div id="joyKnob"></div></div>
 
   <div class="overlay" id="helpOverlay" role="dialog" aria-label="玩法说明">
     <div class="dialog">
       <h2>🥚 鸡蛋大亨怎么玩</h2>
       <ol>
-        <li><b>移动</b>：手机拖摇杆（或拖画面），电脑 WASD / 方向键。整张地图<b>自由行走、没有任何屏蔽阻挡</b>：所有区域、建筑、桌椅、树木、招牌全部不挡路，可以任意直线穿行，不用只走小路。<b>未解锁区域也能直接走进去看</b>——建筑和地面都已建好、正常显示，边界有一圈金色虚线光圈和花坛边，入口木牌写着区域名和解锁价格；只是<b>能进不能用</b>，功能和加成要解锁后才启用。唯一限制是不能走出地图最外边界。</li>
-        <li>🏃 <b>疾跑</b>：摇杆推到边缘（或拖画面推远）、电脑按住 Shift，速度 ×1.6，脚下扬尘带速度线，赶路不用慢慢走。</li>
+        <li><b>移动</b>：手机或鼠标在画面<b>任意空白处按住拖动</b>，透明摇杆圈会在手指处出现、内圈跟随手指，松手消失停下；电脑也可用 WASD / 方向键。整张地图<b>自由行走、没有任何屏蔽阻挡</b>：所有区域、建筑、桌椅、树木、招牌全部不挡路，可以任意直线穿行，不用只走小路。<b>未解锁区域也能直接走进去看</b>——建筑和地面都已建好、正常显示，边界有一圈金色虚线光圈和花坛边，入口木牌写着区域名和解锁价格；只是<b>能进不能用</b>，功能和加成要解锁后才启用。唯一限制是不能走出地图最外边界。</li>
+        <li>🏃 <b>疾跑</b>：把摇杆内圈推满到外圈边缘（圈变金色）、电脑按住 Shift，速度 ×1.6，脚下扬尘带速度线，赶路不用慢慢走。</li>
         <li>🗺️ <b>小地图与快速传送</b>：小地图默认收起，只显示右侧的🗺️按钮，不遮挡画面；点🗺️展开小地图，再点一次按钮或点小地图右上角的✕收起，展开/收起状态会记住。展开时点小地图上的任意区域，直接传送到该区域入口（2 秒冷却，光圈动画）；未解锁区域也能传到入口进去看，只是功能仍未启用，解锁后才能用。</li>
-        <li><b>视角缩放</b>：手机双指捏合、电脑滚轮，或点右下角「+ / −」按钮（可长按），在 40%–180% 之间缩放；双击画面恢复 100%。缩到最小能总览大半张大地图，放到最大看清细节。视角倍率会自动记住，下次打开恢复。</li>
+        <li><b>视角缩放</b>：手机双指捏合、电脑滚轮，或点右下角「+ / −」按钮（可长按），在 40%–180% 之间缩放；双击画面恢复 100%。缩到最小能总览大半张大地图，放到最大看清细节。视角倍率会自动记住，下次打开恢复。画面铺满全屏，长屏上下、横屏左右自动多看一点地图，不拉伸变形，按钮位置不变。</li>
         <li><b>不用点按钮</b>：走进地面的发光圈就自动干活，走出来就停。</li>
         <li>🐔 鸡舍收蛋进背筐 → 🍳 煎蛋区放进锅、再去出餐台取煎蛋 → 🏪 商业区放上柜台卖给顾客 → 🪙 收银台收钱。</li>
+        <li>🎯 <b>新手引导</b>：左上任务条按收蛋→煎蛋→卖蛋→收钱→升级背筐→解锁孵化区→雇员工→扩建商业一步步带你，脚下红箭头指路、任务条写清进度（如收蛋 3/5）；金币不够买下一步时，箭头会先指你去卖蛋攒钱，不用在牌子前干等。走完核心引导发一次性大奖：<b>金币 +500、双倍收益 5 分钟</b>（卖蛋/蛋糕/小费/订单收入翻倍）。点任务条「跳过引导」可跳过自由经营，但不发完成大奖；老存档已走完的不会重复引导和发奖。</li>
         <li>📦 <b>暂存箱</b>（煎蛋区西北角）：锅满了、筐装不下时，把背筐里的生鸡蛋（金鸡蛋也可以）背进暂存箱的发光圈，自动存入暂存箱（上限 60 个，满了会提示、蛋不会丢）。之后站在煎蛋区或烘焙坊，会自动从暂存箱取蛋下锅/进烤箱；煎蛋员和批发订单也会从暂存箱取用。</li>
         <li>🗺️ <b>大地图</b>：鸡舍在西北、孵化区在东北、煎蛋区在中部、商业区在东南，西南是独立的<b>升级区</b>，东边新开一条<b>商业带</b>（烘焙坊、夜市小吃街、批发订单站），主路相连、路牌指引，点右侧🗺️按钮展开小地图看全图位置——背筐、鞋子、鸡舍、煎蛋区、孵化区、商业扩建、招聘、培训各有一块牌子，牌与牌之间留足空地，站在哪块牌上就只买哪项，站在两块牌中间不会误触。</li>
         <li>🏞️ <b>解锁地皮</b>：地图四周有 4 块地皮，建筑都已建好正常显示，未解锁时边界有金色光圈围着、<b>能进不能用</b>（功能和加成不生效）；走进去或走到附近会提示名称、解锁价格和差额，站在解锁牌上、金币够时自动扣钱解锁（解锁后光圈消散、功能启用），金币不够只提示差额不扣钱：北边<b>扩建鸡舍</b>（600，母鸡上限+6、鸡窝+20）、东边<b>美食广场</b>（1000，顾客更多、售价+10%）、西边<b>员工宿舍</b>（1500，员工上限+2、工资-20%）、南边<b>金蛋牧场</b>（2500，孵化位+2、金母鸡和金鸡蛋更常见）。</li>
@@ -267,6 +296,15 @@
         <li>进度自动保存在这台设备的浏览器里，关掉页面下次打开接着玩。</li>
       </ol>
       <button type="button" class="primary" id="btnHelpClose">开始赚钱！</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="guideOverlay" role="dialog" aria-label="新手引导">
+    <div class="dialog">
+      <h2 id="guideTitle">🎉 新手引导完成！</h2>
+      <p id="guideBody"></p>
+      <button type="button" class="primary" id="btnGuidePrimary">太棒了，继续赚钱！</button>
+      <button type="button" class="secondary" id="btnGuideSecondary" style="display:none">确定跳过，不领大奖</button>
     </div>
   </div>
 
@@ -403,10 +441,14 @@ function teleportTo(g, zone) {
 /* 小地图开关:默认收起只显示🗺️按钮,点按钮展开/收起,状态存本地设置记住 */
 let minimapOpen = false;
 try { minimapOpen = localStorage.getItem("ji-dan-da-heng-minimap") === "1"; } catch { /* 不可用时默认收起 */ }
-/* 小地图几何:绘制与点击共用同一份,保证点哪是哪;展开时在右侧按钮列下方,不挡摇杆和按钮 */
-function minimapRect(viewW) {
+/* 小地图几何:绘制与点击共用同一份,保证点哪是哪;展开时在右侧按钮列下方,不挡按钮。
+   safeTopPx/safeRightPx 由页面外壳实测安全区后写入(刘海/胶囊避让) */
+let safeTopPx = 0, safeRightPx = 0;
+function minimapRect(viewW, viewH) {
     const mw = Math.round(Math.min(118, viewW * 0.3)), mh = Math.round(mw * WORLD_H / WORLD_W);
-    return { mw, mh, mx: Math.round(viewW - mw - 10), my: 262 };
+    let my = 262 + safeTopPx;
+    if (viewH) my = Math.min(my, Math.max(120, viewH - mh - 26));
+    return { mw, mh, mx: Math.round(viewW - mw - 10 - safeRightPx), my: Math.round(my) };
 }
 const BASKET_CAPS = [5, 10, 20, 35, 60, 100];
 const BASKET_NAMES = ["小竹筐", "大竹筐", "背篓", "大背篓", "推车", "金推车"];
@@ -415,16 +457,22 @@ const COMM_COSTS = [0, 0, 200, 500, 1200, 3000];
 const COMM_MULT = [1, 1, 1, 1.2, 1.5, 2];
 const PRICE = { raw: 2, goldRaw: 10, fried: 6, perfect: 15, goldFried: 75, cake: 18, goldCake: 150 };
 const ITEM_NAMES = { raw: "生鸡蛋", goldRaw: "金鸡蛋", fried: "煎蛋", perfect: "完美煎蛋", goldFried: "金煎蛋", cake: "蛋糕", goldCake: "金蛋糕" };
+/* 新手引导与任务系统同一套:任务条/红箭头/小地图红点统一读 currentTask。
+   核心引导 = 0~8 步(收蛋→煎蛋→卖蛋→收钱→升级背筐→解锁孵化→孵小鸡→雇员工→扩建商业),
+   走完扩建商业一步发一次性大奖;之后是进阶目标(员工面板/地皮/烘焙/夜市/订单)。
+   7/8 步与旧版顺序互换,旧存档读档时按 guideV 迁移 taskIdx,老玩家进度不乱 */
+const GUIDE_CORE_END = 8;
+const GUIDE_REWARD_COINS = 500, GUIDE_DOUBLE_SECS = 300;
 const TASKS = [
     { text: "去西北鸡舍收 5 个鸡蛋", reward: 15, x: 430, y: 570 },
-    { text: "背去中部煎蛋区，把蛋放进锅里煎", reward: 15, x: 1330, y: 1300 },
-    { text: "取煎蛋，去东南商业区放上柜台卖掉", reward: 15, x: 2400, y: 2050 },
-    { text: "走到收银台，把钱收进口袋", reward: 15, x: 2800, y: 2050 },
+    { text: "背去中部煎蛋区煎鸡蛋", reward: 15, x: 1330, y: 1300 },
+    { text: "取煎蛋去东南商业区卖给顾客", reward: 15, x: 2400, y: 2050 },
+    { text: "去商业区收银台收钱", reward: 15, x: 2800, y: 2050 },
     { text: "去西南升级区升级背筐（50 金币）", reward: 20, x: 235, y: 2055 },
-    { text: "去东北孵化区南边的解锁牌，解锁孵化区（100 金币）", reward: 30, x: 2570, y: 735 },
+    { text: "去东北孵化区南边解锁孵化区（100 金币）", reward: 30, x: 2570, y: 735 },
     { text: "放生鸡蛋进孵化区，孵出小鸡", reward: 30, x: 2570, y: 620 },
-    { text: "在升级区扩建商业区到早餐摊", reward: 50, x: 575, y: 2385 },
-    { text: "攒 200 金币，去升级区招聘牌雇佣第一名员工", reward: 30, x: 915, y: 2385 },
+    { text: "去西南升级区招聘牌雇第一名员工（200 金币）", reward: 30, x: 915, y: 2385 },
+    { text: "去西南升级区扩建商业区到早餐摊（200 金币）", reward: 50, x: 575, y: 2385 },
     { text: "点顶部「员工」按钮，在面板里切换岗位/培训", reward: 20, x: 915, y: 2385 },
     { text: "攒 600 金币，解锁北边地皮「扩建鸡舍」", reward: 80, x: 1500, y: 730 },
     { text: "攒 3000 金币，去东边商业带解锁「烘焙坊」", reward: 150, x: 3120, y: 380 },
@@ -500,7 +548,8 @@ function freshGame() {
         coins: 0, basketLvl: 0, shoeLvl: 0, coopLvl: 0, hatchUnlocked: false, hatchLvl: 0,
         fryLvl: 0, commercialLvl: 1, hens: 2, goldenHens: 0, henBonus: 0, lands: { coop: false, food: false, dorm: false, gold: false, bakery: false, night: false, order: false },
         employees: [], empSeq: 0, wageT: 60, totalWages: 0, rawBuffer: [], empPanelUsed: false,
-        taskIdx: 0, totalCollected: 0, totalFried: 0, totalSold: 0, totalMoneyCollected: 0, totalHatched: 0,
+        taskIdx: 0, guideSkipped: false, guideRewardClaimed: false, guideRewardPending: false, doubleT: 0,
+        totalCollected: 0, totalFried: 0, totalSold: 0, totalMoneyCollected: 0, totalHatched: 0,
         totalCakes: 0, totalOrders: 0, cakeTray: [], order: null, orderT: 5, nightOn: false, nightT: 120,
         muted: false, basket: [], nest: ["raw", "raw", "raw", "raw", "raw"], tray: [], counter: [], moneyPile: 0, paid: {},
         px: POS.spawn.x, py: POS.spawn.y, face: 1, walkPhase: 0, moving: false, basketBounce: 0, fullShake: 0,
@@ -529,9 +578,9 @@ function syncEntities(g) {
         g.ovens.push({ item: null, t: 0, dur: 9, reserved: false });
 }
 function serialize(g) {
-    const { coins, basketLvl, shoeLvl, coopLvl, hatchUnlocked, hatchLvl, fryLvl, commercialLvl, hens, goldenHens, henBonus, lands, taskIdx, totalCollected, totalFried, totalSold, totalMoneyCollected, totalHatched, muted, basket, nest, tray, counter, moneyPile, paid, wageT, totalWages, rawBuffer, empPanelUsed, empSeq, totalCakes, totalOrders, cakeTray, order, orderT, nightOn, nightT } = g;
+    const { coins, basketLvl, shoeLvl, coopLvl, hatchUnlocked, hatchLvl, fryLvl, commercialLvl, hens, goldenHens, henBonus, lands, taskIdx, guideSkipped, guideRewardClaimed, guideRewardPending, doubleT, totalCollected, totalFried, totalSold, totalMoneyCollected, totalHatched, muted, basket, nest, tray, counter, moneyPile, paid, wageT, totalWages, rawBuffer, empPanelUsed, empSeq, totalCakes, totalOrders, cakeTray, order, orderT, nightOn, nightT } = g;
     const employees = g.employees.map((e) => ({ name: e.name, role: e.role, lvl: e.lvl, x: Math.round(e.x), y: Math.round(e.y), carry: e.carry, unpaid: e.unpaid }));
-    return JSON.stringify({ mapV2: 3, coins, basketLvl, shoeLvl, coopLvl, hatchUnlocked, hatchLvl, fryLvl, commercialLvl, hens, goldenHens, henBonus: henBonus || 0, lands, taskIdx, totalCollected, totalFried, totalSold, totalMoneyCollected, totalHatched, muted, basket, nest, tray, counter, moneyPile, paid, employees, wageT, totalWages, rawBuffer, empPanelUsed, empSeq, totalCakes: totalCakes || 0, totalOrders: totalOrders || 0, cakeTray: cakeTray || [], order: order || null, orderT: orderT ?? 5, nightOn: !!nightOn, nightT: nightT ?? 120 });
+    return JSON.stringify({ mapV2: 3, guideV: 2, coins, basketLvl, shoeLvl, coopLvl, hatchUnlocked, hatchLvl, fryLvl, commercialLvl, hens, goldenHens, henBonus: henBonus || 0, lands, taskIdx, guideSkipped: !!guideSkipped, guideRewardClaimed: !!guideRewardClaimed, guideRewardPending: !!guideRewardPending, doubleT: Math.max(0, Math.round(doubleT || 0)), totalCollected, totalFried, totalSold, totalMoneyCollected, totalHatched, muted, basket, nest, tray, counter, moneyPile, paid, employees, wageT, totalWages, rawBuffer, empPanelUsed, empSeq, totalCakes: totalCakes || 0, totalOrders: totalOrders || 0, cakeTray: cakeTray || [], order: order || null, orderT: orderT ?? 5, nightOn: !!nightOn, nightT: nightT ?? 120 });
 }
 function applySave(g, raw) {
     try {
@@ -550,6 +599,20 @@ function applySave(g, raw) {
         if (!g.lands.order) g.order = null;
         for (const l of LANDS) g.lands[l.key] = !!g.lands[l.key];
         if (g.taskIdx === 10 && !LANDS.some((l) => g.lands[l.key])) { /* 旧存档自由任务 -> 地皮任务 */ }
+        /* 旧版任务链 7=扩建商业、8=雇员工,新版互换:按已完成情况迁移 taskIdx,
+           已雇员工的跳到扩建步,已扩建未雇的回到雇员工步,两步都完成的进进阶目标 */
+        if (s.guideV === undefined) {
+            const empN = (Array.isArray(s.employees) ? s.employees.length : 0) + (s.helperEgg || s.helperCash ? 1 : 0);
+            if (g.taskIdx === 7 && empN >= 1) g.taskIdx = 8;
+            else if (g.taskIdx === 8) g.taskIdx = empN >= 1 ? 9 : 7;
+        }
+        /* 新手引导字段(旧存档兼容):已走过核心引导的老玩家不重复引导、不补发大奖;
+           还在核心引导中的老玩家照常继续,走完照常领奖 */
+        g.guideSkipped = !!g.guideSkipped;
+        g.guideRewardClaimed = !!g.guideRewardClaimed;
+        if (s.guideRewardClaimed === undefined && g.taskIdx > GUIDE_CORE_END) g.guideRewardClaimed = true;
+        g.guideRewardPending = !!g.guideRewardPending && g.guideRewardClaimed;
+        g.doubleT = Number.isFinite(g.doubleT) ? clamp(g.doubleT, 0, 3600) : 0;
         g.px = POS.spawn.x; g.py = POS.spawn.y; g.camX = POS.spawn.x; g.camY = POS.spawn.y;
         g.flies = [];
         g.floaters = [];
@@ -771,8 +834,8 @@ function taskDone(g) {
         case 4: return g.basketLvl >= 1;
         case 5: return g.hatchUnlocked;
         case 6: return g.totalHatched >= 1;
-        case 7: return g.commercialLvl >= 2;
-        case 8: return g.employees.length >= 1;
+        case 7: return g.employees.length >= 1;
+        case 8: return g.commercialLvl >= 2;
         case 9: return g.empPanelUsed;
         case 10: return LANDS.some((l) => g.lands[l.key]);
         case 11: return !!g.lands.bakery;
@@ -783,37 +846,135 @@ function taskDone(g) {
         default: return false;
     }
 }
+/* 背筐/柜台里某类货的数量(不分配数组,每帧画箭头都要读) */
+function countItems(arr, kinds) {
+    let n = 0;
+    for (const it of arr) if (kinds.indexOf(it) >= 0) n++;
+    return n;
+}
+const RAW_KINDS = ["raw", "goldRaw"], FRIED_KINDS = ["fried", "perfect", "goldFried"], CAKE_KINDS = ["cake", "goldCake"];
+/* 赚钱子步骤:按手头货就近衔接 收蛋→煎蛋→取蛋→上柜台→收钱,不来回跑远路 */
+function earnStep(g) {
+    if (g.moneyPile > 0)
+        return { text: `去商业区收银台收钱（钱堆 ${g.moneyPile} 金币）`, x: POS.cashier.x, y: POS.cashier.y };
+    const sellable = countItems(g.basket, FRIED_KINDS) + countItems(g.basket, CAKE_KINDS) +
+        (g.commercialLvl >= 2 ? countItems(g.basket, RAW_KINDS) : 0);
+    if (sellable > 0)
+        return { text: `背去东南商业区柜台卖掉（背筐 ${sellable} 个）`, x: POS.counter.x, y: POS.counter.y };
+    if (countItems(g.counter, FRIED_KINDS) + countItems(g.counter, CAKE_KINDS) > 0)
+        return { text: "等顾客买走柜台的蛋，再去收银台收钱", x: POS.counter.x, y: POS.counter.y };
+    if (g.tray.length)
+        return { text: "去煎蛋区东边出餐台取煎蛋", x: POS.tray.x, y: POS.tray.y };
+    if (countItems(g.basket, RAW_KINDS) > 0)
+        return { text: "背去中部煎蛋区，站发光圈把蛋放进锅", x: POS.fryIn.x, y: POS.fryIn.y };
+    if (g.pans.some((pan) => pan.item))
+        return { text: "等锅里的蛋煎好，去出餐台取", x: POS.tray.x, y: POS.tray.y };
+    return { text: "去西北鸡舍收鸡蛋", x: POS.coop.x, y: POS.coop.y };
+}
+/* 购买类步骤:金币够才指去牌子(站上自动支付);不够先指去卖蛋攒钱并写清差额,
+   避免站在牌子前干等或被分块扣走金币。已付部分(paid)计入进度 */
+function buyStep(g, idx, padId, cost, label, x, y) {
+    const remain = cost - (g.paid[padId] ?? 0);
+    if (g.coins >= remain)
+        return { idx, text: `${label}（金币 ${g.coins}/${remain}，站牌上自动支付）`, reward: TASKS[idx].reward, x, y };
+    const earn = earnStep(g);
+    return { idx, text: `${label}还差 ${remain - g.coins} 金币：先${earn.text}卖蛋攒钱（金币 ${g.coins}/${remain}）`, reward: TASKS[idx].reward, x: earn.x, y: earn.y };
+}
 function currentTask(g) {
-    /* 攒够 200 金币且还没员工时,提前提示雇佣(箭头指向招聘牌) */
-    if (!g.employees.length && g.coins >= 200 && g.taskIdx >= 4 && g.taskIdx < 8)
-        return TASKS[8];
-    /* 攒够 600 且还没解锁任何地皮时,提前提示解锁第一块地皮 */
-    if (!LANDS.some((l) => g.lands[l.key]) && g.coins >= 600 && g.taskIdx >= 7 && g.taskIdx < 10)
-        return TASKS[10];
-    /* 批发订单进行中:箭头指向订单站交付区 */
+    /* 批发订单/夜市进行中:临时目标优先,箭头指向交付区/夜市柜台 */
     if (g.lands.order && g.order && g.taskIdx >= 11)
-        return { text: `📦 批发订单：交付${ITEM_NAMES[g.order.item]} ${g.order.got}/${g.order.need}（剩 ${Math.ceil(g.order.tLeft)} 秒，奖励 ${g.order.reward}🪙）`, reward: 0, x: POS.order.x, y: POS.order.y };
+        return { idx: g.taskIdx, text: `📦 批发订单：交付${ITEM_NAMES[g.order.item]} ${g.order.got}/${g.order.need}（剩 ${Math.ceil(g.order.tLeft)} 秒，奖励 ${g.order.reward}🪙）`, reward: 0, x: POS.order.x, y: POS.order.y };
     if (g.lands.night && g.nightOn && g.taskIdx >= 13)
-        return { text: `🌙 夜市开市中！售价+50%，快上货卖（剩 ${Math.ceil(g.nightT)} 秒）`, reward: 0, x: POS.night.x, y: POS.night.y };
-    return TASKS[g.taskIdx];
+        return { idx: g.taskIdx, text: `🌙 夜市开市中！售价+50%，快上货卖（剩 ${Math.ceil(g.nightT)} 秒）`, reward: 0, x: POS.night.x, y: POS.night.y };
+    const idx = g.taskIdx, base = TASKS[idx] || TASKS[TASKS.length - 1];
+    const mk = (text, x, y) => ({ idx, text, reward: base.reward, x, y });
+    switch (idx) {
+        case 0:
+            return mk(`去西北鸡舍收鸡蛋，站发光圈自动装筐（${Math.min(g.totalCollected, 5)}/5）`, POS.coop.x, POS.coop.y);
+        case 1: {
+            const raw = countItems(g.basket, RAW_KINDS);
+            if (raw > 0) return mk(`背去中部煎蛋区，站发光圈把蛋放进锅（生蛋 ${raw} 个）`, POS.fryIn.x, POS.fryIn.y);
+            if (g.pans.some((pan) => pan.item)) return mk("煎蛋中…等锅煎好，煎蛋会自动送到出餐台", POS.tray.x, POS.tray.y);
+            return mk("去西北鸡舍再收鸡蛋，背来煎蛋区煎", POS.coop.x, POS.coop.y);
+        }
+        case 2: {
+            const fried = countItems(g.basket, FRIED_KINDS);
+            if (fried > 0) return mk(`去东南商业区，站柜台发光圈放上煎蛋卖给顾客（背筐 ${fried} 个）`, POS.counter.x, POS.counter.y);
+            if (g.tray.length) return mk("去煎蛋区东边出餐台取煎蛋，再背去商业区卖", POS.tray.x, POS.tray.y);
+            if (countItems(g.counter, FRIED_KINDS) > 0) return mk("等顾客买走柜台的煎蛋", POS.counter.x, POS.counter.y);
+            const earn = earnStep(g);
+            return mk(`先${earn.text}，再卖给顾客`, earn.x, earn.y);
+        }
+        case 3:
+            if (g.moneyPile > 0) return mk(`走到商业区收银台收钱（钱堆 ${g.moneyPile} 金币，已收 ${Math.min(g.totalMoneyCollected, 6)}/6）`, POS.cashier.x, POS.cashier.y);
+            if (countItems(g.counter, FRIED_KINDS) > 0) return mk("等顾客买走柜台的煎蛋，钱会进收银台钱堆", POS.counter.x, POS.counter.y);
+            { const earn = earnStep(g); return mk(`先${earn.text}卖出蛋，再来收钱`, earn.x, earn.y); }
+        case 4: return buyStep(g, idx, "basket", 50, "去西南升级区升级背筐（容量 5→10）", 235, 2055);
+        case 5: return buyStep(g, idx, "hatchUnlock", 100, "去东北孵化区南边解锁牌解锁孵化区", POS.hatchPad.x, POS.hatchPad.y);
+        case 6: {
+            const raw = countItems(g.basket, RAW_KINDS);
+            const active = g.incubators.filter((inc) => inc.active).length;
+            if (raw > 0) return mk(`把生鸡蛋放进孵化区孵小鸡（生蛋 ${raw} 个）`, POS.hatch.x, POS.hatch.y);
+            if (active > 0) return mk(`小鸡孵化中…等它破壳（孵化中 ${active} 个）`, POS.hatch.x, POS.hatch.y);
+            return mk("去西北鸡舍收生鸡蛋，背来孵化区孵小鸡", POS.coop.x, POS.coop.y);
+        }
+        case 7: return buyStep(g, idx, "hire", 200, "去西南升级区招聘牌雇第一名员工", 915, 2385);
+        case 8: return buyStep(g, idx, "commercial", COMM_COSTS[2], "去西南升级区扩建商业区到早餐摊（生鸡蛋也能卖）", 575, 2385);
+        case 9: return mk("点顶部「员工」按钮，给员工选岗位/培训升级", 915, 2385);
+        case 10: return buyStep(g, idx, "land:coop", 600, "解锁北边地皮「扩建鸡舍」（母鸡上限+6）", 1500, 730);
+        case 11: return buyStep(g, idx, "land:bakery", 3000, "去东边商业带解锁「烘焙坊」（鸡蛋烤蛋糕）", 3120, 380);
+        case 12: {
+            const cake = countItems(g.basket, CAKE_KINDS);
+            if (cake > 0) return mk(`背蛋糕去商业区柜台卖掉（蛋糕 ${cake} 个，18 金币/个）`, POS.counter.x, POS.counter.y);
+            if (g.cakeTray.length) return mk("去烘焙坊取蛋糕台取蛋糕，再背去柜台卖", POS.bakeTray.x, POS.bakeTray.y);
+            if (g.ovens.some((o) => o.item)) return mk("蛋糕烘烤中…等烤好去取蛋糕台取", POS.bakeTray.x, POS.bakeTray.y);
+            if (countItems(g.basket, RAW_KINDS) > 0) return mk("去烘焙坊把鸡蛋放进烤箱烤蛋糕（约 9 秒）", POS.bakeIn.x, POS.bakeIn.y);
+            return mk("去西北鸡舍收生鸡蛋，背来烘焙坊烤蛋糕", POS.coop.x, POS.coop.y);
+        }
+        case 13: return buyStep(g, idx, "land:night", 5000, "解锁东边「夜市小吃街」（夜市售价+50%）", 3120, 1200);
+        case 14: return buyStep(g, idx, "land:order", 8000, "解锁东边「批发订单站」（大额订单）", 3120, 2100);
+        case 15: return mk("等批发订单出现，背货去订单站交付区自动交付", POS.order.x, POS.order.y);
+        default: return mk(base.text, base.x, base.y);
+    }
+}
+/* 核心引导完成大奖:只发一次。跳过不发;已领/老存档已过核心不重复发。
+   发奖只记账+置 pending,弹窗由页面外壳读 pending 显示(逻辑层不碰 DOM) */
+function grantGuideReward(g) {
+    if (g.guideSkipped || g.guideRewardClaimed) return false;
+    g.guideRewardClaimed = true;
+    g.guideRewardPending = true;
+    g.coins += GUIDE_REWARD_COINS;
+    g.doubleT = Math.max(g.doubleT || 0, GUIDE_DOUBLE_SECS);
+    g.coinPop = 1;
+    burst(g, g.px, g.py - 60, ["#ffd93d", "#ff8fab", "#95d5b2", "#6ec1e4", "#fff"], 46);
+    floater(g, g.px, g.py - 140, `🎉 新手引导完成 +${GUIDE_REWARD_COINS}🪙`, "#ffd93d");
+    floater(g, g.px, g.py - 104, "🔥 双倍收益 5 分钟!", "#ff8fab");
+    beep(g, 784, 0.16, "triangle", 0.09);
+    setTimeout(() => beep(g, 1047, 0.18, "triangle", 0.09), 130);
+    setTimeout(() => beep(g, 1568, 0.24, "triangle", 0.09), 260);
+    return true;
 }
 function checkTask(g) {
     while (g.taskIdx < TASKS.length - 1 && taskDone(g)) {
-        const reward = TASKS[g.taskIdx]?.reward ?? 0;
+        const doneIdx = g.taskIdx;
+        const reward = TASKS[doneIdx]?.reward ?? 0;
         g.taskIdx++;
-        if (reward > 0) {
-            g.coins += reward;
-            floater(g, g.px, g.py - 110, `任务完成 +${reward}🪙`, "#ffd93d");
-            burst(g, g.px, g.py - 50, ["#ffd93d", "#ff8fab", "#95d5b2"], 22);
-            beep(g, 880, 0.15, "triangle", 0.08);
-            setTimeout(() => beep(g, 1320, 0.18, "triangle", 0.08), 110);
-        }
+        if (reward > 0) g.coins += reward;
+        const inGuide = doneIdx <= GUIDE_CORE_END && !g.guideSkipped && !g.guideRewardClaimed;
+        floater(g, g.px, g.py - 110,
+            inGuide ? `✅ 引导 ${doneIdx + 1}/${GUIDE_CORE_END + 1} 完成 +${reward}🪙` : `任务完成 +${reward}🪙`, "#ffd93d");
+        burst(g, g.px, g.py - 50, ["#ffd93d", "#ff8fab", "#95d5b2"], 22);
+        beep(g, 880, 0.15, "triangle", 0.08);
+        setTimeout(() => beep(g, 1320, 0.18, "triangle", 0.08), 110);
+        if (doneIdx === GUIDE_CORE_END) grantGuideReward(g);
+        else if (inGuide && g.taskIdx <= GUIDE_CORE_END)
+            flashHint(g, `✅ 完成！下一步：${TASKS[g.taskIdx].text}`, 2.6);
     }
 }
 function update(g, dt, moveX, moveY, sprint) {
     g.time += dt;
     /* 大地图走路费劲:基础移速 290→405(+40%),鞋子每级 +55(满级 680);
-       疾跑(摇杆推到边缘/拖画面推远/Shift)×1.6,步频按实际距离推进不滑步 */
+       疾跑(浮动摇杆推满/Shift)×1.6,步频按实际距离推进不滑步 */
     const mag = Math.hypot(moveX, moveY);
     g.moving = mag > 0.12;
     g.sprinting = !!sprint && g.moving;
@@ -964,6 +1125,15 @@ function update(g, dt, moveX, moveY, sprint) {
             beep(g, 988, 0.12, "triangle", 0.06);
         }
     });
+    /* 双倍收益计时(新手引导大奖):到期提醒,剩余时间存档保留 */
+    if (g.doubleT > 0) {
+        g.doubleT -= dt;
+        if (g.doubleT <= 0) {
+            g.doubleT = 0;
+            flashHint(g, "🔥 双倍收益结束", 2.2);
+            floater(g, g.px, g.py - 104, "双倍收益结束", "#ffab7a");
+        }
+    }
     /* 夜市周期:120 秒白天 + 60 秒夜市(售价+50%,顾客大增) */
     if (g.lands.night) {
         g.nightT -= dt;
@@ -1049,7 +1219,7 @@ function update(g, dt, moveX, moveY, sprint) {
                             const sellerBonus = roleBonus(g, "seller");
                             c.buyT = 0.75 / (1 + 0.22 * sellerBonus);
                             const item = g.counter.splice(sellable, 1)[0] ?? "fried";
-                            const basePrice = Math.round(PRICE[item] * (COMM_MULT[g.commercialLvl] ?? 1) * (g.lands.food ? 1.1 : 1) * (g.nightOn ? 1.5 : 1));
+                            const basePrice = Math.round(PRICE[item] * (COMM_MULT[g.commercialLvl] ?? 1) * (g.lands.food ? 1.1 : 1) * (g.nightOn ? 1.5 : 1) * (g.doubleT > 0 ? 2 : 1)); /* 双倍收益:售价翻倍,小费按翻倍后计 */
                             const tip = c.vip ? Math.round(basePrice * 0.5)
                                 : sellerBonus > 0 && Math.random() < 0.03 * sellerBonus ? Math.max(1, Math.round(basePrice * 0.5)) : 0;
                             const price = basePrice + tip;
@@ -1169,7 +1339,7 @@ function completeOrder(g) {
     const o = g.order;
     if (!o) return;
     const bonus = Math.round(o.reward * 0.3 * clamp(o.tLeft / o.tMax, 0, 1));
-    const total = o.reward + bonus;
+    const total = (o.reward + bonus) * (g.doubleT > 0 ? 2 : 1); /* 双倍收益:订单收入翻倍 */
     g.coins += total;
     g.totalOrders = (g.totalOrders || 0) + 1;
     g.order = null; g.orderT = 25;
@@ -3219,11 +3389,12 @@ try {
 } catch { /* localStorage 不可用时用默认视角 */ }
 let headLabelCache = "", headLabelW = 80;
 let bgGradCache = null, bgGradH = 0, warmGradCache = null, warmGradKey = "";
+/* 全屏视野:以 580×1031 世界单位为 1× 参考视野等比适配屏幕,
+   长边方向多看一点地图(长屏上下多看、横屏左右多看),短边保持参考范围,
+   人物大小与原来一致、画面不拉伸变形 */
+function baseViewScale(viewW, viewH) { return Math.min(viewW / 580, viewH / 1031); }
 function draw(ctx, g, viewW, viewH, dpr) {
-    /* 9:16 竖屏视野:1× 时横向看约 580 世界单位(当前区域+相邻区域边缘),
-       纵向接近整张地图高度;框大小只影响清晰度,看到的范围由视角倍率 camZoom 决定。
-       镜头始终以玩家为中心,clampCam 把视野夹在地图边界内(缩到最小时整图居中) */
-    const scale = viewW / 580 * camZoom;
+    const scale = baseViewScale(viewW, viewH) * camZoom;
     /* 低缩放时放大世界文字(最高1.6倍)保可读;正常/放大视角不放大,布局不变 */
     textBoost = clamp(0.55 / scale, 1, 1.6);
     const vw = viewW / scale, vh = viewH / scale;
@@ -4079,7 +4250,7 @@ function draw(ctx, g, viewW, viewH, dpr) {
     }
     /* 小地图(右侧按钮列下方,轻量):默认收起不绘制不遮挡;展开时区域色块 + 玩家白点 + 任务红点 */
     if (minimapOpen) {
-        const { mw, mh, mx, my } = minimapRect(viewW); /* 避开右侧按钮列 */
+        const { mw, mh, mx, my } = minimapRect(viewW, viewH); /* 避开右侧按钮列 */
         ctx.save();
         ctx.globalAlpha = 0.92;
         ctx.fillStyle = "rgba(46,74,28,0.85)"; rr(ctx, mx - 4, my - 4, mw + 8, mh + 24, 12); ctx.fill();
@@ -4142,8 +4313,9 @@ var canvas = document.getElementById("cv");
 /* 不用 desynchronized:它绕过合成器同步,在部分安卓机上会撕裂/闪烁 */
 var ctx = canvas.getContext("2d", { alpha: false });
 var el = {};
-["hudCoins","hudBasket","hudHens","hudComm","hudSold","hudEmp","hudTask","hudEvent","hint","hintText",
+["hudCoins","hudBasket","hudHens","hudComm","hudSold","hudEmp","hudTask","hudTaskLabel","btnSkipGuide","hudEvent","hint","hintText",
  "btnMute","btnHelp","btnMap","helpOverlay","btnHelpClose",
+ "guideOverlay","guideTitle","guideBody","btnGuidePrimary","btnGuideSecondary",
  "joy","joyKnob","empOverlay","empHead","empList","btnEmpClose",
  "btnZoomIn","btnZoomOut","zoomTip"].forEach(function (id) { el[id] = document.getElementById(id); });
 var gameEl = document.getElementById("game");
@@ -4176,8 +4348,8 @@ function setZoom(z) {
     try { localStorage.setItem(ZOOM_KEY, String(camZoomTarget)); } catch (err) { /* 忽略 */ }
   }, 200);
 }
-/* 双指捏合：在游戏框捕获阶段跟踪所有手指（摇杆上的手指也算），
-   双指一出现就取消摇杆/拖动移动只做缩放；松开一根后剩余手指不恢复移动，避免跳动 */
+/* 双指捏合：在游戏区捕获阶段跟踪所有手指，
+   双指一出现就取消浮动摇杆移动只做缩放；松开一根后剩余手指不恢复移动，避免跳动 */
 var activePointers = new Map();
 var pinch = null; /* { d0: 起始指距, z0: 起始倍率 } */
 var ignoredPointers = new Set(); /* 捏合后剩余手指：抬起前忽略其拖动/摇杆输入，防突然跳动 */
@@ -4185,9 +4357,14 @@ function pinchDist() {
   var pts = Array.from(activePointers.values());
   return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
 }
+function hideJoy() {
+  el.joy.classList.remove("show");
+  el.joy.classList.remove("sprint");
+  el.joyKnob.style.transform = "translate(-50%, -50%)";
+}
 function stopMoveInput() {
   drag = null; joy.x = 0; joy.y = 0;
-  el.joyKnob.style.transform = "translate(-50%, -50%)";
+  hideJoy();
 }
 ["pointerdown", "pointermove", "pointerup", "pointercancel"].forEach(function (type) {
   gameEl.addEventListener(type, function (e) {
@@ -4208,7 +4385,7 @@ function stopMoveInput() {
       ignoredPointers.delete(e.pointerId);
       if (pinch && activePointers.size < 2) {
         pinch = null;
-        /* 剩余手指（无论在画面还是摇杆上）抬起前一律忽略，防止人物突然恢复移动跳动 */
+        /* 剩余手指抬起前一律忽略，防止人物突然恢复移动跳动 */
         activePointers.forEach(function (v, id) { ignoredPointers.add(id); });
         stopMoveInput();
       }
@@ -4216,8 +4393,8 @@ function stopMoveInput() {
     }
   }, true);
 });
-window.addEventListener("blur", function () { activePointers.clear(); ignoredPointers.clear(); pinch = null; });
-/* 滚轮缩放：只缩放不滚动页面（框外两侧区域滚轮也生效）；弹窗打开时放行让弹窗自己滚动 */
+window.addEventListener("blur", function () { activePointers.clear(); ignoredPointers.clear(); pinch = null; stopMoveInput(); });
+/* 滚轮缩放：只缩放不滚动页面；弹窗打开时放行让弹窗自己滚动 */
 window.addEventListener("wheel", function (e) {
   if (e.target.closest && e.target.closest(".overlay")) return;
   e.preventDefault();
@@ -4260,14 +4437,17 @@ function minimapHit(e) {
   if (!minimapOpen) return null; /* 收起时不遮挡画面、不误触传送,拖动移动照常 */
   var rect = canvas.getBoundingClientRect();
   var x = e.clientX - rect.left, y = e.clientY - rect.top;
-  var mm = minimapRect(rect.width);
+  var mm = minimapRect(rect.width, rect.height);
   if (x < mm.mx - 6 || x > mm.mx + mm.mw + 6 || y < mm.my - 6 || y > mm.my + mm.mh + 20) return null;
   var close = Math.hypot(x - (mm.mx + mm.mw - 6), y - (mm.my + 6)) < 17; /* 右上角✕关闭徽章 */
   return { x: x, y: y, mm: mm, close: close };
 }
 canvas.addEventListener("dblclick", function (e) { e.preventDefault(); if (!minimapHit(e)) setZoom(1); });
+/* 浮动摇杆:画面任意空白处按下,透明圈以按下点为圆心出现;
+   按钮/面板按下不进这里(目标不是画布),小地图区域走传送轻点,都不触发摇杆 */
 canvas.addEventListener("pointerdown", function (e) {
   ensureAudio();
+  if (e.pointerType === "mouse" && e.button !== 0) return; /* 鼠标右键/中键不移动 */
   if (pinch || activePointers.size >= 2 || ignoredPointers.has(e.pointerId)) { stopMoveInput(); return; }
   var hit = minimapHit(e);
   if (hit) {
@@ -4276,16 +4456,32 @@ canvas.addEventListener("pointerdown", function (e) {
     return;
   }
   drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, t: performance.now() };
+  var rect = gameEl.getBoundingClientRect();
+  el.joy.style.left = (e.clientX - rect.left) + "px";
+  el.joy.style.top = (e.clientY - rect.top) + "px";
+  hideJoy();
+  el.joy.classList.add("show");
+  if (e.pointerType === "mouse") canvas.style.cursor = "grabbing";
   try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* 忽略 */ }
 });
+var JOY_MAX = 48; /* 内圈最大偏移(px):推到 48 即推满,幅度≥0.92 疾跑 */
 canvas.addEventListener("pointermove", function (e) {
   if (!drag && e.pointerType === "mouse") canvas.style.cursor = minimapHit(e) ? "pointer" : "";
   if (pinch || !drag || drag.id !== e.pointerId) return;
   var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
   var m = Math.hypot(dx, dy);
-  /* 拖远(幅度≥0.92)即疾跑:分母 80 让推远有明确的疾跑段,小幅拖动是普通走 */
-  if (m > 8) { joy.x = dx / Math.max(m, 80); joy.y = dy / Math.max(m, 80); }
-  else { joy.x = 0; joy.y = 0; }
+  /* 内圈跟随手指,超出外圈后贴在边缘;6px 死区防轻触误走 */
+  var travel = Math.min(m, JOY_MAX);
+  var kx = m > 0 ? dx / m * travel : 0, ky = m > 0 ? dy / m * travel : 0;
+  el.joyKnob.style.transform = "translate(calc(-50% + " + kx + "px), calc(-50% + " + ky + "px))";
+  if (m > 6) {
+    var mag = Math.min(1, (m - 6) / (JOY_MAX - 6));
+    joy.x = dx / m * mag; joy.y = dy / m * mag;
+    el.joy.classList.toggle("sprint", mag >= 0.92);
+  } else {
+    joy.x = 0; joy.y = 0;
+    el.joy.classList.remove("sprint");
+  }
 });
 function endDrag(e) {
   if (minimapTap && minimapTap.id === e.pointerId) {
@@ -4310,7 +4506,8 @@ function endDrag(e) {
   if (!drag || drag.id !== e.pointerId) return;
   var quick = performance.now() - drag.t < 300;
   var still = Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 14;
-  drag = null; joy.x = 0; joy.y = 0;
+  drag = null; joy.x = 0; joy.y = 0; hideJoy();
+  if (e.pointerType === "mouse") canvas.style.cursor = "";
   if (e.type === "pointerup" && quick && still && !pinch) {
     var now = performance.now();
     if (lastTap && now - lastTap.t < 380 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 48) {
@@ -4323,28 +4520,6 @@ function endDrag(e) {
 }
 canvas.addEventListener("pointerup", endDrag);
 canvas.addEventListener("pointercancel", endDrag);
-
-function onJoy(e) {
-  ensureAudio(); e.stopPropagation(); e.preventDefault();
-  if (pinch || ignoredPointers.has(e.pointerId)) { stopMoveInput(); return; } /* 双指缩放及捏合后剩余手指：摇杆不移动 */
-  var rect = el.joy.getBoundingClientRect();
-  var cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
-  if (e.type === "pointerdown") { try { el.joy.setPointerCapture(e.pointerId); } catch (err) { /* 忽略 */ } }
-  if (e.type === "pointerup" || e.type === "pointercancel") {
-    joy.x = 0; joy.y = 0;
-    el.joyKnob.style.transform = "translate(-50%, -50%)";
-    return;
-  }
-  var dx = e.clientX - cx, dy = e.clientY - cy;
-  var m = Math.hypot(dx, dy), max = rect.width / 2 - 8;
-  if (m > max) { dx = dx / m * max; dy = dy / m * max; }
-  joy.x = dx / max; joy.y = dy / max;
-  el.joyKnob.style.transform = "translate(calc(-50% + " + dx + "px), calc(-50% + " + dy + "px))";
-}
-el.joy.addEventListener("pointerdown", onJoy);
-el.joy.addEventListener("pointermove", onJoy);
-el.joy.addEventListener("pointerup", onJoy);
-el.joy.addEventListener("pointercancel", onJoy);
 
 function syncMuteBtn() {
   el.btnMute.textContent = game.muted ? "🔇" : "🔊";
@@ -4404,7 +4579,8 @@ function renderEmpPanel() {
   }).join("");
 }
 el.hudEmp.addEventListener("click", function () {
-  ensureAudio(); renderEmpPanel(); el.empOverlay.classList.add("show");
+  ensureAudio(); game.empPanelUsed = true; checkTask(game);
+  renderEmpPanel(); el.empOverlay.classList.add("show");
 });
 el.btnEmpClose.addEventListener("click", function () { el.empOverlay.classList.remove("show"); });
 el.empOverlay.addEventListener("click", function (e) { if (e.target === el.empOverlay) el.empOverlay.classList.remove("show"); });
@@ -4429,6 +4605,42 @@ el.empList.addEventListener("click", function (ev) {
 });
 syncMuteBtn();
 
+/* ---- 新手引导弹窗:完成大奖(pending 驱动,只弹一次) / 跳过确认 ---- */
+var guideMode = "";
+function showGuideReward() {
+  guideMode = "reward";
+  el.guideTitle.textContent = "🎉 新手引导完成！";
+  el.guideBody.innerHTML = "你已走完收蛋 → 煎蛋 → 卖蛋 → 收钱 → 升级背筐 → 解锁孵化区 → 雇员工 → 扩建商业的核心循环，奖励已经发放：<br><b>🪙 金币 +500</b><br><b>🔥 双倍收益 5 分钟</b>（卖蛋、蛋糕、小费、批发订单收入全部翻倍，顶部有倒计时）<br>接下来解锁地皮、烘焙坊、夜市和订单站，继续当鸡蛋大亨！";
+  el.btnGuidePrimary.textContent = "太棒了，继续赚钱！";
+  el.btnGuideSecondary.style.display = "none";
+  el.guideOverlay.classList.add("show");
+}
+el.btnSkipGuide.addEventListener("click", function () {
+  ensureAudio();
+  guideMode = "skip";
+  el.guideTitle.textContent = "跳过新手引导？";
+  el.guideBody.innerHTML = "跳过后任务条变成普通目标，红箭头照常指路，你可以自由经营；但完成核心引导的 <b>500 金币 + 双倍收益 5 分钟</b>大奖将<b>不再发放</b>。确定跳过吗？";
+  el.btnGuidePrimary.textContent = "继续引导，领大奖";
+  el.btnGuideSecondary.style.display = "";
+  el.guideOverlay.classList.add("show");
+});
+el.btnGuidePrimary.addEventListener("click", function () {
+  ensureAudio();
+  el.guideOverlay.classList.remove("show");
+  if (guideMode === "reward") { game.guideRewardPending = false; saveNow(); }
+  guideMode = "";
+});
+el.btnGuideSecondary.addEventListener("click", function () {
+  ensureAudio();
+  el.guideOverlay.classList.remove("show");
+  if (guideMode === "skip") {
+    game.guideSkipped = true; /* 跳过不发完成大奖,任务链照常推进 */
+    flashHint(game, "已跳过新手引导，自由经营吧！任务条和红箭头照常指路", 2.6);
+    saveNow(); syncHud();
+  }
+  guideMode = "";
+});
+
 document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") saveNow(); });
 window.addEventListener("beforeunload", saveNow);
 window.addEventListener("pagehide", saveNow);
@@ -4452,13 +4664,28 @@ function syncHud() {
   }
   var task = currentTask(game);
   setHud("task", el.hudTask, task ? task.text : "");
-  var evText = "";
+  var inGuide = game.taskIdx <= GUIDE_CORE_END && !game.guideSkipped && !game.guideRewardClaimed;
+  setHud("taskLabel", el.hudTaskLabel, inGuide
+    ? "🎯 新手引导 " + (game.taskIdx + 1) + "/" + (GUIDE_CORE_END + 1) + " · 跟红色箭头走"
+    : "🎯 当前目标（跟红色箭头走）");
+  var skipShow = inGuide ? "" : "none";
+  if (hudCache.skipShow !== skipShow) { hudCache.skipShow = skipShow; el.btnSkipGuide.style.display = skipShow; }
+  /* 大奖弹窗:发奖后 pending 置位,等其他弹窗关掉再弹,只弹一次 */
+  if (game.guideRewardPending && !el.guideOverlay.classList.contains("show") &&
+      !el.helpOverlay.classList.contains("show") && !el.empOverlay.classList.contains("show"))
+    showGuideReward();
+  var evParts = [];
+  if (game.doubleT > 0) {
+    var ds = Math.ceil(game.doubleT);
+    evParts.push("🔥 双倍收益 " + Math.floor(ds / 60) + ":" + String(ds % 60).padStart(2, "0"));
+  }
   if (game.lands.order && game.order)
-    evText = "📦 " + ITEM_NAMES[game.order.item] + " " + game.order.got + "/" + game.order.need + " · " + Math.ceil(game.order.tLeft) + "秒";
+    evParts.push("📦 " + ITEM_NAMES[game.order.item] + " " + game.order.got + "/" + game.order.need + " · " + Math.ceil(game.order.tLeft) + "秒");
   else if (game.lands.night && game.nightOn)
-    evText = "🌙 夜市开市 · 售价+50% · " + Math.ceil(game.nightT) + "秒";
+    evParts.push("🌙 夜市开市 · 售价+50% · " + Math.ceil(game.nightT) + "秒");
   else if (game.lands.night)
-    evText = "🏮 距夜市开市 " + Math.ceil(game.nightT) + "秒";
+    evParts.push("🏮 距夜市开市 " + Math.ceil(game.nightT) + "秒");
+  var evText = evParts.join(" · ");
   if (hudCache.ev !== evText) {
     hudCache.ev = evText;
     el.hudEvent.textContent = evText;
@@ -4473,13 +4700,25 @@ function syncHud() {
 
 var last = performance.now(), hudT = 0, saveT = 5;
 var frameCount = 0, frameTimeAcc = 0, qualityCooldown = 0;
-/* 9:16 框尺寸缓存:只有框的 CSS 尺寸真正变化时才重算 DPR 并重设画布,
+/* 全屏画布尺寸缓存:只有 CSS 尺寸真正变化时才重算 DPR 并重设画布,
    平时绝不 resize(重设 canvas 会清空画面,是闪烁来源之一) */
+function measureSafeInsets() {
+  try {
+    var d = document.createElement("div");
+    d.style.cssText = "position:absolute;visibility:hidden;padding-top:env(safe-area-inset-top, 0px);padding-right:env(safe-area-inset-right, 0px);";
+    document.body.appendChild(d);
+    var cs = getComputedStyle(d);
+    safeTopPx = parseFloat(cs.paddingTop) || 0;
+    safeRightPx = parseFloat(cs.paddingRight) || 0;
+    d.remove();
+  } catch (e) { /* 忽略,小地图按无安全区定位 */ }
+}
 var frameW = 0, frameH = 0, frameDpr = 1;
 function syncCanvasSize() {
   var w = canvas.clientWidth, h = canvas.clientHeight;
   if (!w || !h || (w === frameW && h === frameH)) return;
   frameW = w; frameH = h;
+  measureSafeInsets();
   /* 清晰度根源:旧版 DPR 封顶 1.5,手机原生 2.6~3 被压到一半再拉伸,文字必糊。
      现在跟随原生 DPR 最高 3(低核设备 2.5),手机基本原生分辨率绘制;
      后备像素总量封顶约 360 万守住流畅,大屏框自动回落。
@@ -4492,7 +4731,7 @@ function syncCanvasSize() {
   canvas.height = Math.round(h * dpr);
   frameDpr = canvas.width / w; /* 与 backing store 严格一致,ctx 一次缩放到位,不二次拉伸 */
   /* 静态地面块分辨率跟上实际需要(1×视角相机比例×DPR),变化时才清缓存重建 */
-  var needScale = Math.round(Math.max(1.25, Math.min(1.65, (w / 580) * frameDpr)) * 20) / 20;
+  var needScale = Math.round(Math.max(1.25, Math.min(1.65, baseViewScale(w, h) * frameDpr)) * 20) / 20;
   if (Math.abs(needScale - staticScale) > 0.01) { staticScale = needScale; staticTiles = new Map(); }
 }
 function loop(now) {
@@ -4519,7 +4758,7 @@ function loop(now) {
   if (keys.has("d") || keys.has("arrowright")) mx += 1;
   if (keys.has("w") || keys.has("arrowup")) my -= 1;
   if (keys.has("s") || keys.has("arrowdown")) my += 1;
-  /* 疾跑:Shift,或摇杆/拖画面推到边缘(幅度≥0.92) */
+  /* 疾跑:Shift,或浮动摇杆推满(幅度≥0.92) */
   var sprint = keys.has("shift") || Math.hypot(joy.x, joy.y) >= 0.92;
   update(game, dt, mx, my, sprint);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
