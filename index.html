@@ -52,12 +52,12 @@
 
   .task {
     position: absolute; left: calc(8px + var(--safe-l)); top: calc(92px + var(--safe-t));
-    max-width: min(480px, calc(100% - 72px - var(--safe-l) - var(--safe-r))); background: linear-gradient(180deg, #fffaf0, #fff0d2);
+    max-width: min(480px, calc(100% - 112px - var(--safe-l) - var(--safe-r))); background: linear-gradient(180deg, #fffaf0, #fff0d2);
     border: 2.5px solid #a9744f; border-radius: 18px;
     padding: 8px 14px 9px; box-shadow: 0 3px 0 rgba(110,69,23,.5), 0 8px 18px rgba(60,35,5,.3); pointer-events: none;
   }
   .task .t-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .task .t-label { font-size: 12px; font-weight: 900; color: #d96c1e; letter-spacing: .02em; }
+  .task .t-label { font-size: 12px; font-weight: 900; color: #d96c1e; letter-spacing: .02em; white-space: nowrap; }
   .task .t-text { font-size: 15px; font-weight: 900; line-height: 1.35; color: #4a3319; }
   #btnSkipGuide {
     pointer-events: auto; flex: none; min-height: 28px; padding: 3px 10px; border-radius: 999px;
@@ -74,7 +74,42 @@
 
   .side-btns {
     position: absolute; right: calc(8px + var(--safe-r)); top: calc(92px + var(--safe-t));
-    display: flex; flex-direction: column; gap: 8px;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 8px; z-index: 6;
+  }
+  /* 升级/任务:图标+小字标签的胶囊按钮,比圆形按钮醒目 */
+  .side-btns button.pill-btn {
+    width: auto; height: 46px; min-height: 46px; padding: 0 15px; border-radius: 999px;
+    font-size: 15.5px; font-weight: 900; font-family: inherit; color: #5b3a16; position: relative;
+    gap: 5px; white-space: nowrap;
+  }
+  .side-btns button.pill-btn.upgrade {
+    background: linear-gradient(180deg, #ffe873, #ffb627); border-color: #c98a06; color: #7a4a00;
+    box-shadow: 0 3px 0 rgba(160,105,10,.7), 0 8px 18px rgba(160,105,10,.4);
+  }
+  .btn-badge {
+    position: absolute; top: -6px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px;
+    border-radius: 999px; background: #e63946; color: #fff; border: 2px solid #fffaf0;
+    font-size: 12px; font-weight: 900; line-height: 17px; text-align: center; display: none;
+    box-shadow: 0 2px 6px rgba(60,35,5,.4); pointer-events: none;
+  }
+  .btn-badge.show { display: block; }
+  /* 新手引导购买步:红箭头指向升级按钮 + 按钮脉动 */
+  .upgrade-wrap { position: relative; }
+  #upgradeGuideArrow {
+    position: absolute; right: calc(100% + 4px); top: 50%; transform: translateY(-50%);
+    font-size: 26px; display: none; pointer-events: none; z-index: 7;
+    filter: drop-shadow(0 2px 3px rgba(60,35,5,.45));
+    animation: guideArrowBounce .55s ease-in-out infinite alternate;
+  }
+  #upgradeGuideArrow.show { display: block; }
+  @keyframes guideArrowBounce { from { margin-right: 0; } to { margin-right: 9px; } }
+  .side-btns button.pill-btn.upgrade.guide-pulse { animation: guideBtnPulse .55s ease-in-out infinite alternate; }
+  @keyframes guideBtnPulse {
+    from { box-shadow: 0 3px 0 rgba(160,105,10,.7), 0 0 0 0 rgba(230,57,70,.55); }
+    to { box-shadow: 0 3px 0 rgba(160,105,10,.7), 0 0 0 7px rgba(230,57,70,0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #upgradeGuideArrow, .side-btns button.pill-btn.upgrade.guide-pulse { animation: none; }
   }
   .side-btns button {
     width: 46px; height: 46px; min-height: 46px; border: 2.5px solid #a9744f; border-radius: 50%;
@@ -119,6 +154,7 @@
     .task .t-text { font-size: 14px; }
     .side-btns { top: calc(88px + var(--safe-t)); }
     .side-btns button { width: 42px; height: 42px; min-height: 42px; font-size: 18px; }
+    .side-btns button.pill-btn { width: auto; height: 42px; min-height: 42px; padding: 0 12px; font-size: 14.5px; }
     .zoom-btns { right: calc(12px + var(--safe-r)); }
     .zoom-btns button { width: 44px; height: 44px; min-height: 44px; font-size: 24px; }
   }
@@ -232,6 +268,143 @@
   .emp-roles button.on { border-color: #4f9a3e; background: linear-gradient(180deg, #e4f6da, #cdeedd); box-shadow: 0 2px 0 rgba(70,140,60,.55); }
   .emp-roles button:disabled { opacity: .45; cursor: default; }
   .emp-empty { text-align: center; font-size: 15px; font-weight: 700; color: #8a6a35; padding: 18px 6px; line-height: 1.7; }
+  /* 设置面板:声音设置 + 玩法介绍都在齿轮⚙️里,整面板可滚动 */
+  .dialog { touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .settings-dialog { max-width: 480px; }
+  .settings-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .settings-x {
+    flex: none; width: 42px; height: 42px; min-height: 42px; border-radius: 50%; cursor: pointer;
+    border: 2.5px solid #a9744f; background: linear-gradient(180deg, #fffaf0, #ffedc9);
+    color: #7a4a16; font-size: 17px; font-weight: 900; font-family: inherit;
+    box-shadow: 0 3px 0 rgba(110,69,23,.55); display: flex; align-items: center; justify-content: center;
+  }
+  .settings-x:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(110,69,23,.55); }
+  .settings-section { margin-top: 16px; }
+  .settings-section h3 {
+    margin: 0; font-size: 16px; font-weight: 900; color: #7a4a16;
+    padding-bottom: 8px; border-bottom: 2px dashed #e3d0a8;
+  }
+  .sound-card {
+    margin-top: 12px; padding: 6px 14px; border-radius: 19px;
+    background: linear-gradient(180deg, #ffffff, #fff8ea); border: 2.5px solid #e3d0a8;
+    box-shadow: 0 3px 0 rgba(180,145,85,.45);
+  }
+  .sound-row { display: flex; align-items: center; gap: 12px; min-height: 54px; }
+  .sound-row + .sound-row { border-top: 1.5px solid #f0e2c4; }
+  .sound-row .sound-label { font-size: 15px; font-weight: 900; color: #4a3319; }
+  .sound-row .sound-state { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 700; color: #8a6a35; }
+  /* 音效开关:拨动式 switch */
+  .switch { position: relative; flex: none; margin-left: auto; width: 58px; height: 34px; }
+  .switch .track { display: none; }
+  .switch input {
+    -webkit-appearance: none; appearance: none;
+    position: absolute; inset: 0; margin: 0; cursor: pointer; border-radius: 999px;
+    background: linear-gradient(180deg, #e8dcc0, #d8cbb0); border: 2.5px solid #c9b183;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .switch input::after {
+    content: ""; position: absolute; left: 3px; top: 50%; width: 24px; height: 24px; border-radius: 50%;
+    background: linear-gradient(180deg, #fffaf0, #ffedc9); border: 2px solid #a9744f;
+    transform: translateY(-50%); transition: left .15s ease;
+    box-shadow: 0 2px 5px rgba(60,35,5,.3);
+  }
+  .switch input:checked { background: linear-gradient(180deg, #7cc95e, #4f9a3e); border-color: #3c7a30; }
+  .switch input:checked::after { left: 25px; }
+  .switch input:focus-visible { outline: 3px solid rgba(255,182,39,.75); outline-offset: 2px; }
+  /* 音量滑杆 */
+  .volume-row .volume-icon { flex: none; font-size: 19px; width: 26px; text-align: center; }
+  .volume-row output { flex: none; min-width: 46px; text-align: right; font-size: 15px; font-weight: 900; color: #7a4a16; }
+  .volume-row input[type="range"] {
+    flex: 1; min-width: 0; height: 34px; margin: 0; cursor: pointer; touch-action: pan-y;
+    accent-color: #4f9a3e;
+  }
+  .volume-row.off { opacity: .45; }
+  .volume-row.off input[type="range"] { cursor: default; }
+  .settings-note { margin: 10px 2px 0; font-size: 13px; font-weight: 700; color: #8a6a35; }
+  @media (prefers-reduced-motion: reduce) { .switch input, .switch input::after { transition: none; } }
+  /* 升级 / 任务面板 */
+  .panel-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 8px; font-size: 13.5px; font-weight: 800; color: #8a6a35; }
+  .panel-sub .coins-now { font-size: 16px; font-weight: 900; color: #7a4a00; }
+  .panel-toast {
+    display: none; margin-top: 12px; padding: 9px 14px; border-radius: 999px; text-align: center;
+    background: linear-gradient(180deg, #fff3b0, #ffd93d); border: 2.5px solid #c98a06;
+    color: #7a4a00; font-size: 15px; font-weight: 900; box-shadow: 0 3px 0 rgba(160,105,10,.55);
+  }
+  .panel-toast.show { display: block; animation: toastPop .3s ease; }
+  @keyframes toastPop { 0% { transform: scale(.9); } 60% { transform: scale(1.05); } 100% { transform: scale(1); } }
+  .card-list { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .up-card {
+    display: flex; align-items: center; gap: 11px; padding: 11px 12px; border-radius: 19px;
+    background: linear-gradient(180deg, #ffffff, #fff8ea); border: 2.5px solid #e3d0a8;
+    box-shadow: 0 3px 0 rgba(180,145,85,.45);
+  }
+  .up-card.flash { animation: cardFlash .8s ease; }
+  @keyframes cardFlash {
+    0% { background: linear-gradient(180deg, #fff3b0, #ffd93d); border-color: #c98a06; transform: scale(1.02); }
+    100% { background: linear-gradient(180deg, #ffffff, #fff8ea); transform: scale(1); }
+  }
+  .up-icon {
+    flex: none; width: 50px; height: 50px; border-radius: 16px; font-size: 26px;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(180deg, #fff6e0, #ffe9bd); border: 2.5px solid #e8cf9e;
+  }
+  .up-main { flex: 1; min-width: 0; }
+  .up-name { font-size: 16px; font-weight: 900; color: #4a3319; }
+  .up-name .up-lvl { margin-left: 6px; font-size: 12.5px; font-weight: 900; color: #d96c1e; }
+  .up-desc { margin-top: 2px; font-size: 13px; font-weight: 700; line-height: 1.45; color: #8a6a35; }
+  .up-desc b { color: #4f9a3e; }
+  .up-buy {
+    flex: none; width: 94px; min-height: 52px; padding: 6px 4px; border-radius: 15px; cursor: pointer;
+    border: 2.5px solid #c9b183; background: linear-gradient(180deg, #f3ead2, #e8dcc0);
+    color: #a39478; font-family: inherit; font-size: 14px; font-weight: 900; line-height: 1.3;
+  }
+  .up-buy .up-price { display: block; font-size: 15.5px; }
+  .up-buy .up-sub { display: block; font-size: 11.5px; font-weight: 800; }
+  .up-buy.can {
+    border-color: #c98a06; color: #7a4a00;
+    background: linear-gradient(180deg, #ffe873, #ffb627);
+    box-shadow: 0 3px 0 rgba(160,105,10,.65);
+  }
+  .up-buy.can:active { transform: translateY(2px); box-shadow: none; }
+  .up-buy:disabled { cursor: default; }
+  .up-buy.max { background: linear-gradient(180deg, #e4f6da, #cdeedd); border-color: #7fb069; color: #3c7a30; }
+  /* 任务面板页签 */
+  .tab-row { display: flex; gap: 7px; margin-top: 14px; }
+  .tab-row button {
+    flex: 1; min-height: 44px; border-radius: 999px; cursor: pointer; position: relative;
+    border: 2.5px solid #e3d0a8; background: #fffaf0; color: #8a6a35;
+    font-family: inherit; font-size: 15px; font-weight: 900;
+  }
+  .tab-row button.on {
+    border-color: #c98a06; color: #7a4a00;
+    background: linear-gradient(180deg, #ffe873, #ffb627); box-shadow: 0 3px 0 rgba(160,105,10,.55);
+  }
+  .tab-row .btn-badge { top: -7px; right: -2px; }
+  .prog-bar { margin-top: 7px; height: 10px; border-radius: 999px; background: #f0e2c4; border: 1.5px solid #e3d0a8; overflow: hidden; }
+  .prog-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #7cc95e, #4f9a3e); }
+  .prog-bar.full i { background: linear-gradient(90deg, #ffd93d, #ffb627); }
+  .up-card.claimed { opacity: .62; }
+  .store-grid { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .store-card {
+    padding: 11px 12px; border-radius: 17px;
+    background: linear-gradient(180deg, #ffffff, #fff8ea); border: 2.5px solid #e3d0a8;
+    box-shadow: 0 3px 0 rgba(180,145,85,.45);
+  }
+  .store-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .store-name { font-size: 15px; font-weight: 900; color: #4a3319; }
+  .store-num { font-size: 15px; font-weight: 900; color: #d96c1e; white-space: nowrap; }
+  .store-items { margin-top: 7px; display: flex; flex-wrap: wrap; gap: 5px; }
+  .store-chip {
+    padding: 3px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 800; color: #5b3a16;
+    background: #fff6e0; border: 1.5px solid #e8cf9e; white-space: nowrap;
+  }
+  .store-empty { margin-top: 7px; font-size: 13px; font-weight: 700; color: #b3a284; }
+  @media (max-width: 420px) {
+    .up-buy { width: 84px; }
+    .up-icon { width: 44px; height: 44px; font-size: 23px; }
+  }
+  @media (max-width: 340px) { .store-grid { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .panel-toast.show, .up-card.flash { animation: none; } }
 </style>
 </head>
 <body>
@@ -257,8 +430,12 @@
   </div>
 
   <div class="side-btns">
-    <button type="button" id="btnMute" aria-label="静音">🔊</button>
-    <button type="button" id="btnHelp" aria-label="玩法说明">❓</button>
+    <div class="upgrade-wrap">
+      <span id="upgradeGuideArrow" aria-hidden="true">➡️</span>
+      <button type="button" class="pill-btn upgrade" id="btnUpgrade" aria-label="打开升级面板" aria-haspopup="dialog" aria-controls="upgradeOverlay" aria-expanded="false">⬆️ 升级</button>
+    </div>
+    <button type="button" class="pill-btn" id="btnTask" aria-label="打开任务面板（每日任务、成就、仓库）" aria-haspopup="dialog" aria-controls="taskOverlay" aria-expanded="false">📋 任务<span class="btn-badge" id="taskBadge"></span></button>
+    <button type="button" id="btnSettings" aria-label="打开设置（声音设置和玩法介绍）" aria-haspopup="dialog" aria-controls="settingsOverlay" aria-expanded="false">⚙️</button>
     <button type="button" id="btnMap" aria-label="打开小地图" aria-expanded="false">🗺️</button>
   </div>
 
@@ -273,9 +450,33 @@
 
   <div id="joy" aria-hidden="true"><div id="joyKnob"></div></div>
 
-  <div class="overlay" id="helpOverlay" role="dialog" aria-label="玩法说明">
-    <div class="dialog">
-      <h2>🥚 鸡蛋大亨怎么玩</h2>
+  <div class="overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-label="设置">
+    <div class="dialog settings-dialog">
+      <div class="settings-head">
+        <h2>⚙️ 设置</h2>
+        <button type="button" class="settings-x" id="btnSettingsX" aria-label="关闭设置">✕</button>
+      </div>
+      <section class="settings-section" aria-labelledby="soundTitle">
+        <h3 id="soundTitle">🔊 声音设置</h3>
+        <div class="sound-card">
+          <div class="sound-row">
+            <label class="sound-label" for="soundToggle">音效开关<span class="sound-state" id="soundState">已开启</span></label>
+            <label class="switch">
+              <input type="checkbox" id="soundToggle" checked aria-label="音效开关" />
+              <span class="track" aria-hidden="true"></span>
+            </label>
+          </div>
+          <div class="sound-row volume-row" id="volumeRow">
+            <label class="sound-label" for="volumeRange">音量</label>
+            <span class="volume-icon" id="volumeIcon" aria-hidden="true">🔊</span>
+            <input type="range" id="volumeRange" min="0" max="100" step="1" value="90" aria-label="音量" />
+            <output id="volumeValue" for="volumeRange">90%</output>
+          </div>
+        </div>
+        <p class="settings-note">声音设置会自动保存，下次打开继续生效。</p>
+      </section>
+      <section class="settings-section" aria-labelledby="howtoTitle">
+        <h3 id="howtoTitle">🥚 玩法介绍</h3>
       <ol>
         <li><b>移动</b>：手机或鼠标在画面<b>任意空白处按住拖动</b>，透明摇杆圈会在手指处出现、内圈跟随手指，松手消失停下；电脑也可用 WASD / 方向键。整张地图<b>自由行走、没有任何屏蔽阻挡</b>：所有区域、建筑、桌椅、树木、招牌全部不挡路，可以任意直线穿行，不用只走小路。<b>未解锁区域也能直接走进去看</b>——建筑和地面都已建好、正常显示，边界有一圈金色虚线光圈和花坛边，入口木牌写着区域名和解锁价格；只是<b>能进不能用</b>，功能和加成要解锁后才启用。唯一限制是不能走出地图最外边界。</li>
         <li>🏃 <b>疾跑</b>：把摇杆内圈推满到外圈边缘（圈变金色）、电脑按住 Shift，速度 ×1.6，脚下扬尘带速度线，赶路不用慢慢走。</li>
@@ -285,17 +486,21 @@
         <li>🐔 鸡舍收蛋进背筐 → 🍳 煎蛋区放进锅、再去出餐台取煎蛋 → 🏪 商业区放上柜台卖给顾客 → 🪙 收银台收钱。</li>
         <li>🎯 <b>新手引导</b>：左上任务条按收蛋→煎蛋→卖蛋→收钱→升级背筐→解锁孵化区→雇员工→扩建商业一步步带你，脚下红箭头指路、任务条写清进度（如收蛋 3/5）；金币不够买下一步时，箭头会先指你去卖蛋攒钱，不用在牌子前干等。走完核心引导发一次性大奖：<b>金币 +500、双倍收益 5 分钟</b>（卖蛋/蛋糕/小费/订单收入翻倍）。点任务条「跳过引导」可跳过自由经营，但不发完成大奖；老存档已走完的不会重复引导和发奖。</li>
         <li>📦 <b>暂存箱</b>（煎蛋区西北角）：锅满了、筐装不下时，把背筐里的生鸡蛋（金鸡蛋也可以）背进暂存箱的发光圈，自动存入暂存箱（上限 60 个，满了会提示、蛋不会丢）。之后站在煎蛋区或烘焙坊，会自动从暂存箱取蛋下锅/进烤箱；煎蛋员和批发订单也会从暂存箱取用。</li>
-        <li>🗺️ <b>大地图</b>：鸡舍在西北、孵化区在东北、煎蛋区在中部、商业区在东南，西南是独立的<b>升级区</b>，东边新开一条<b>商业带</b>（烘焙坊、夜市小吃街、批发订单站），主路相连、路牌指引，点右侧🗺️按钮展开小地图看全图位置——背筐、鞋子、鸡舍、煎蛋区、孵化区、商业扩建、招聘、培训各有一块牌子，牌与牌之间留足空地，站在哪块牌上就只买哪项，站在两块牌中间不会误触。</li>
+        <li>⬆️ <b>升级</b>：点右侧金色「⬆️升级」按钮打开升级面板，背筐、鞋子、鸡舍、煎蛋区、孵化区、商业扩建、招聘、培训 8 项都在里面，金币够点按钮立刻升级，不用再跑去西南升级区。地图西南的升级牌保留着，走过去站牌上也能升级，价格一样、已付金额和面板互通（在牌子上付了一部分，面板只收剩余）。</li>
+        <li>📋 <b>任务</b>：点右侧「📋任务」按钮，里面有三个页签——<b>每日任务</b>（每天 3 个，如卖煎蛋、收金币，完成领金币，每日重置）、<b>成就</b>（累计卖蛋、解锁地皮、雇满员工等里程碑，达成领一次奖）、<b>仓库</b>（背筐、暂存箱、出餐台、柜台等库存一目了然）。有奖励可领时按钮上会出现红色数字提醒。</li>
+        <li>🗺️ <b>大地图</b>：鸡舍在西北、孵化区在东北、煎蛋区在中部、商业区在东南，西南是升级区，东边新开一条<b>商业带</b>（烘焙坊、夜市小吃街、批发订单站），主路相连、路牌指引，点右侧🗺️按钮展开小地图看全图位置。</li>
         <li>🏞️ <b>解锁地皮</b>：地图四周有 4 块地皮，建筑都已建好正常显示，未解锁时边界有金色光圈围着、<b>能进不能用</b>（功能和加成不生效）；走进去或走到附近会提示名称、解锁价格和差额，站在解锁牌上、金币够时自动扣钱解锁（解锁后光圈消散、功能启用），金币不够只提示差额不扣钱：北边<b>扩建鸡舍</b>（600，母鸡上限+6、鸡窝+20）、东边<b>美食广场</b>（1000，顾客更多、售价+10%）、西边<b>员工宿舍</b>（1500，员工上限+2、工资-20%）、南边<b>金蛋牧场</b>（2500，孵化位+2、金母鸡和金鸡蛋更常见）。</li>
-        <li>👥 <b>雇佣员工</b>：站在西南升级区的招聘牌上花 200 金币雇第一名员工（之后每次 ×1.8，商业区扩建一级上限 +1，解锁员工宿舍再 +2，最多 8 名）。点顶部「员工」按钮打开面板，随时切换岗位、培训升级。</li>
+        <li>👥 <b>雇佣员工</b>：在「⬆️升级」面板点招聘，花 200 金币雇第一名员工（之后每次 ×1.8，商业区扩建一级上限 +1，解锁员工宿舍再 +2，最多 8 名），培训也在升级面板。点顶部「员工」按钮打开面板，随时切换岗位。</li>
         <li>岗位：🧺收蛋员搬蛋去煎蛋区、🍳煎蛋员守锅、🚶送餐员送煎蛋上柜台、🛎️售货员让顾客买更快更耐心、💰收银员自动收钱、🐣孵化员（解锁孵化区后）搬蛋孵化。员工每 60 秒领一次工资（5 金币 × 等级），金币不够会停工，攒够自动恢复。</li>
         <li>东北孵化区未解锁时同样有金色光圈围着、能进不能用（玻璃穹顶和孵化器都看得见，但不能孵化），站在它南边的解锁牌上花 100 金币解锁后才能孵：生鸡蛋孵成小鸡长大下蛋，鸡群越滚越大；金母鸡还能下金鸡蛋，煎好卖 75 金币！</li>
         <li>生鸡蛋 2 金币、煎蛋 6 金币、完美煎蛋 15 金币。扩建到早餐摊后生鸡蛋也能直接卖。</li>
         <li>🎂 <b>东边商业带</b>（后期目标，未解锁时建筑正常显示、金色光圈围着，能进不能用，走进去有提示，站解锁牌够钱自动解锁、解锁后功能才启用）：<b>烘焙坊</b> 3000——生鸡蛋烤成蛋糕（约 9 秒），蛋糕卖 18 金币（煎蛋 3 倍），金蛋糕 150；走进烘焙区自动放蛋、去取蛋糕台取蛋糕、上柜台卖。<b>夜市小吃街</b> 5000——每 3 分钟开 60 秒夜市（傍晚色调、灯串亮起、顶部倒计时），夜市期间顾客明显增多、售价 +50%；平时夜市柜台也能正常卖煎蛋和蛋糕。<b>批发订单站</b> 8000——随机大额订单（生鸡蛋/煎蛋/蛋糕，限时 2 分钟），走进交付区自动交付背筐和库存里的货，完成有大额奖励+时间奖金，超时自动刷新不惩罚。</li>
         <li>👑 <b>VIP 顾客</b>偶尔出现（金色衣服+皇冠）：买得更多、优先买蛋糕等贵货，还额外给 50% 小费。新员工岗位：🎂烘焙员（搬蛋烤蛋糕、取蛋糕上架）、📦订单员（搬货去订单站交付），解锁对应地皮后在员工面板可选。</li>
+        <li>⚙️ <b>设置</b>：点右侧的齿轮按钮打开设置面板，音效开关、音量调节和这份玩法介绍都在里面；声音设置会自动记住。</li>
         <li>进度自动保存在这台设备的浏览器里，关掉页面下次打开接着玩。</li>
       </ol>
-      <button type="button" class="primary" id="btnHelpClose">开始赚钱！</button>
+      </section>
+      <button type="button" class="primary" id="btnSettingsClose">关闭，继续赚钱！</button>
     </div>
   </div>
 
@@ -314,6 +519,45 @@
       <div class="emp-head" id="empHead"></div>
       <div class="emp-list" id="empList"></div>
       <button type="button" class="primary" id="btnEmpClose">关闭面板</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="upgradeOverlay" role="dialog" aria-modal="true" aria-label="升级面板">
+    <div class="dialog settings-dialog">
+      <div class="settings-head">
+        <h2>⬆️ 升级</h2>
+        <button type="button" class="settings-x" id="btnUpgradeX" aria-label="关闭升级面板">✕</button>
+      </div>
+      <div class="panel-sub">
+        <span class="coins-now" id="upgradeCoins">🪙 0</span>
+        <span>不用跑去西南升级区，在这里就能升级；地图上的升级牌也能走过去升级，价格一样、已付金额互通。</span>
+      </div>
+      <div class="panel-toast" id="upgradeToast" role="status"></div>
+      <div class="card-list" id="upgradeList"></div>
+      <button type="button" class="primary" id="btnUpgradeClose">关闭，继续赚钱！</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="taskOverlay" role="dialog" aria-modal="true" aria-label="任务面板">
+    <div class="dialog settings-dialog">
+      <div class="settings-head">
+        <h2>📋 任务</h2>
+        <button type="button" class="settings-x" id="btnTaskX" aria-label="关闭任务面板">✕</button>
+      </div>
+      <div class="panel-sub">
+        <span class="coins-now" id="taskCoins">🪙 0</span>
+        <span>每日任务每天重置，成就奖励只领一次。</span>
+      </div>
+      <div class="tab-row" role="tablist" aria-label="任务分类">
+        <button type="button" role="tab" data-tab="daily" aria-selected="true">📅 每日<span class="btn-badge" id="dailyBadge"></span></button>
+        <button type="button" role="tab" data-tab="ach" aria-selected="false">🏆 成就<span class="btn-badge" id="achBadge"></span></button>
+        <button type="button" role="tab" data-tab="store" aria-selected="false">📦 仓库</button>
+      </div>
+      <div class="panel-toast" id="taskToast" role="status"></div>
+      <div id="tabDaily"></div>
+      <div id="tabAch" style="display:none"></div>
+      <div id="tabStore" style="display:none"></div>
+      <button type="button" class="primary" id="btnTaskClose">关闭，继续赚钱！</button>
     </div>
   </div>
 
@@ -468,11 +712,11 @@ const TASKS = [
     { text: "背去中部煎蛋区煎鸡蛋", reward: 15, x: 1330, y: 1300 },
     { text: "取煎蛋去东南商业区卖给顾客", reward: 15, x: 2400, y: 2050 },
     { text: "去商业区收银台收钱", reward: 15, x: 2800, y: 2050 },
-    { text: "去西南升级区升级背筐（50 金币）", reward: 20, x: 235, y: 2055 },
+    { text: "点右侧「⬆️升级」按钮升级背筐（50 金币）", reward: 20, x: 235, y: 2055 },
     { text: "去东北孵化区南边解锁孵化区（100 金币）", reward: 30, x: 2570, y: 735 },
     { text: "放生鸡蛋进孵化区，孵出小鸡", reward: 30, x: 2570, y: 620 },
-    { text: "去西南升级区招聘牌雇第一名员工（200 金币）", reward: 30, x: 915, y: 2385 },
-    { text: "去西南升级区扩建商业区到早餐摊（200 金币）", reward: 50, x: 575, y: 2385 },
+    { text: "点右侧「⬆️升级」按钮雇第一名员工（200 金币）", reward: 30, x: 915, y: 2385 },
+    { text: "点右侧「⬆️升级」按钮扩建商业区到早餐摊（200 金币）", reward: 50, x: 575, y: 2385 },
     { text: "点顶部「员工」按钮，在面板里切换岗位/培训", reward: 20, x: 915, y: 2385 },
     { text: "攒 600 金币，解锁北边地皮「扩建鸡舍」", reward: 80, x: 1500, y: 730 },
     { text: "攒 3000 金币，去东边商业带解锁「烘焙坊」", reward: 150, x: 3120, y: 380 },
@@ -538,6 +782,7 @@ const padCost = (g, pad) => pad.cost(g);
 /* 性能:自适应画质 0=高 1=中 2=低。只降不升,且只影响粒子数量——
    不改 DPR/画布尺寸/静态层/特效开关,避免档位来回跳导致组件闪烁 */
 let qualityLevel = 0;
+let uiPanelOpen = false; /* 页面外壳同步:任一面板打开时为 true */
 const FLY_CAP = 35, FLOATER_CAP = 20;
 const particleCap = () => qualityLevel === 0 ? 120 : qualityLevel === 1 ? 70 : 36;
 const flyPool = [], particlePool = [], floaterPool = [];
@@ -551,7 +796,8 @@ function freshGame() {
         taskIdx: 0, guideSkipped: false, guideRewardClaimed: false, guideRewardPending: false, doubleT: 0,
         totalCollected: 0, totalFried: 0, totalSold: 0, totalMoneyCollected: 0, totalHatched: 0,
         totalCakes: 0, totalOrders: 0, cakeTray: [], order: null, orderT: 5, nightOn: false, nightT: 120,
-        muted: false, basket: [], nest: ["raw", "raw", "raw", "raw", "raw"], tray: [], counter: [], moneyPile: 0, paid: {},
+        daily: null, achClaimed: [],
+        muted: false, volume: 0.9, basket: [], nest: ["raw", "raw", "raw", "raw", "raw"], tray: [], counter: [], moneyPile: 0, paid: {},
         px: POS.spawn.x, py: POS.spawn.y, face: 1, walkPhase: 0, moving: false, basketBounce: 0, fullShake: 0,
         hensList: [], chicks: [], customers: [], pans: [], incubators: [], ovens: [], flies: [], floaters: [], particles: [],
         transferT: 0, customerT: 3, unlockFx: [], collectStreak: 0, time: 0, activeZone: "", hint: "", camX: POS.spawn.x, camY: POS.spawn.y, coinPop: 0,
@@ -578,9 +824,9 @@ function syncEntities(g) {
         g.ovens.push({ item: null, t: 0, dur: 9, reserved: false });
 }
 function serialize(g) {
-    const { coins, basketLvl, shoeLvl, coopLvl, hatchUnlocked, hatchLvl, fryLvl, commercialLvl, hens, goldenHens, henBonus, lands, taskIdx, guideSkipped, guideRewardClaimed, guideRewardPending, doubleT, totalCollected, totalFried, totalSold, totalMoneyCollected, totalHatched, muted, basket, nest, tray, counter, moneyPile, paid, wageT, totalWages, rawBuffer, empPanelUsed, empSeq, totalCakes, totalOrders, cakeTray, order, orderT, nightOn, nightT } = g;
+    const { coins, basketLvl, shoeLvl, coopLvl, hatchUnlocked, hatchLvl, fryLvl, commercialLvl, hens, goldenHens, henBonus, lands, taskIdx, guideSkipped, guideRewardClaimed, guideRewardPending, doubleT, totalCollected, totalFried, totalSold, totalMoneyCollected, totalHatched, muted, volume, basket, nest, tray, counter, moneyPile, paid, wageT, totalWages, rawBuffer, empPanelUsed, empSeq, totalCakes, totalOrders, cakeTray, order, orderT, nightOn, nightT, daily, achClaimed } = g;
     const employees = g.employees.map((e) => ({ name: e.name, role: e.role, lvl: e.lvl, x: Math.round(e.x), y: Math.round(e.y), carry: e.carry, unpaid: e.unpaid }));
-    return JSON.stringify({ mapV2: 3, guideV: 2, coins, basketLvl, shoeLvl, coopLvl, hatchUnlocked, hatchLvl, fryLvl, commercialLvl, hens, goldenHens, henBonus: henBonus || 0, lands, taskIdx, guideSkipped: !!guideSkipped, guideRewardClaimed: !!guideRewardClaimed, guideRewardPending: !!guideRewardPending, doubleT: Math.max(0, Math.round(doubleT || 0)), totalCollected, totalFried, totalSold, totalMoneyCollected, totalHatched, muted, basket, nest, tray, counter, moneyPile, paid, employees, wageT, totalWages, rawBuffer, empPanelUsed, empSeq, totalCakes: totalCakes || 0, totalOrders: totalOrders || 0, cakeTray: cakeTray || [], order: order || null, orderT: orderT ?? 5, nightOn: !!nightOn, nightT: nightT ?? 120 });
+    return JSON.stringify({ mapV2: 3, guideV: 2, coins, basketLvl, shoeLvl, coopLvl, hatchUnlocked, hatchLvl, fryLvl, commercialLvl, hens, goldenHens, henBonus: henBonus || 0, lands, taskIdx, guideSkipped: !!guideSkipped, guideRewardClaimed: !!guideRewardClaimed, guideRewardPending: !!guideRewardPending, doubleT: Math.max(0, Math.round(doubleT || 0)), totalCollected, totalFried, totalSold, totalMoneyCollected, totalHatched, muted, volume: clamp(Number.isFinite(volume) ? volume : 0.9, 0, 1), basket, nest, tray, counter, moneyPile, paid, employees, wageT, totalWages, rawBuffer, empPanelUsed, empSeq, totalCakes: totalCakes || 0, totalOrders: totalOrders || 0, cakeTray: cakeTray || [], order: order || null, orderT: orderT ?? 5, nightOn: !!nightOn, nightT: nightT ?? 120, daily: daily || null, achClaimed: Array.isArray(achClaimed) ? achClaimed : [] });
 }
 function applySave(g, raw) {
     try {
@@ -613,6 +859,11 @@ function applySave(g, raw) {
         if (s.guideRewardClaimed === undefined && g.taskIdx > GUIDE_CORE_END) g.guideRewardClaimed = true;
         g.guideRewardPending = !!g.guideRewardPending && g.guideRewardClaimed;
         g.doubleT = Number.isFinite(g.doubleT) ? clamp(g.doubleT, 0, 3600) : 0;
+        if (!Array.isArray(g.achClaimed)) g.achClaimed = [];
+        g.achClaimed = g.achClaimed.filter((id) => typeof id === "string");
+        /* daily 由 ensureDaily 校验/生成(旧存档无此字段时从今天开始计) */
+        g.muted = !!g.muted; /* 声音设置(旧存档无 volume 时默认 0.9,不改变原音量) */
+        g.volume = Number.isFinite(g.volume) ? clamp(g.volume, 0, 1) : 0.9;
         g.px = POS.spawn.x; g.py = POS.spawn.y; g.camX = POS.spawn.x; g.camY = POS.spawn.y;
         g.flies = [];
         g.floaters = [];
@@ -675,6 +926,187 @@ const PADS = [
         apply: (g) => unlockLand(g, l.key),
     })),
 ];
+/* ================= 升级面板(与地图升级牌同一套 PADS/价格/已付金额) ================= */
+const UPGRADE_IDS = ["basket", "shoes", "coop", "fry", "hatchUp", "commercial", "hire", "train"];
+function upgradeInfo(g, pad) {
+    const cost = padCost(g, pad);
+    const paid = g.paid[pad.id] ?? 0;
+    const info = { id: pad.id, icon: pad.icon, cost, paid, remain: cost === null ? null : Math.max(0, cost - paid), state: "ready", name: "", level: "", cur: "", next: "" };
+    const maxed = () => { info.state = "max"; };
+    const locked = (why) => { info.state = "locked"; info.next = why; };
+    switch (pad.id) {
+        case "basket":
+            info.name = "背筐"; info.level = `Lv.${g.basketLvl}/5 · ${BASKET_NAMES[g.basketLvl]}`;
+            info.cur = `容量 ${cap(g)} 格`;
+            if (g.basketLvl >= 5) maxed(); else info.next = `容量 <b>${BASKET_CAPS[g.basketLvl + 1]} 格</b>（${BASKET_NAMES[g.basketLvl + 1]}）`;
+            break;
+        case "shoes":
+            info.name = "鞋子"; info.level = `Lv.${g.shoeLvl}/5`;
+            info.cur = `移速 ${405 + g.shoeLvl * 55}`;
+            if (g.shoeLvl >= 5) maxed(); else info.next = `移速 <b>${405 + (g.shoeLvl + 1) * 55}</b>，跑得更快`;
+            break;
+        case "coop":
+            info.name = "鸡舍"; info.level = `Lv.${g.coopLvl}/8`;
+            info.cur = `母鸡上限 ${henCap(g)} 只 · 鸡窝 ${nestCap(g)} 个`;
+            if (g.coopLvl >= 8) maxed(); else info.next = `母鸡上限 <b>${henCap(g) + 2} 只</b> · 鸡窝 <b>${nestCap(g) + 8} 个</b>`;
+            break;
+        case "fry":
+            info.name = "煎蛋区"; info.level = `Lv.${g.fryLvl}/5`;
+            info.cur = `${panCount(g)} 口锅 · 约 ${fryTime(g).toFixed(1)} 秒/个`;
+            if (g.fryLvl >= 5) maxed();
+            else info.next = `<b>${Math.min(6, panCount(g) + 1)} 口锅</b> · 约 <b>${Math.max(0.85, fryTime(g) * 0.85).toFixed(1)} 秒/个</b>`;
+            break;
+        case "hatchUp":
+            info.name = "孵化区"; info.level = g.hatchUnlocked ? `Lv.${g.hatchLvl}/4` : "未解锁";
+            info.cur = g.hatchUnlocked ? `${hatchSlots(g)} 个孵化位 · 约 ${Math.round(hatchTime(g))} 秒孵出` : "还没解锁孵化区";
+            if (!g.hatchUnlocked) locked("先去东北孵化区南边解锁（100 金币）");
+            else if (g.hatchLvl >= 4) maxed();
+            else info.next = `<b>${Math.min(8, hatchSlots(g) + 1)} 个孵化位</b> · 约 <b>${Math.round(Math.max(6, hatchTime(g) * 0.8))} 秒</b>孵出`;
+            break;
+        case "commercial":
+            info.name = "商业扩建"; info.level = `Lv.${g.commercialLvl}/5 · ${COMM_NAMES[g.commercialLvl]}`;
+            info.cur = `售价 ×${COMM_MULT[g.commercialLvl]} · 员工上限 ${empMax(g)} 名`;
+            if (g.commercialLvl >= 5) maxed();
+            else info.next = `<b>${COMM_NAMES[g.commercialLvl + 1]}</b> · 售价 <b>×${COMM_MULT[g.commercialLvl + 1]}</b> · 员工上限 <b>${Math.min(8, empMax(g) + 1)} 名</b>${g.commercialLvl === 1 ? " · 生鸡蛋也能卖" : ""}`;
+            break;
+        case "hire":
+            info.name = "招聘员工"; info.level = `${g.employees.length}/${empMax(g)} 名`;
+            info.cur = g.employees.length ? `已有 ${g.employees.length} 名员工在干活` : "还没有员工，自己一个人忙";
+            if (g.employees.length >= empMax(g)) locked("员工满了，扩建商业或解锁员工宿舍增加上限");
+            else info.next = `<b>新员工入职</b>（自动安排岗位，顶部「员工」面板可切换）`;
+            break;
+        case "train": {
+            const t = trainTarget(g);
+            info.name = "培训员工";
+            if (!g.employees.length) { info.level = "无员工"; info.cur = "先招聘一名员工"; locked("先在上面招聘员工再培训"); }
+            else if (!t) { info.level = "全员 Lv.5"; info.cur = "所有员工都已满级"; maxed(); }
+            else {
+                info.level = `${t.name} Lv.${t.lvl}/5`;
+                info.cur = `${t.name}（${EMP_ROLES[t.role].name}）背筐 ${empCap(t)} 格 · 工资 ${empWage(t, g)}/60秒`;
+                info.next = `${t.name} 升到 <b>Lv.${t.lvl + 1}</b> · 背筐 <b>${EMP_CAPS[t.lvl + 1]} 格</b>，干活更快`;
+            }
+            break;
+        }
+    }
+    if (info.state === "ready" && cost === null) info.state = "max";
+    return info;
+}
+/* 面板购买:只扣剩余价(地图牌子上已付的抵扣),与站牌升级共用 apply,不重复扣费 */
+function buyUpgrade(g, id) {
+    const pad = PADS.find((pd) => pd.id === id);
+    if (!pad || UPGRADE_IDS.indexOf(id) < 0) return { ok: false, reason: "unknown" };
+    const info = upgradeInfo(g, pad);
+    if (info.state !== "ready" || info.remain === null) return { ok: false, reason: info.state, info };
+    if (g.coins < info.remain) return { ok: false, reason: "coins", info, lack: info.remain - g.coins };
+    g.coins -= info.remain;
+    g.paid[pad.id] = 0;
+    const before = id === "hire" ? g.employees.length : 0;
+    pad.apply(g);
+    g.coinPop = 1;
+    burst(g, g.px, g.py - 50, ["#ffd93d", "#ff8fab", "#95d5b2", "#6ec1e4"], 30);
+    const newEmp = id === "hire" && g.employees.length > before ? g.employees[g.employees.length - 1] : null;
+    floater(g, g.px, g.py - 110, newEmp ? `🎉 ${newEmp.name} 入职当${EMP_ROLES[newEmp.role].name}!` : `⬆️ ${info.name}升级成功!`, "#ffd93d");
+    beep(g, 880, 0.16, "triangle", 0.09);
+    setTimeout(() => beep(g, 1319, 0.2, "triangle", 0.09), 120);
+    checkTask(g);
+    return { ok: true, info, spent: info.remain, newEmp };
+}
+/* ================= 每日任务 / 成就 ================= */
+const DAILY_POOL = [
+    { id: "sell", icon: "🍳", stat: "totalSold", text: (t) => `卖出 ${t} 个蛋/蛋糕`, target: (sc) => Math.round(8 * sc), reward: (t) => t * 3 },
+    { id: "coins", icon: "🪙", stat: "totalMoneyCollected", text: (t) => `收取 ${t} 金币`, target: (sc) => Math.round(60 * sc / 10) * 10, reward: (t) => Math.round(t * 0.5) },
+    { id: "collect", icon: "🥚", stat: "totalCollected", text: (t) => `收 ${t} 个鸡蛋`, target: (sc) => Math.round(15 * sc), reward: (t) => t * 2 },
+    { id: "fry", icon: "🔥", stat: "totalFried", text: (t) => `煎 ${t} 个鸡蛋`, target: (sc) => Math.round(8 * sc), reward: (t) => t * 3 },
+    { id: "hatch", icon: "🐣", stat: "totalHatched", text: (t) => `孵出 ${t} 只小鸡`, target: () => 2, reward: () => 60, available: (g) => g.hatchUnlocked },
+    { id: "cake", icon: "🎂", stat: "totalCakes", text: (t) => `烤 ${t} 个蛋糕`, target: (sc) => Math.max(2, Math.round(3 * sc)), reward: (t) => t * 20, available: (g) => !!g.lands.bakery },
+    { id: "order", icon: "📦", stat: "totalOrders", text: () => "完成 1 单批发订单", target: () => 1, reward: () => 150, available: (g) => !!g.lands.order },
+    { id: "hire", icon: "👥", stat: "employees", text: () => "招聘 1 名新员工", target: () => 1, reward: () => 80, available: (g) => g.employees.length < empMax(g) },
+];
+const dailyDef = (id) => DAILY_POOL.find((d) => d.id === id);
+const statValue = (g, stat) => stat === "employees" ? g.employees.length : (g[stat] || 0);
+function todayStr() {
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function makeDaily(g) {
+    const date = todayStr();
+    /* 按日期做种子洗牌:同一天任务固定,跨天换一批;目标随商业等级放大 */
+    let seed = 0;
+    for (const ch of date) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    const pool = DAILY_POOL.filter((d) => !d.available || d.available(g));
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp; }
+    const sc = 1 + (g.commercialLvl - 1) * 0.7;
+    const base = {};
+    for (const d of DAILY_POOL) base[d.stat] = statValue(g, d.stat);
+    return {
+        date, base, claimed: [],
+        tasks: pool.slice(0, 3).map((d) => { const t = d.target(sc); return { id: d.id, target: t, reward: d.reward(t) }; }),
+    };
+}
+function ensureDaily(g) {
+    const d = g.daily;
+    const valid = d && d.date === todayStr() && Array.isArray(d.tasks) && d.tasks.length &&
+        d.tasks.every((t) => dailyDef(t.id) && t.target > 0 && t.reward > 0) &&
+        d.base && typeof d.base === "object" && Array.isArray(d.claimed);
+    if (valid) return false;
+    g.daily = makeDaily(g);
+    return true;
+}
+function dailyProgress(g, t) {
+    const def = dailyDef(t.id);
+    if (!def || !g.daily) return 0;
+    return clamp(statValue(g, def.stat) - (g.daily.base[def.stat] || 0), 0, t.target);
+}
+function claimDaily(g, id) {
+    ensureDaily(g);
+    const t = g.daily.tasks.find((x) => x.id === id);
+    if (!t || g.daily.claimed.indexOf(id) >= 0 || dailyProgress(g, t) < t.target) return 0;
+    g.daily.claimed.push(id);
+    g.coins += t.reward; g.coinPop = 1;
+    floater(g, g.px, g.py - 110, `📅 每日任务完成 +${t.reward}🪙`, "#ffd93d");
+    beep(g, 988, 0.15, "triangle", 0.09);
+    setTimeout(() => beep(g, 1479, 0.18, "triangle", 0.09), 110);
+    return t.reward;
+}
+const ACHIEVEMENTS = [
+    { id: "sold1", icon: "🌱", name: "第一桶金", desc: "累计卖出 1 个蛋/蛋糕", target: 1, value: (g) => g.totalSold, reward: 20 },
+    { id: "sold50", icon: "🍳", name: "小摊开张", desc: "累计卖出 50 个", target: 50, value: (g) => g.totalSold, reward: 80 },
+    { id: "sold300", icon: "🏪", name: "生意兴隆", desc: "累计卖出 300 个", target: 300, value: (g) => g.totalSold, reward: 250 },
+    { id: "sold1500", icon: "👑", name: "鸡蛋大亨", desc: "累计卖出 1500 个", target: 1500, value: (g) => g.totalSold, reward: 800 },
+    { id: "coins1000", icon: "🪙", name: "攒钱能手", desc: "累计收取 1000 金币", target: 1000, value: (g) => g.totalMoneyCollected, reward: 100 },
+    { id: "coins10000", icon: "💰", name: "富甲一方", desc: "累计收取 10000 金币", target: 10000, value: (g) => g.totalMoneyCollected, reward: 500 },
+    { id: "hens10", icon: "🐔", name: "鸡群壮大", desc: "母鸡达到 10 只", target: 10, value: (g) => g.hens, reward: 120 },
+    { id: "hens25", icon: "🐓", name: "养鸡大户", desc: "母鸡达到 25 只", target: 25, value: (g) => g.hens, reward: 400 },
+    { id: "emp1", icon: "👥", name: "第一名员工", desc: "招聘 1 名员工", target: 1, value: (g) => g.employees.length, reward: 60 },
+    { id: "emp4", icon: "🧑‍🤝‍🧑", name: "团队成型", desc: "员工达到 4 名", target: 4, value: (g) => g.employees.length, reward: 250 },
+    { id: "emp8", icon: "🏆", name: "满编团队", desc: "员工达到 8 名", target: 8, value: (g) => g.employees.length, reward: 800 },
+    { id: "hatch", icon: "🐣", name: "孵化起步", desc: "解锁孵化区", target: 1, value: (g) => g.hatchUnlocked ? 1 : 0, reward: 50 },
+    { id: "golden", icon: "🌟", name: "金母鸡", desc: "拥有一只金母鸡", target: 1, value: (g) => g.goldenHens, reward: 200 },
+    { id: "lands1", icon: "🏞️", name: "开疆拓土", desc: "解锁任意一块地皮", target: 1, value: (g) => LANDS.filter((l) => g.lands[l.key]).length, reward: 100 },
+    { id: "lands7", icon: "🗺️", name: "全图解锁", desc: "解锁全部 7 块地皮", target: 7, value: (g) => LANDS.filter((l) => g.lands[l.key]).length, reward: 1000 },
+    { id: "comm3", icon: "🍳", name: "早餐店老板", desc: "商业扩建到 Lv.3", target: 3, value: (g) => g.commercialLvl, reward: 200 },
+    { id: "comm5", icon: "🎩", name: "商业大亨", desc: "商业扩建到 Lv.5", target: 5, value: (g) => g.commercialLvl, reward: 1000 },
+    { id: "cakes30", icon: "🎂", name: "蛋糕师傅", desc: "累计烤出 30 个蛋糕", target: 30, value: (g) => g.totalCakes || 0, reward: 300 },
+    { id: "orders1", icon: "📦", name: "批发第一单", desc: "完成 1 单批发订单", target: 1, value: (g) => g.totalOrders || 0, reward: 200 },
+];
+function claimAchievement(g, id) {
+    const a = ACHIEVEMENTS.find((x) => x.id === id);
+    if (!a || g.achClaimed.indexOf(id) >= 0 || a.value(g) < a.target) return 0;
+    g.achClaimed.push(id);
+    g.coins += a.reward; g.coinPop = 1;
+    burst(g, g.px, g.py - 60, ["#ffd93d", "#ff8fab", "#95d5b2", "#6ec1e4"], 36);
+    floater(g, g.px, g.py - 110, `🏆 成就「${a.name}」+${a.reward}🪙`, "#ffd93d");
+    beep(g, 784, 0.16, "triangle", 0.09);
+    setTimeout(() => beep(g, 1175, 0.2, "triangle", 0.09), 120);
+    return a.reward;
+}
+function claimableCounts(g) {
+    ensureDaily(g);
+    const daily = g.daily.tasks.filter((t) => g.daily.claimed.indexOf(t.id) < 0 && dailyProgress(g, t) >= t.target).length;
+    const ach = ACHIEVEMENTS.filter((a) => g.achClaimed.indexOf(a.id) < 0 && a.value(g) >= a.target).length;
+    return { daily, ach, total: daily + ach };
+}
 /* 解锁庆祝:金色边界光圈扩散消散(unlockFx)+ 中心与四角礼花 + 飘字 */
 function celebrateUnlock(g, z, title, effect) {
     if (!Array.isArray(g.unlockFx)) g.unlockFx = [];
@@ -719,13 +1151,18 @@ function unlockLand(g, key) {
 }
 /* ================= 音效 ================= */
 let audioCtx = null, masterGain = null;
+let soundVolume = 0.9; /* 设置面板音量(0~1),与存档 game.volume 同步 */
+function applyVolume(g) {
+    soundVolume = clamp(Number.isFinite(g && g.volume) ? g.volume : 0.9, 0, 1);
+    if (masterGain) masterGain.gain.value = soundVolume;
+}
 let beepWindowStart = 0, beepCount = 0, lastSizzleAt = 0;
 function ensureAudio() {
     if (!audioCtx) {
         try {
             audioCtx = new AudioContext();
             masterGain = audioCtx.createGain();
-            masterGain.gain.value = 0.9;
+            masterGain.gain.value = soundVolume;
             masterGain.connect(audioCtx.destination);
         }
         catch {
@@ -873,10 +1310,10 @@ function earnStep(g) {
 }
 /* 购买类步骤:金币够才指去牌子(站上自动支付);不够先指去卖蛋攒钱并写清差额,
    避免站在牌子前干等或被分块扣走金币。已付部分(paid)计入进度 */
-function buyStep(g, idx, padId, cost, label, x, y) {
+function buyStep(g, idx, padId, cost, label, x, y, ui) {
     const remain = cost - (g.paid[padId] ?? 0);
     if (g.coins >= remain)
-        return { idx, text: `${label}（金币 ${g.coins}/${remain}，站牌上自动支付）`, reward: TASKS[idx].reward, x, y };
+        return { idx, text: ui ? `${label}（金币 ${g.coins}/${remain}）` : `${label}（金币 ${g.coins}/${remain}，站牌上自动支付）`, reward: TASKS[idx].reward, x, y, ui: ui || "" };
     const earn = earnStep(g);
     return { idx, text: `${label}还差 ${remain - g.coins} 金币：先${earn.text}卖蛋攒钱（金币 ${g.coins}/${remain}）`, reward: TASKS[idx].reward, x: earn.x, y: earn.y };
 }
@@ -909,7 +1346,7 @@ function currentTask(g) {
             if (g.moneyPile > 0) return mk(`走到商业区收银台收钱（钱堆 ${g.moneyPile} 金币，已收 ${Math.min(g.totalMoneyCollected, 6)}/6）`, POS.cashier.x, POS.cashier.y);
             if (countItems(g.counter, FRIED_KINDS) > 0) return mk("等顾客买走柜台的煎蛋，钱会进收银台钱堆", POS.counter.x, POS.counter.y);
             { const earn = earnStep(g); return mk(`先${earn.text}卖出蛋，再来收钱`, earn.x, earn.y); }
-        case 4: return buyStep(g, idx, "basket", 50, "去西南升级区升级背筐（容量 5→10）", 235, 2055);
+        case 4: return buyStep(g, idx, "basket", 50, "点右侧「⬆️升级」按钮升级背筐（容量 5→10）", 235, 2055, "upgrade");
         case 5: return buyStep(g, idx, "hatchUnlock", 100, "去东北孵化区南边解锁牌解锁孵化区", POS.hatchPad.x, POS.hatchPad.y);
         case 6: {
             const raw = countItems(g.basket, RAW_KINDS);
@@ -918,8 +1355,8 @@ function currentTask(g) {
             if (active > 0) return mk(`小鸡孵化中…等它破壳（孵化中 ${active} 个）`, POS.hatch.x, POS.hatch.y);
             return mk("去西北鸡舍收生鸡蛋，背来孵化区孵小鸡", POS.coop.x, POS.coop.y);
         }
-        case 7: return buyStep(g, idx, "hire", 200, "去西南升级区招聘牌雇第一名员工", 915, 2385);
-        case 8: return buyStep(g, idx, "commercial", COMM_COSTS[2], "去西南升级区扩建商业区到早餐摊（生鸡蛋也能卖）", 575, 2385);
+        case 7: return buyStep(g, idx, "hire", 200, "点右侧「⬆️升级」按钮雇第一名员工", 915, 2385, "upgrade");
+        case 8: return buyStep(g, idx, "commercial", COMM_COSTS[2], "点右侧「⬆️升级」按钮扩建商业区到早餐摊（生鸡蛋也能卖）", 575, 2385, "upgrade");
         case 9: return mk("点顶部「员工」按钮，给员工选岗位/培训升级", 915, 2385);
         case 10: return buyStep(g, idx, "land:coop", 600, "解锁北边地皮「扩建鸡舍」（母鸡上限+6）", 1500, 730);
         case 11: return buyStep(g, idx, "land:bakery", 3000, "去东边商业带解锁「烘焙坊」（鸡蛋烤蛋糕）", 3120, 380);
@@ -1265,7 +1702,8 @@ function update(g, dt, moveX, moveY, sprint) {
     }
     if (g.transferT <= 0) {
         g.transferT = 0.12;
-        autoTransfer(g, zone);
+        /* 面板打开时暂停升级牌/解锁牌自动扣费(面板里买或关面板再站牌),其余自动交互照常 */
+        if (!(uiPanelOpen && zone.startsWith("pad:"))) autoTransfer(g, zone);
     }
     g.hint = (g.flashHintT > 0 && g.flashHint) ? g.flashHint : zoneHint(g, zone);
     /* 飞行物 */
@@ -3559,7 +3997,7 @@ function draw(ctx, g, viewW, viewH, dpr) {
     /* 任务指引:脚下光圈 + 红色箭头。画在地面层(实体之下),不遮挡人物和背筐;
        箭头按地面投影旋转,始终指向当前任务目标,随人物移动/目标变化实时转向 */
     const task = currentTask(g);
-    if (task && g.taskIdx < TASKS.length - 1) {
+    if (task && !task.ui && g.taskIdx < TASKS.length - 1) {
         const fx = g.px, fy = PY(g.py) + 29; /* 鞋底位置 */
         const dx = task.x - g.px, dy = task.y - g.py;
         const distT = Math.hypot(dx, dy);
@@ -4273,7 +4711,7 @@ function draw(ctx, g, viewW, viewH, dpr) {
         for (const z of lockedZones(g))
             ctx.fillText("🔒", mx + (z.x + z.w / 2) * sx, my + (z.y + z.h / 2) * sy);
         ctx.textBaseline = "alphabetic";
-        if (task && g.taskIdx < TASKS.length - 1) {
+        if (task && !task.ui && g.taskIdx < TASKS.length - 1) {
             ctx.fillStyle = "#e63946";
             ctx.beginPath(); ctx.arc(mx + task.x * sx, my + task.y * sy, 4.6 + Math.sin(g.time * 5) * 1.2, 0, Math.PI * 2); ctx.fill();
             ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.8; ctx.stroke();
@@ -4305,6 +4743,8 @@ try {
   if (savedRaw) applySave(game, savedRaw);
 } catch (e) { /* localStorage 不可用时从头开始 */ }
 
+applyVolume(game); /* 存档里的音量先同步,首次创建音频时直接用设置值 */
+ensureDaily(game); /* 每日任务:旧存档/跨天时生成今天的 3 个 */
 function saveNow() {
   try { localStorage.setItem(SAVE_KEY, serialize(game)); } catch (e) { /* 忽略 */ }
 }
@@ -4314,7 +4754,11 @@ var canvas = document.getElementById("cv");
 var ctx = canvas.getContext("2d", { alpha: false });
 var el = {};
 ["hudCoins","hudBasket","hudHens","hudComm","hudSold","hudEmp","hudTask","hudTaskLabel","btnSkipGuide","hudEvent","hint","hintText",
- "btnMute","btnHelp","btnMap","helpOverlay","btnHelpClose",
+ "btnSettings","btnMap","settingsOverlay","btnSettingsClose","btnSettingsX",
+ "btnUpgrade","upgradeGuideArrow","btnTask","taskBadge",
+ "upgradeOverlay","btnUpgradeX","btnUpgradeClose","upgradeCoins","upgradeToast","upgradeList",
+ "taskOverlay","btnTaskX","btnTaskClose","taskCoins","taskToast","tabDaily","tabAch","tabStore","dailyBadge","achBadge",
+ "soundToggle","soundState","volumeRow","volumeRange","volumeValue","volumeIcon",
  "guideOverlay","guideTitle","guideBody","btnGuidePrimary","btnGuideSecondary",
  "joy","joyKnob","empOverlay","empHead","empList","btnEmpClose",
  "btnZoomIn","btnZoomOut","zoomTip"].forEach(function (id) { el[id] = document.getElementById(id); });
@@ -4521,14 +4965,50 @@ function endDrag(e) {
 canvas.addEventListener("pointerup", endDrag);
 canvas.addEventListener("pointercancel", endDrag);
 
-function syncMuteBtn() {
-  el.btnMute.textContent = game.muted ? "🔇" : "🔊";
-  el.btnMute.setAttribute("aria-label", game.muted ? "打开音效" : "静音");
+/* ---- 设置面板(齿轮⚙️):声音设置 + 玩法介绍 ---- */
+function syncSoundUI() {
+  var pct = Math.round(clamp(Number.isFinite(game.volume) ? game.volume : 0.9, 0, 1) * 100);
+  el.soundToggle.checked = !game.muted;
+  el.soundState.textContent = game.muted ? "已关闭" : "已开启";
+  el.volumeRange.value = String(pct);
+  el.volumeRange.disabled = !!game.muted;
+  el.volumeValue.textContent = pct + "%";
+  el.volumeIcon.textContent = game.muted || pct === 0 ? "🔇" : pct < 50 ? "🔉" : "🔊";
+  el.volumeRow.classList.toggle("off", !!game.muted);
 }
-el.btnMute.addEventListener("click", function () {
-  ensureAudio(); game.muted = !game.muted; syncMuteBtn(); saveNow();
+function setSettingsOpen(open) {
+  el.settingsOverlay.classList.toggle("show", !!open);
+  el.btnSettings.setAttribute("aria-expanded", open ? "true" : "false");
+  el.btnSettings.setAttribute("aria-label", open ? "关闭设置" : "打开设置（声音设置和玩法介绍）");
+  if (open) {
+    closePanels(el.settingsOverlay);
+    stopMoveInput(); keys.clear(); /* 打开面板不触发摇杆、不残留移动 */
+    syncSoundUI();
+    el.btnSettingsX.focus();
+  } else {
+    el.btnSettings.focus();
+  }
+}
+el.btnSettings.addEventListener("click", function () {
+  ensureAudio();
+  setSettingsOpen(!el.settingsOverlay.classList.contains("show"));
 });
-el.btnHelp.addEventListener("click", function () { el.helpOverlay.classList.add("show"); });
+el.soundToggle.addEventListener("change", function () {
+  ensureAudio();
+  game.muted = !el.soundToggle.checked;
+  syncSoundUI(); saveNow();
+  if (!game.muted) beep(game, 880, 0.1, "triangle", 0.06); /* 打开音效时试听一声 */
+});
+el.volumeRange.addEventListener("input", function () {
+  ensureAudio();
+  game.volume = clamp(Number(el.volumeRange.value) / 100, 0, 1);
+  applyVolume(game); syncSoundUI();
+});
+el.volumeRange.addEventListener("change", function () {
+  saveNow(); /* 松手保存,拖动中不反复写存档 */
+  if (!game.muted && game.volume > 0) beep(game, 880, 0.1, "triangle", 0.06); /* 按新音量试听 */
+});
+syncSoundUI(); /* 按存档初始化开关/滑杆位置 */
 /* 小地图开关按钮:点开/点关,状态记住;收起时清掉未完成的传送轻点 */
 function setMinimapOpen(open) {
   minimapOpen = !!open;
@@ -4539,8 +5019,231 @@ function setMinimapOpen(open) {
 }
 el.btnMap.addEventListener("click", function () { ensureAudio(); setMinimapOpen(!minimapOpen); beep(game, minimapOpen ? 880 : 587, 0.08, "triangle", 0.05); });
 setMinimapOpen(minimapOpen); /* 按记住的状态初始化按钮高亮/aria */
-el.btnHelpClose.addEventListener("click", function () { el.helpOverlay.classList.remove("show"); ensureAudio(); });
-el.helpOverlay.addEventListener("click", function (e) { if (e.target === el.helpOverlay) el.helpOverlay.classList.remove("show"); });
+el.btnSettingsClose.addEventListener("click", function () { setSettingsOpen(false); ensureAudio(); });
+el.btnSettingsX.addEventListener("click", function () { setSettingsOpen(false); ensureAudio(); });
+el.settingsOverlay.addEventListener("click", function (e) { if (e.target === el.settingsOverlay) setSettingsOpen(false); });
+window.addEventListener("keydown", function (e) {
+  if (e.key !== "Escape") return;
+  if (el.upgradeOverlay.classList.contains("show")) closePanel(el.upgradeOverlay, el.btnUpgrade);
+  else if (el.taskOverlay.classList.contains("show")) closePanel(el.taskOverlay, el.btnTask);
+  else if (el.settingsOverlay.classList.contains("show")) setSettingsOpen(false);
+  else if (el.empOverlay.classList.contains("show")) el.empOverlay.classList.remove("show");
+});
+/* ---- 面板通用:同时只开一个,打开不触发摇杆 ---- */
+function anyPanelOpen() {
+  return [el.settingsOverlay, el.upgradeOverlay, el.taskOverlay, el.empOverlay, el.guideOverlay]
+    .some(function (o) { return o.classList.contains("show"); });
+}
+function syncPanelBtns() {
+  el.btnUpgrade.setAttribute("aria-expanded", el.upgradeOverlay.classList.contains("show") ? "true" : "false");
+  el.btnTask.setAttribute("aria-expanded", el.taskOverlay.classList.contains("show") ? "true" : "false");
+  el.btnSettings.setAttribute("aria-expanded", el.settingsOverlay.classList.contains("show") ? "true" : "false");
+}
+function closePanels(except) {
+  [el.settingsOverlay, el.upgradeOverlay, el.taskOverlay, el.empOverlay].forEach(function (o) {
+    if (o !== except) o.classList.remove("show");
+  });
+  syncPanelBtns();
+}
+function openPanel(overlay, focusEl) {
+  closePanels(overlay);
+  stopMoveInput(); keys.clear();
+  overlay.classList.add("show");
+  syncPanelBtns();
+  if (focusEl) focusEl.focus();
+}
+function closePanel(overlay, btn) {
+  overlay.classList.remove("show");
+  syncPanelBtns();
+  if (btn) btn.focus();
+}
+function showToast(node, text) {
+  node.textContent = text;
+  node.classList.remove("show");
+  void node.offsetWidth; /* 重启动画 */
+  node.classList.add("show");
+  if (node._toastTimer) clearTimeout(node._toastTimer);
+  node._toastTimer = setTimeout(function () { node.classList.remove("show"); }, 2600);
+}
+/* ---- 升级面板 ---- */
+function renderUpgradePanel(flashId) {
+  el.upgradeCoins.textContent = "🪙 " + game.coins;
+  var verb = { hire: "招聘", train: "培训" };
+  el.upgradeList.innerHTML = UPGRADE_IDS.map(function (id) {
+    var pad = PADS.find(function (pd) { return pd.id === id; });
+    var info = upgradeInfo(game, pad);
+    var btn;
+    if (info.state === "max") {
+      btn = "<button type=\"button\" class=\"up-buy max\" disabled><span class=\"up-price\">MAX</span><span class=\"up-sub\">已满级</span></button>";
+    } else if (info.state === "locked") {
+      var lockSub = id === "hatchUp" ? "未解锁" : id === "hire" ? "已满员" : "先雇员工";
+      btn = "<button type=\"button\" class=\"up-buy\" disabled><span class=\"up-price\">🔒</span><span class=\"up-sub\">" + lockSub + "</span></button>";
+    } else if (game.coins >= info.remain) {
+      btn = "<button type=\"button\" class=\"up-buy can\" data-buy=\"" + id + "\" aria-label=\"" + (verb[id] || "升级") + info.name + "，花费 " + info.remain + " 金币\">" +
+        "<span class=\"up-price\">" + (verb[id] || "升级") + " 🪙" + info.remain + "</span>" +
+        (info.paid > 0 ? "<span class=\"up-sub\">已付 " + info.paid + " · 原价 " + info.cost + "</span>" : "") + "</button>";
+    } else {
+      btn = "<button type=\"button\" class=\"up-buy\" disabled aria-label=\"" + info.name + "金币不足，还差 " + (info.remain - game.coins) + " 金币\">" +
+        "<span class=\"up-price\">🪙" + info.remain + "</span><span class=\"up-sub\">还差 " + (info.remain - game.coins) + " 金币</span></button>";
+    }
+    return "<div class=\"up-card" + (id === flashId ? " flash" : "") + "\">" +
+      "<div class=\"up-icon\" aria-hidden=\"true\">" + info.icon + "</div>" +
+      "<div class=\"up-main\"><div class=\"up-name\">" + info.name + "<span class=\"up-lvl\">" + info.level + "</span></div>" +
+      "<div class=\"up-desc\">" + info.cur + (info.next ? " → " + info.next : "") + "</div></div>" + btn + "</div>";
+  }).join("");
+}
+el.btnUpgrade.addEventListener("click", function () {
+  ensureAudio();
+  if (el.upgradeOverlay.classList.contains("show")) { closePanel(el.upgradeOverlay, el.btnUpgrade); return; }
+  renderUpgradePanel();
+  openPanel(el.upgradeOverlay, el.btnUpgradeX);
+});
+el.btnUpgradeClose.addEventListener("click", function () { closePanel(el.upgradeOverlay, el.btnUpgrade); });
+el.btnUpgradeX.addEventListener("click", function () { closePanel(el.upgradeOverlay, el.btnUpgrade); });
+el.upgradeOverlay.addEventListener("click", function (e) { if (e.target === el.upgradeOverlay) closePanel(el.upgradeOverlay, el.btnUpgrade); });
+el.upgradeList.addEventListener("click", function (e) {
+  var btn = e.target.closest ? e.target.closest("[data-buy]") : null;
+  if (!btn || btn.disabled) return;
+  ensureAudio();
+  var dlg = el.upgradeOverlay.querySelector(".dialog");
+  var scroll = dlg ? dlg.scrollTop : 0;
+  var res = buyUpgrade(game, btn.getAttribute("data-buy"));
+  if (res.ok) {
+    saveNow(); syncHud();
+    renderUpgradePanel(res.info.id);
+    showToast(el.upgradeToast, res.newEmp
+      ? "🎉 " + res.newEmp.name + " 入职当" + EMP_ROLES[res.newEmp.role].name + "！花了 " + res.spent + " 金币"
+      : "⬆️ " + res.info.name + "升级成功！花了 " + res.spent + " 金币");
+  } else if (res.reason === "coins") {
+    showToast(el.upgradeToast, "金币不够，还差 " + res.lack + " 金币，先去卖蛋赚钱");
+    renderUpgradePanel();
+  }
+  if (dlg) dlg.scrollTop = scroll;
+});
+/* ---- 任务面板(每日 / 成就 / 仓库) ---- */
+var activeTaskTab = "daily";
+var ITEM_ICONS = { raw: "🥚", goldRaw: "🌟", fried: "🍳", perfect: "⭐", goldFried: "👑", cake: "🎂", goldCake: "💎" };
+function setBadge(node, n) {
+  node.textContent = n > 0 ? String(n) : "";
+  node.classList.toggle("show", n > 0);
+}
+function syncTaskBadges() {
+  var counts = claimableCounts(game);
+  setBadge(el.taskBadge, counts.total);
+  setBadge(el.dailyBadge, counts.daily);
+  setBadge(el.achBadge, counts.ach);
+  el.btnTask.setAttribute("aria-label", counts.total > 0
+    ? "打开任务面板，有 " + counts.total + " 份奖励可领取"
+    : "打开任务面板（每日任务、成就、仓库）");
+}
+function rewardBtn(kind, id, reward, claimed, claimable, lack) {
+  if (claimed)
+    return "<button type=\"button\" class=\"up-buy max\" disabled><span class=\"up-price\">✅ 已领取</span><span class=\"up-sub\">🪙" + reward + "</span></button>";
+  if (claimable)
+    return "<button type=\"button\" class=\"up-buy can\" data-claim-" + kind + "=\"" + id + "\" aria-label=\"领取奖励 " + reward + " 金币\">" +
+      "<span class=\"up-price\">领取 🪙" + reward + "</span></button>";
+  return "<button type=\"button\" class=\"up-buy\" disabled><span class=\"up-price\">🪙" + reward + "</span>" +
+    "<span class=\"up-sub\">还差 " + lack + "</span></button>";
+}
+function progCard(icon, name, desc, prog, target, btnHtml, claimed) {
+  var pct = target > 0 ? Math.round(clamp(prog / target, 0, 1) * 100) : 100;
+  return "<div class=\"up-card" + (claimed ? " claimed" : "") + "\">" +
+    "<div class=\"up-icon\" aria-hidden=\"true\">" + icon + "</div>" +
+    "<div class=\"up-main\"><div class=\"up-name\">" + name + "<span class=\"up-lvl\">" + Math.min(prog, target) + "/" + target + "</span></div>" +
+    "<div class=\"up-desc\">" + desc + "</div>" +
+    "<div class=\"prog-bar" + (prog >= target ? " full" : "") + "\"><i style=\"width:" + pct + "%\"></i></div></div>" +
+    btnHtml + "</div>";
+}
+function renderTaskPanel() {
+  ensureDaily(game);
+  el.taskCoins.textContent = "🪙 " + game.coins;
+  syncTaskBadges();
+  el.taskOverlay.querySelectorAll("[data-tab]").forEach(function (b) {
+    var on = b.getAttribute("data-tab") === activeTaskTab;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-selected", on ? "true" : "false");
+  });
+  el.tabDaily.style.display = activeTaskTab === "daily" ? "" : "none";
+  el.tabAch.style.display = activeTaskTab === "ach" ? "" : "none";
+  el.tabStore.style.display = activeTaskTab === "store" ? "" : "none";
+  el.tabDaily.innerHTML = "<div class=\"card-list\">" + game.daily.tasks.map(function (t) {
+    var def = dailyDef(t.id);
+    var prog = dailyProgress(game, t);
+    var claimed = game.daily.claimed.indexOf(t.id) >= 0;
+    return progCard(def.icon, def.text(t.target), "今日进度 · 完成领金币", prog, t.target,
+      rewardBtn("daily", t.id, t.reward, claimed, prog >= t.target, t.target - prog), claimed);
+  }).join("") + "</div><p class=\"settings-note\">每日任务每天 0 点重置，进度从今天开始算。</p>";
+  el.tabAch.innerHTML = "<div class=\"card-list\">" + ACHIEVEMENTS.map(function (a) {
+    var prog = a.value(game);
+    var claimed = game.achClaimed.indexOf(a.id) >= 0;
+    return progCard(a.icon, a.name, a.desc, prog, a.target,
+      rewardBtn("ach", a.id, a.reward, claimed, prog >= a.target, a.target - Math.min(prog, a.target)), claimed);
+  }).join("") + "</div>";
+  var sections = [
+    { icon: "🧺", name: "背筐", num: game.basket.length + "/" + cap(game), arr: game.basket },
+    { icon: "📦", name: "暂存箱", num: game.rawBuffer.length + "/" + RAWBOX_CAP, arr: game.rawBuffer },
+    { icon: "🍳", name: "出餐台", num: game.tray.length + " 个", arr: game.tray },
+    { icon: "🎂", name: "取蛋糕台", num: game.cakeTray.length + " 个", arr: game.cakeTray },
+    { icon: "🏪", name: "柜台", num: game.counter.length + " 个", arr: game.counter },
+    { icon: "🐔", name: "鸡窝", num: game.nest.length + "/" + nestCap(game), arr: game.nest },
+    { icon: "🐣", name: "孵化中", num: game.incubators.filter(function (i) { return i.active; }).length + "/" + hatchSlots(game), arr: null },
+    { icon: "🪙", name: "收银台钱堆", num: game.moneyPile + " 金币", arr: null },
+  ];
+  el.tabStore.innerHTML = "<div class=\"store-grid\">" + sections.map(function (sec) {
+    var chips = "";
+    if (sec.arr) {
+      var counts = {};
+      sec.arr.forEach(function (it) { counts[it] = (counts[it] || 0) + 1; });
+      chips = Object.keys(counts).map(function (k) {
+        return "<span class=\"store-chip\">" + (ITEM_ICONS[k] || "🥚") + " " + (ITEM_NAMES[k] || k) + " ×" + counts[k] + "</span>";
+      }).join("");
+    }
+    return "<div class=\"store-card\"><div class=\"store-head\">" +
+      "<span class=\"store-name\">" + sec.icon + " " + sec.name + "</span>" +
+      "<span class=\"store-num\">" + sec.num + "</span></div>" +
+      (chips ? "<div class=\"store-items\">" + chips + "</div>" : "<div class=\"store-empty\">" + (sec.arr ? "空的" : "—") + "</div>") +
+      "</div>";
+  }).join("") + "</div>" +
+    "<p class=\"settings-note\">累计已卖 " + game.totalSold + " 个 · 累计收钱 " + game.totalMoneyCollected +
+    " 金币 · 母鸡 " + game.hens + " 只 · 员工 " + game.employees.length + " 名</p>";
+}
+el.btnTask.addEventListener("click", function () {
+  ensureAudio();
+  if (el.taskOverlay.classList.contains("show")) { closePanel(el.taskOverlay, el.btnTask); return; }
+  renderTaskPanel();
+  openPanel(el.taskOverlay, el.btnTaskX);
+});
+el.btnTaskClose.addEventListener("click", function () { closePanel(el.taskOverlay, el.btnTask); });
+el.btnTaskX.addEventListener("click", function () { closePanel(el.taskOverlay, el.btnTask); });
+el.taskOverlay.addEventListener("click", function (e) { if (e.target === el.taskOverlay) closePanel(el.taskOverlay, el.btnTask); });
+el.taskOverlay.querySelectorAll("[data-tab]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    ensureAudio();
+    activeTaskTab = b.getAttribute("data-tab");
+    renderTaskPanel();
+    var dlg = el.taskOverlay.querySelector(".dialog");
+    if (dlg) dlg.scrollTop = 0;
+  });
+});
+function onClaimClick(kind) {
+  return function (e) {
+    var btn = e.target.closest ? e.target.closest("[data-claim-" + kind + "]") : null;
+    if (!btn || btn.disabled) return;
+    ensureAudio();
+    var id = btn.getAttribute("data-claim-" + kind);
+    var got = kind === "daily" ? claimDaily(game, id) : claimAchievement(game, id);
+    if (got > 0) {
+      saveNow(); syncHud();
+      var dlg = el.taskOverlay.querySelector(".dialog");
+      var scroll = dlg ? dlg.scrollTop : 0;
+      renderTaskPanel();
+      if (dlg) dlg.scrollTop = scroll;
+      showToast(el.taskToast, "🎉 领取成功 +" + got + " 金币！");
+    }
+  };
+}
+el.tabDaily.addEventListener("click", onClaimClick("daily"));
+el.tabAch.addEventListener("click", onClaimClick("ach"));
 /* ---- 员工面板 ---- */
 function renderEmpPanel() {
   var g = game;
@@ -4549,13 +5252,13 @@ function renderEmpPanel() {
     "<span>员工 " + g.employees.length + "/" + empMax(g) + " 名</span>" +
     (g.employees.length
       ? "<span>下次发工资 <b id=\"empWageCd\">" + Math.ceil(g.wageT) + "</b> 秒（共 " + totalWage + " 金币）</span>"
-      : "<span>去西南升级区的招聘牌雇第一名员工（200 金币）</span>") +
+      : "<span>点右侧「⬆️升级」按钮雇第一名员工（200 金币）</span>") +
     "<span>累计工资支出 " + g.totalWages + " 金币</span>" +
     (g.employees.length >= empMax(g)
       ? "<span>员工满了，扩建商业区/解锁员工宿舍可增加上限</span>"
       : "<span>下一名招聘价 " + hireCost(g) + " 金币</span>");
   if (!g.employees.length) {
-    el.empList.innerHTML = "<div class=\"emp-empty\">还没有员工 🐣<br>攒够 200 金币，站到西南升级区的 👥 招聘牌上，<br>员工就会跑进来喊你老板！</div>";
+    el.empList.innerHTML = "<div class=\"emp-empty\">还没有员工 🐣<br>攒够 200 金币，点右侧「⬆️升级」按钮招聘，<br>员工就会跑进来喊你老板！</div>";
     return;
   }
   el.empList.innerHTML = g.employees.map(function (e, i) {
@@ -4580,6 +5283,7 @@ function renderEmpPanel() {
 }
 el.hudEmp.addEventListener("click", function () {
   ensureAudio(); game.empPanelUsed = true; checkTask(game);
+  closePanels(el.empOverlay); stopMoveInput(); keys.clear();
   renderEmpPanel(); el.empOverlay.classList.add("show");
 });
 el.btnEmpClose.addEventListener("click", function () { el.empOverlay.classList.remove("show"); });
@@ -4603,7 +5307,7 @@ el.empList.addEventListener("click", function (ev) {
   }
   saveNow(); renderEmpPanel();
 });
-syncMuteBtn();
+syncSoundUI();
 
 /* ---- 新手引导弹窗:完成大奖(pending 驱动,只弹一次) / 跳过确认 ---- */
 var guideMode = "";
@@ -4662,17 +5366,28 @@ function syncHud() {
     var cd = document.getElementById("empWageCd");
     if (cd) cd.textContent = Math.ceil(game.wageT);
   }
+  uiPanelOpen = anyPanelOpen();
+  if (ensureDaily(game)) { /* 跨天:生成新每日任务并存档 */
+    saveNow();
+    if (el.taskOverlay.classList.contains("show")) renderTaskPanel();
+  }
+  syncTaskBadges();
   var task = currentTask(game);
   setHud("task", el.hudTask, task ? task.text : "");
   var inGuide = game.taskIdx <= GUIDE_CORE_END && !game.guideSkipped && !game.guideRewardClaimed;
   setHud("taskLabel", el.hudTaskLabel, inGuide
-    ? "🎯 新手引导 " + (game.taskIdx + 1) + "/" + (GUIDE_CORE_END + 1) + " · 跟红色箭头走"
+    ? "🎯 新手引导 " + (game.taskIdx + 1) + "/" + (GUIDE_CORE_END + 1) + (task && task.ui ? " · 点右侧升级按钮" : " · 跟红色箭头走")
     : "🎯 当前目标（跟红色箭头走）");
+  /* 引导购买步:红箭头指向升级按钮(面板打开时隐藏) */
+  var guideToUpgrade = !!(task && task.ui === "upgrade" && !el.upgradeOverlay.classList.contains("show"));
+  el.upgradeGuideArrow.classList.toggle("show", guideToUpgrade);
+  el.btnUpgrade.classList.toggle("guide-pulse", guideToUpgrade);
   var skipShow = inGuide ? "" : "none";
   if (hudCache.skipShow !== skipShow) { hudCache.skipShow = skipShow; el.btnSkipGuide.style.display = skipShow; }
   /* 大奖弹窗:发奖后 pending 置位,等其他弹窗关掉再弹,只弹一次 */
   if (game.guideRewardPending && !el.guideOverlay.classList.contains("show") &&
-      !el.helpOverlay.classList.contains("show") && !el.empOverlay.classList.contains("show"))
+      !el.settingsOverlay.classList.contains("show") && !el.empOverlay.classList.contains("show") &&
+      !el.upgradeOverlay.classList.contains("show") && !el.taskOverlay.classList.contains("show"))
     showGuideReward();
   var evParts = [];
   if (game.doubleT > 0) {
