@@ -11,7 +11,8 @@
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   :root {
-    /* 安全区:刘海/胶囊/宿主底栏避让。画布铺满全屏,按钮锚点不变、只叠加安全区偏移 */
+    /* 安全区:刘海/胶囊/宿主底栏避让。JS 按 9:16 框位置换算成框内偏移后覆写这四个变量
+       (留边已避开的区域不再重复避让),这里是 JS 运行前的初始值 */
     --safe-t: env(safe-area-inset-top, 0px);
     --safe-r: env(safe-area-inset-right, 0px);
     --safe-l: env(safe-area-inset-left, 0px);
@@ -23,15 +24,24 @@
     -webkit-text-size-adjust: 100%; text-rendering: optimizeLegibility;
     color: #4a3319; overflow: hidden; position: relative;
     height: 100vh; height: 100dvh;
-    background: #5d9448;
+    display: flex; align-items: center; justify-content: center;
+    /* 9:16 框外留边:草绿渐变 + 纸纹,与农场画面同色系,不拉伸不变形 */
+    background-color: #5d9448;
+    background-image: var(--noise),
+      radial-gradient(120% 90% at 50% 38%, rgba(196,226,160,.55) 0%, rgba(196,226,160,0) 55%),
+      linear-gradient(180deg, #7fb45e 0%, #5d9448 46%, #477a38 100%);
   }
-  /* 画面铺满全屏(竖屏/横屏/电脑都铺满,不留绿边、不拉伸):
-     视野按实际宽高比展开,长边多看一点地图(见 draw 的 baseViewScale) */
+  /* 游戏画面固定 9:16 竖屏比例居中:长屏上下留边、横屏/电脑左右留边。
+     首页、HUD、面板、按钮全部在框内(框是它们的定位与 container 查询基准),
+     触摸坐标都按框/画布 rect 换算,留边区按下不触发摇杆 */
   #game {
-    position: absolute; inset: 0; z-index: 1; overflow: hidden;
-    width: 100%; height: 100%;
+    position: relative; z-index: 1; overflow: hidden; flex: none;
+    width: min(100vw, 56.25vh); width: min(100vw, 56.25dvh);
+    height: min(100vh, 177.7778vw); height: min(100dvh, 177.7778vw);
+    aspect-ratio: 9 / 16;
     container-type: size;
     background: #74a854;
+    box-shadow: 0 0 0 3px rgba(90,58,30,.4), 0 22px 56px rgba(28,48,18,.5);
     user-select: none; -webkit-user-select: none; touch-action: none;
   }
   #cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
@@ -461,7 +471,7 @@
   .store-empty { margin-top: 7px; font-size: 13px; font-weight: 700; color: #b3a284; }
   /* 窄屏(390/360)面板卡片改上下排:说明占满整行宽度,购买/领取按钮整行在下方,
      文字不再被挤进窄列逐字换行,价格和差额也不溢出按钮(与变强类面板同一标准) */
-  @media (max-width: 560px) {
+  @container (max-width: 560px) {
     .overlay { padding-left: calc(10px + var(--safe-l)); padding-right: calc(10px + var(--safe-r)); }
     .dialog { padding: 16px; border-radius: 22px; }
     .dialog ol { padding-left: 18px; font-size: 14.5px; line-height: 1.75; }
@@ -485,7 +495,7 @@
     .sound-row { gap: 10px; }
     .volume-row .sound-label { white-space: nowrap; }
   }
-  @media (max-width: 340px) { .store-grid { grid-template-columns: 1fr; } }
+  @container (max-width: 340px) { .store-grid { grid-template-columns: 1fr; } }
   @media (prefers-reduced-motion: reduce) { .panel-toast.show, .up-card.flash { animation: none; } }
 
   /* ===== 开始游戏首页 ===== */
@@ -552,7 +562,7 @@
   }
   .red-dot.show { display: block; }
   .home-note { margin: 12px 4px 0; text-align: center; font-size: 13px; font-weight: 800; color: #2e5b24; line-height: 1.65; overflow-wrap: break-word; }
-  @media (max-width: 380px) {
+  @container (max-width: 380px) {
     .home-entries { gap: 7px; }
     .home-entry { min-height: 72px; border-radius: 16px; }
     .home-entry .he-icon { font-size: 24px; }
@@ -600,7 +610,7 @@
   .skin-card .sk-btn:active { transform: translateY(2px); box-shadow: none; }
   .skin-card .sk-btn:disabled { background: #eee4cd; border-color: #d8cbb0; color: #a39478; box-shadow: none; cursor: default; }
   .skin-card.on .sk-btn:disabled { background: #6aa84f; border-color: #3c7a30; color: #fff; }
-  @media (max-width: 380px) { .prize-list { grid-template-columns: 1fr; } .sign-grid { gap: 7px; } }
+  @container (max-width: 380px) { .prize-list { grid-template-columns: 1fr; } .sign-grid { gap: 7px; } }
   @media (prefers-reduced-motion: reduce) { #wheelSvg { transition: none; } }
   #signOverlay, #wheelOverlay, #skinOverlay { padding-bottom: calc(14px + var(--safe-b)); }
 
@@ -744,7 +754,7 @@
     box-shadow:0 3px 0 rgba(110,69,23,.35);
     font-size:13.5px;color:#4a5d2a;line-height:1.7;
   }
-  @media (max-width:480px){
+  @container (max-width:480px){
     .home-logo .logo-egg{width:62px;height:62px}
     .home-logo .logo-egg .ui-icon{width:40px;height:40px}
     .home-logo h1{font-size:44px;margin-top:4px}
@@ -757,7 +767,7 @@
     .home-entry .he-sub{font-size:11.5px}
     .he-badge{width:50px;height:50px}
   }
-  @media (max-width:380px){
+  @container (max-width:380px){
     .home-screen{padding-left:calc(12px + var(--safe-l));padding-right:calc(12px + var(--safe-r))}
     .home-inner{gap:12px}
     .home-progress{padding:12px 13px 14px}
@@ -776,6 +786,66 @@
     .home-entry .he-sub{font-size:11.5px}
     .red-dot{top:7px;right:7px}
     .home-note{font-size:13px;padding:11px 13px}
+  }
+
+  /* ===== 9:16 框内适配 =====
+     字号/转盘按框宽(cqw)不按窗口宽:横屏和电脑上框比窗口窄,也不会撑大 */
+  .home-logo h1{font-size:clamp(38px,11.5cqw,62px)}
+  .wheel-wrap{width:min(258px,74cqw)}
+  /* 首页一屏放全:主视觉弹性伸缩吸收框高差,其余区块固定高度不挤压;
+     框实在太矮(横屏手机)时主视觉缩到下限后整页滚动,内容不裁切 */
+  .home-screen.show{display:flex;flex-direction:column}
+  .home-inner{flex:1 1 auto;min-height:0;width:100%}
+  .home-inner>*{flex:none}
+  .home-scene{flex:1 1 auto;min-height:76px}
+  .home-scene svg{width:100%;height:100%}
+  /* 框高不足 780(多数手机的 9:16 框)时首页整体紧凑一档,保证一屏看全 */
+  @container (max-height:780px){
+    .home-screen{padding-top:calc(12px + var(--safe-t));padding-bottom:calc(16px + var(--safe-b))}
+    .home-inner{gap:9px}
+    .home-logo .logo-egg{width:42px;height:42px}
+    .home-logo .logo-egg .ui-icon{width:28px;height:28px}
+    .home-logo h1{font-size:clamp(32px,10cqw,42px);margin-top:2px}
+    .home-logo p{font-size:13px;margin-top:2px}
+    .home-progress{gap:8px;padding:10px 13px 12px}
+    .hp-avatar{width:46px;height:46px}
+    .home-progress .hp-avatar canvas{width:38px;height:46px}
+    .home-progress .hp-title{font-size:16px}
+    .hp-hint{font-size:12.5px}
+    .hp-stats{gap:7px}
+    .hp-chip{padding:6px 9px;font-size:13.5px}
+    .hp-chip.wide{flex-direction:row;align-items:center;padding:7px 9px;gap:9px}
+    .hp-chip.wide .hp-wide-row{flex:none}
+    .hp-chip.wide .hp-bar{flex:1;min-width:0}
+    .home-start{min-height:54px;font-size:22px;padding-top:6px;padding-bottom:6px}
+    .start-badge{width:36px;height:36px}
+    .home-entry{min-height:88px;padding:8px 2px 7px;gap:3px}
+    .he-badge{width:36px;height:36px;border-radius:11px}
+    .home-entry .he-badge .he-icon{width:26px;height:26px}
+    .home-entry .he-label{font-size:13.5px}
+    .home-note{padding:7px 13px;font-size:12.5px;line-height:1.5}
+  }
+  /* 极窄框(横屏手机框宽约 200~260):HUD/底栏/缩放整体缩小,换行不裁切、按钮仍可点 */
+  @container (max-width:340px){
+    .hud-top{gap:4px;padding-left:calc(6px + var(--safe-l));padding-right:calc(6px + var(--safe-r))}
+    .pill{font-size:11.5px;padding:4px 8px;border-width:2px}
+    .pill .ui-icon{width:15px;height:15px}
+    .emp-count{min-width:24px;height:17px;font-size:10px;line-height:14px}
+    .task{left:calc(6px + var(--safe-l));width:calc(100% - 12px - var(--safe-l) - var(--safe-r));padding:7px 9px 8px}
+    .task .t-label{font-size:12px}
+    .task .t-text{font-size:13px;line-height:1.4}
+    .bottom-bar{gap:5px;padding:5px;width:calc(100% - 10px - var(--safe-l) - var(--safe-r))}
+    .bottom-bar button{height:50px;min-height:50px;border-radius:13px}
+    .bottom-bar .tb-icon{width:24px;height:24px}
+    .bottom-bar .tb-label{font-size:11.5px}
+    .zoom-side{right:calc(7px + var(--safe-r));bottom:calc(84px + var(--safe-b));gap:5px}
+    .zoom-side button{width:40px;height:40px;min-height:40px;font-size:22px}
+    #zoomTip{min-width:40px;font-size:11px}
+    .hint{bottom:calc(84px + var(--safe-b));padding-right:calc(56px + var(--safe-r))}
+    .hint span{font-size:13px;padding:7px 11px}
+    .home-entries{gap:7px}
+    .home-entry .he-label{font-size:12.5px}
+    .home-entry .he-sub{font-size:10.5px}
   }
 </style>
 </head>
@@ -858,7 +928,7 @@
         <li><b>移动</b>：手机或鼠标在画面<b>任意空白处按住拖动</b>，透明摇杆圈会在手指处出现、内圈跟随手指，松手消失停下；电脑也可用 WASD / 方向键。当前开放的地图内<b>自由行走、没有任何屏蔽阻挡</b>，建筑桌椅树木招牌都不挡路。扩图后未解锁地皮也能走进去看（金色光圈+入口木牌写价格），只是<b>能进不能用</b>，解锁后功能才启用。唯一限制是不能走出当前地图边界。</li>
         <li><b>疾跑</b>：把摇杆内圈推满到外圈边缘（圈变金色）、电脑按住 Shift，速度 ×1.6，脚下扬尘带速度线，赶路不用慢慢走。</li>
         <li><b>小地图与快速传送</b>：小地图默认收起，点底部「地图」展开、再点或点右上角✕收起，状态会记住。前期小地图只显示核心四区，扩图后显示全图十二区；点任意区域色块直接传送到该区域入口（2 秒冷却）。</li>
-        <li><b>视角缩放</b>：手机双指捏合、电脑滚轮，或点右侧竖排的「+ / −」小按钮（可长按，中间显示当前百分比），在 40%–180% 之间缩放；双击画面恢复默认视角（一屏看清核心主要区域）。缩到最小能总览大半张大地图，放到最大看清细节。视角倍率会自动记住，下次打开恢复。画面铺满全屏，长屏上下、横屏左右自动多看一点地图，不拉伸变形。底部只有升级、任务、设置、地图四个按钮，员工在顶部、缩放在右侧。</li>
+        <li><b>视角缩放</b>：手机双指捏合、电脑滚轮，或点右侧竖排的「+ / −」小按钮（可长按，中间显示当前百分比），在 40%–180% 之间缩放；双击画面恢复默认视角（一屏看清核心主要区域）。缩到最小能总览大半张大地图，放到最大看清细节。视角倍率会自动记住，下次打开恢复。游戏画面固定 9:16 竖屏比例居中显示，长屏上下、横屏左右留草绿边，不拉伸变形。底部只有升级、任务、设置、地图四个按钮，员工在顶部、缩放在右侧。</li>
         <li><b>不用点按钮</b>：走进地面的发光圈就自动干活，走出来就停。</li>
         <li>鸡舍收蛋进背筐 → 把生蛋放进<b>暂存箱</b>，煎蛋区<b>自动下锅煎蛋</b>（不用站在圈里），煎好自动上出餐台 → 去出餐台取煎蛋 → 商业区放上柜台卖给顾客 → 金币 收银台收钱。站在煎蛋圈里可以让煎蛋加速 ×1.5，也可以把背筐生蛋直接下锅，但都不是必需。</li>
         <li><b>新手引导</b>：左上任务条按收蛋→煎蛋→卖蛋→收钱→升级背筐→解锁孵化区→雇员工→扩建商业一步步带你，脚下红箭头指路、任务条写清进度（如收蛋 3/5）；金币不够买下一步时，箭头会先指你去卖蛋攒钱，不用在牌子前干等。走完核心引导发一次性大奖：<b>金币 +500、双倍收益 5 分钟</b>（卖蛋/蛋糕/小费/订单收入翻倍）。点任务条「跳过引导」可跳过自由经营，但不发完成大奖；老存档已走完的不会重复引导和发奖。</li>
@@ -949,68 +1019,67 @@
         <p>收鸡蛋 · 煎鸡蛋 · 卖遍全城</p>
       </div>
       <div class="home-scene" aria-hidden="true">
-        <svg viewBox="0 0 560 250" preserveAspectRatio="xMidYMid slice" role="img" aria-label="农场插画">
-          <rect width="560" height="250" fill="#bfe9f7"/>
-          <g stroke="#d99a2b" stroke-width="5" stroke-linecap="round"><path d="M486 2 v10 M442 46 h10 M530 46 h-10 M455 15 l7 7 M517 15 l-7 7"/></g><circle cx="486" cy="46" r="29" fill="#f6c453" stroke="#b57e1e" stroke-width="3.5"/>
-          
+        <svg viewBox="0 0 560 170" preserveAspectRatio="xMidYMid slice" role="img" aria-label="农场插画">
+          <rect width="560" height="170" fill="#bfe9f7"/>
+          <g stroke="#d99a2b" stroke-width="5" stroke-linecap="round"><path d="M478 2 v8 M440 36 h9 M507 36 h-9 M451 10 l6 6 M498 10 l-6 6"/></g><circle cx="478" cy="36" r="23" fill="#f6c453" stroke="#b57e1e" stroke-width="3.5"/>
           <g fill="#ffffff" opacity=".92">
-            <ellipse cx="92" cy="46" rx="46" ry="17"/><ellipse cx="126" cy="38" rx="34" ry="15"/>
-            <ellipse cx="330" cy="34" rx="40" ry="14"/><ellipse cx="360" cy="27" rx="28" ry="12"/>
+            <ellipse cx="92" cy="34" rx="44" ry="15"/><ellipse cx="124" cy="27" rx="32" ry="13"/>
+            <ellipse cx="326" cy="26" rx="38" ry="13"/><ellipse cx="354" cy="20" rx="26" ry="11"/>
           </g>
-          <path d="M0 168 Q140 108 300 152 T560 140 V250 H0 Z" fill="#8fd06e"/>
-          <path d="M0 198 Q180 152 360 188 T560 184 V250 H0 Z" fill="#74a854"/>
+          <path d="M0 116 Q140 72 300 104 T560 96 V170 H0 Z" fill="#8fd06e"/>
+          <path d="M0 138 Q180 104 360 130 T560 126 V170 H0 Z" fill="#74a854"/>
           <!-- 谷仓 -->
           <g>
-            <rect x="196" y="118" width="150" height="96" fill="#c94f42"/><path d="M221 120 v92 M246 120 v30 M298 120 v30 M323 120 v92" stroke="rgba(90,40,25,.35)" stroke-width="3"/>
-            <rect x="196" y="118" width="150" height="96" fill="none" stroke="#8e2f26" stroke-width="4"/>
-            <path d="M182 122 L271 62 L360 122 Z" fill="#8e2f26" stroke="#5a3a1e" stroke-width="3.5" stroke-linejoin="round"/>
-            <path d="M196 118 L271 70 L346 118 Z" fill="#e8e2d4"/>
-            <rect x="246" y="152" width="52" height="62" fill="#7c3a2d"/>
-            <path d="M246 152 L298 214 M298 152 L246 214" stroke="#e8e2d4" stroke-width="5"/>
-            <rect x="256" y="96" width="30" height="28" fill="#fff3c4" stroke="#8e2f26" stroke-width="4"/>
-            <circle cx="271" cy="84" r="9" fill="#f6c453" stroke="#b57e1e" stroke-width="3"/>
+            <rect x="200" y="76" width="142" height="78" fill="#c94f42"/><path d="M224 78 v74 M248 78 v24 M296 78 v24 M318 78 v74" stroke="rgba(90,40,25,.35)" stroke-width="3"/>
+            <rect x="200" y="76" width="142" height="78" fill="none" stroke="#8e2f26" stroke-width="4"/>
+            <path d="M187 78 L271 28 L355 78 Z" fill="#8e2f26" stroke="#5a3a1e" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M200 76 L271 36 L342 76 Z" fill="#e8e2d4"/>
+            <rect x="246" y="106" width="50" height="48" fill="#7c3a2d"/>
+            <path d="M246 106 L296 154 M296 106 L246 154" stroke="#e8e2d4" stroke-width="5"/>
+            <rect x="257" y="58" width="28" height="24" fill="#fff3c4" stroke="#8e2f26" stroke-width="4"/>
+            <circle cx="271" cy="47" r="8" fill="#f6c453" stroke="#b57e1e" stroke-width="3"/>
           </g>
           <!-- 筒仓 -->
           <g>
-            <rect x="366" y="92" width="44" height="122" rx="8" fill="#dfe7ec" stroke="#5a3a1e" stroke-width="3"/>
-            <path d="M366 100 Q388 66 410 100 Z" fill="#9fb4c0"/>
-            <path d="M366 132 H410 M366 164 H410 M366 196 H410" stroke="#b9c9d2" stroke-width="4"/>
+            <rect x="362" y="60" width="42" height="94" rx="8" fill="#dfe7ec" stroke="#5a3a1e" stroke-width="3"/>
+            <path d="M362 68 Q383 38 404 68 Z" fill="#9fb4c0"/>
+            <path d="M362 94 H404 M362 118 H404 M362 142 H404" stroke="#b9c9d2" stroke-width="4"/>
           </g>
           <!-- 树 -->
           <g>
-            <rect x="118" y="150" width="13" height="52" rx="5" fill="#8b5e34"/>
-            <circle cx="124" cy="122" r="42" fill="#5d9448" stroke="#3f6b2e" stroke-width="3.5"/>
-            <circle cx="96" cy="140" r="28" fill="#74a854" stroke="#3f6b2e" stroke-width="3"/>
-            <circle cx="152" cy="140" r="28" fill="#6aa84f" stroke="#3f6b2e" stroke-width="3"/>
-            <circle cx="108" cy="116" r="6" fill="#c94f42"/><circle cx="140" cy="132" r="6" fill="#c94f42"/><circle cx="124" cy="146" r="6" fill="#f6c453"/>
+            <rect x="118" y="104" width="13" height="42" rx="5" fill="#8b5e34"/>
+            <circle cx="124" cy="80" r="37" fill="#5d9448" stroke="#3f6b2e" stroke-width="3.5"/>
+            <circle cx="97" cy="97" r="25" fill="#74a854" stroke="#3f6b2e" stroke-width="3"/>
+            <circle cx="151" cy="97" r="25" fill="#6aa84f" stroke="#3f6b2e" stroke-width="3"/>
+            <circle cx="108" cy="74" r="6" fill="#c94f42"/><circle cx="140" cy="89" r="6" fill="#c94f42"/><circle cx="124" cy="102" r="6" fill="#f6c453"/>
           </g>
           <!-- 栅栏 -->
           <g stroke="#a9744f" stroke-width="6" stroke-linecap="round">
-            <path d="M16 216 H176 M392 216 H544"/>
+            <path d="M16 150 H176 M392 150 H544"/>
           </g>
           <g fill="#c98a4b">
-            <rect x="28" y="196" width="10" height="38" rx="3"/><rect x="74" y="196" width="10" height="38" rx="3"/>
-            <rect x="120" y="196" width="10" height="38" rx="3"/><rect x="164" y="196" width="10" height="38" rx="3"/>
-            <rect x="404" y="196" width="10" height="38" rx="3"/><rect x="452" y="196" width="10" height="38" rx="3"/>
-            <rect x="500" y="196" width="10" height="38" rx="3"/>
+            <rect x="28" y="132" width="10" height="34" rx="3"/><rect x="74" y="132" width="10" height="34" rx="3"/>
+            <rect x="120" y="132" width="10" height="34" rx="3"/><rect x="164" y="132" width="10" height="34" rx="3"/>
+            <rect x="404" y="132" width="10" height="34" rx="3"/><rect x="452" y="132" width="10" height="34" rx="3"/>
+            <rect x="500" y="132" width="10" height="34" rx="3"/>
           </g>
           <!-- 母鸡与鸡蛋 -->
           <g>
-            <ellipse cx="468" cy="196" rx="27" ry="21" fill="#ffffff" stroke="#5a3a1e" stroke-width="3"/>
-            <circle cx="492" cy="178" r="13" fill="#ffffff" stroke="#5a3a1e" stroke-width="3"/>
-            <circle cx="486" cy="164" r="6" fill="#c94f42"/><circle cx="494" cy="162" r="7" fill="#c94f42"/><circle cx="502" cy="165" r="6" fill="#c94f42"/>
-            <path d="M504 178 L520 183 L504 188 Z" fill="#f59e0b"/>
-            <circle cx="495" cy="176" r="2.6" fill="#222"/>
-            <ellipse cx="462" cy="198" rx="15" ry="9" fill="#efe4d2"/>
-            <path d="M458 216 v10 M478 216 v10" stroke="#e08a1e" stroke-width="4" stroke-linecap="round"/>
-            <ellipse cx="428" cy="222" rx="11" ry="14" fill="#fff8ea" stroke="#e3d0a8" stroke-width="2.5"/>
-            <ellipse cx="104" cy="226" rx="11" ry="14" fill="#fff8ea" stroke="#e3d0a8" stroke-width="2.5"/>
-            <ellipse cx="132" cy="230" rx="9" ry="12" fill="#f9d976" stroke="#e0aa2e" stroke-width="2.5"/>
+            <ellipse cx="464" cy="136" rx="26" ry="20" fill="#ffffff" stroke="#5a3a1e" stroke-width="3"/>
+            <circle cx="487" cy="119" r="12.5" fill="#ffffff" stroke="#5a3a1e" stroke-width="3"/>
+            <circle cx="481" cy="106" r="5.5" fill="#c94f42"/><circle cx="489" cy="104" r="6.5" fill="#c94f42"/><circle cx="497" cy="107" r="5.5" fill="#c94f42"/>
+            <path d="M498 119 L513 124 L498 129 Z" fill="#f59e0b"/>
+            <circle cx="490" cy="117" r="2.6" fill="#222"/>
+            <ellipse cx="458" cy="138" rx="14" ry="8.5" fill="#efe4d2"/>
+            <path d="M454 154 v9 M474 154 v9" stroke="#e08a1e" stroke-width="4" stroke-linecap="round"/>
+            <ellipse cx="426" cy="156" rx="10.5" ry="13" fill="#fff8ea" stroke="#e3d0a8" stroke-width="2.5"/>
+            <ellipse cx="104" cy="158" rx="10.5" ry="13" fill="#fff8ea" stroke="#e3d0a8" stroke-width="2.5"/>
+            <ellipse cx="132" cy="161" rx="9" ry="11.5" fill="#f9d976" stroke="#e0aa2e" stroke-width="2.5"/>
           </g>
-          <path d="M238 250 Q271 222 304 250 Z" fill="#dcbd84"/>
-          <g stroke="#4c7f36" stroke-width="3" stroke-linecap="round"><path d="M52 244 l4-12 M64 245 l-3-11 M352 240 l4-12 M364 241 l-3-11 M540 238 l4-12"/></g>
+          <path d="M240 170 Q271 146 302 170 Z" fill="#dcbd84"/>
+          <g stroke="#4c7f36" stroke-width="3" stroke-linecap="round"><path d="M52 166 l4-11 M64 167 l-3-10 M352 164 l4-11 M364 165 l-3-10 M536 162 l4-11"/></g>
           <filter id="paperGrain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2"/><feColorMatrix values="0 0 0 0 0.35 0 0 0 0 0.22 0 0 0 0 0.08 0 0 0 0.06 0"/></filter>
-          <rect width="560" height="250" filter="url(#paperGrain)"/>
+          <rect width="560" height="170" filter="url(#paperGrain)"/>
         </svg>
       </div>
       <div class="home-progress">
@@ -4808,9 +4877,8 @@ try {
 } catch { /* localStorage 不可用时用默认视角 */ }
 let headLabelCache = "", headLabelW = 80;
 let bgGradCache = null, bgGradH = 0, warmGradCache = null, warmGradKey = "";
-/* 全屏视野:以 580×1031 世界单位为 1× 参考视野等比适配屏幕,
-   长边方向多看一点地图(长屏上下多看、横屏左右多看),短边保持参考范围,
-   人物大小与原来一致、画面不拉伸变形 */
+/* 9:16 框内视野:580×1031 世界单位正好是 9:16 参考视野,
+   框内等比适配,人物大小一致、画面不拉伸变形 */
 function baseViewScale(viewW, viewH) { return Math.min(viewW / 580, viewH / 1031); }
 /* 纸纹噪点:预渲染一小块平铺,静态不闪烁,压低完美几何感 */
 let _grainPat = null;
@@ -6686,7 +6754,7 @@ function syncHud() {
   var task = currentTask(game);
   setHud("task", el.hudTask, task ? task.text : "");
   var inGuide = game.taskIdx <= GUIDE_CORE_END && !game.guideSkipped && !game.guideRewardClaimed;
-  var narrowHud = window.innerWidth < 380; /* 窄屏标题精简,保证一行放得下不挤压 */
+  var narrowHud = gameEl.clientWidth < 380; /* 按 9:16 框宽判断:窄框标题精简,保证一行放得下不挤压 */
   setHud("taskLabel", el.hudTaskLabel, inGuide
     ? (narrowHud ? "引导 " : "新手引导 ") + (game.taskIdx + 1) + "/" + (GUIDE_CORE_END + 1) + (task && task.ui ? " · 点底部升级" : " · 跟红箭头走")
     : (narrowHud ? "当前目标 · 跟红箭头走" : "当前目标（跟红色箭头走）"));
@@ -6742,18 +6810,30 @@ function syncHud() {
 
 var last = performance.now(), hudT = 0, saveT = 5;
 var frameCount = 0, frameTimeAcc = 0, qualityCooldown = 0;
-/* 全屏画布尺寸缓存:只有 CSS 尺寸真正变化时才重算 DPR 并重设画布,
+/* 9:16 框画布尺寸缓存:只有 CSS 尺寸真正变化时才重算 DPR 并重设画布,
    平时绝不 resize(重设 canvas 会清空画面,是闪烁来源之一) */
 function measureSafeInsets() {
   try {
     var d = document.createElement("div");
-    d.style.cssText = "position:absolute;visibility:hidden;padding-top:env(safe-area-inset-top, 0px);padding-right:env(safe-area-inset-right, 0px);padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));";
+    d.style.cssText = "position:absolute;visibility:hidden;padding-top:env(safe-area-inset-top, 0px);padding-right:env(safe-area-inset-right, 0px);padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));padding-left:env(safe-area-inset-left, 0px);";
     document.body.appendChild(d);
     var cs = getComputedStyle(d);
-    safeTopPx = parseFloat(cs.paddingTop) || 0;
-    safeRightPx = parseFloat(cs.paddingRight) || 0;
-    safeBottomPx = parseFloat(cs.paddingBottom) || 0;
+    var rawTop = parseFloat(cs.paddingTop) || 0;
+    var rawRight = parseFloat(cs.paddingRight) || 0;
+    var rawBottom = parseFloat(cs.paddingBottom) || 0;
+    var rawLeft = parseFloat(cs.paddingLeft) || 0;
     d.remove();
+    /* 9:16 框居中后,刘海/宿主底栏多半落在留边里:框内只需避让超出留边的部分,
+       否则 HUD/底栏会被安全区顶离框边一大截。换算结果同时喂 CSS 变量和小地图定位 */
+    var rect = gameEl.getBoundingClientRect();
+    safeTopPx = Math.max(0, rawTop - rect.top);
+    safeRightPx = Math.max(0, rawRight - (window.innerWidth - rect.right));
+    safeBottomPx = Math.max(0, rawBottom - (window.innerHeight - rect.bottom));
+    var safeLeftPx = Math.max(0, rawLeft - rect.left);
+    gameEl.style.setProperty("--safe-t", safeTopPx + "px");
+    gameEl.style.setProperty("--safe-r", safeRightPx + "px");
+    gameEl.style.setProperty("--safe-b", safeBottomPx + "px");
+    gameEl.style.setProperty("--safe-l", safeLeftPx + "px");
   } catch (e) { /* 忽略,小地图按无安全区定位 */ }
 }
 var frameW = 0, frameH = 0, frameDpr = 1;
