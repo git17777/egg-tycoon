@@ -1985,8 +1985,8 @@ function upgradeInfo(g, pad) {
             break;
         case "shoes":
             info.name = "鞋子"; info.level = `Lv.${g.shoeLvl}/5`;
-            info.cur = `移速 ${405 + g.shoeLvl * 55}`;
-            if (g.shoeLvl >= 5) maxed(); else info.next = `移速 <b>${405 + (g.shoeLvl + 1) * 55}</b>，跑得更快`;
+            info.cur = `移速 ${260 + g.shoeLvl * 35}`;
+            if (g.shoeLvl >= 5) maxed(); else info.next = `移速 <b>${260 + (g.shoeLvl + 1) * 35}</b>，跑得更快`;
             break;
         case "coop":
             info.name = "鸡舍"; info.level = `Lv.${g.coopLvl}/8`;
@@ -2457,12 +2457,12 @@ function checkTask(g) {
 }
 function update(g, dt, moveX, moveY, sprint) {
     g.time += dt;
-    /* 大地图走路费劲:基础移速 290→405(+40%),鞋子每级 +55(满级 680);
-       疾跑(浮动摇杆推满/Shift)×1.6,步频按实际距离推进不滑步 */
+    /* 地图已收紧为小地图:基础移速恢复 260(原大地图 405),鞋子每级 +35(满级 435);
+       疾跑(浮动摇杆推满/Shift)×1.6 不变,签到/转盘/广告移速加成叠加不变,步频按实际距离推进不滑步 */
     const mag = Math.hypot(moveX, moveY);
     g.moving = mag > 0.12;
     g.sprinting = !!sprint && g.moving;
-    const speed = (405 + g.shoeLvl * 55) * (g.sprinting ? 1.6 : 1) * ((g.speedT || 0) > 0 ? 1.3 : 1); /* 签到/转盘移速+30% */
+    const speed = (260 + g.shoeLvl * 35) * (g.sprinting ? 1.6 : 1) * ((g.speedT || 0) > 0 ? 1.3 : 1); /* 签到/转盘移速+30% */
     if (g.moving) {
         const stepX = moveX / Math.max(1, mag) * speed * dt * Math.min(1, mag + 0.25);
         const stepY = moveY / Math.max(1, mag) * speed * dt * Math.min(1, mag + 0.25);
@@ -2494,8 +2494,8 @@ function update(g, dt, moveX, moveY, sprint) {
     g.fullShake = Math.max(0, g.fullShake - dt * 3);
     g.coinPop = Math.max(0, g.coinPop - dt * 4);
     if (Array.isArray(g.unlockFx) && g.unlockFx.length) { for (const fx of g.unlockFx) fx.t += dt; g.unlockFx = g.unlockFx.filter((fx) => fx.t < 1.6); }
-    /* 跟随系数随移速同步(基础 9.5,疾跑 16.5),稳态滞后不随提速变大,人不脱离画面中心 */
-    const camK = g.sprinting ? 16.5 : 9.5;
+    /* 跟随系数随小地图移速同步下调(基础 6.5,疾跑 10.5),稳态滞后与原来相近,镜头不飘人不脱离画面中心 */
+    const camK = g.sprinting ? 10.5 : 6.5;
     g.camX += (g.px - g.camX) * Math.min(1, dt * camK);
     g.camY += (g.py - g.camY) * Math.min(1, dt * camK);
     /* 相机死区:足够接近就吸附停稳,避免亚像素无限漂移让细线/网格抖动闪烁 */
@@ -2702,8 +2702,8 @@ function update(g, dt, moveX, moveY, sprint) {
                 const d = dist(c.x, c.y, slotX, slotY);
                 if (d > 6) {
                     const a = Math.atan2(slotY - c.y, slotX - c.x);
-                    c.x += Math.cos(a) * 165 * dt;
-                    c.y += Math.sin(a) * 165 * dt;
+                    c.x += Math.cos(a) * 125 * dt; /* 小地图顾客进店移速 165→125 */
+                    c.y += Math.sin(a) * 125 * dt;
                     c.state = "enter";
                 } else {
                     c.state = "queue";
@@ -2757,8 +2757,8 @@ function update(g, dt, moveX, moveY, sprint) {
             const tx = c.dest === "night" ? WORLD_W + 20 : 740;
             const ty = c.dest === "night" ? POS.night.y : worldH(g) + 20;
             const a = Math.atan2(ty - c.y, tx - c.x);
-            c.x += Math.cos(a) * 193 * dt;
-            c.y += Math.sin(a) * 193 * dt;
+            c.x += Math.cos(a) * 145 * dt; /* 小地图顾客离店移速 193→145 */
+            c.y += Math.sin(a) * 145 * dt;
             if (c.y > worldH(g) - 15 || c.x > WORLD_W - 15) g.customers.splice(i, 1);
         }
     }
@@ -3230,8 +3230,8 @@ function empOffset(g, e) {
 /* 员工移动:全图无屏蔽,直线抄近路直奔目标,可穿过未解锁区/建筑/装饰,
    只夹地图最外边界;但不在未解锁区干活(岗位与目标点都按解锁状态门控) */
 function empGo(g, e, tx, ty, dt) {
-    /* 员工基础移速 335,培训每级 +44(满级 511) */
-    const speed = 335 + (e.lvl - 1) * 44;
+    /* 小地图员工基础移速 215(原大地图 335),培训每级 +28(满级 327) */
+    const speed = 215 + (e.lvl - 1) * 28;
     e.moving = false;
     const d = dist(e.x, e.y, tx, ty);
     if (d >= 8) {
