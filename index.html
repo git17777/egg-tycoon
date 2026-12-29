@@ -43,7 +43,7 @@
   }
   .pill {
     background: linear-gradient(180deg, #fffaf0, #ffedc9); color: #5b3a16; font-weight: 800; font-size: 14px;
-    padding: 6px 12px; border-radius: 999px; border: 2.5px solid #a9744f;
+    padding: 6px 12px; border-radius: 999px; border: 2.5px solid #a9744f; line-height: 1.25;
     box-shadow: 0 3px 0 rgba(110,69,23,.55), 0 6px 14px rgba(60,35,5,.28); white-space: nowrap;
   }
   .pill.coins { background: linear-gradient(180deg, #fff3b0, #ffd93d); border-color: #c98a06; color: #7a4a00; transition: transform .08s; }
@@ -66,9 +66,8 @@
     color: #d96c1e; white-space: normal; overflow-wrap: break-word;
   }
   .task .t-text {
-    margin-top: 3px; font-size: 15px; font-weight: 900; line-height: 1.45; color: #4a3319;
-    overflow-wrap: break-word; overflow: hidden;
-    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+    margin-top: 3px; font-size: 15px; font-weight: 900; line-height: 1.5; color: #4a3319;
+    overflow-wrap: break-word; /* 长任务完整换行显示,不截断、不挤压 */
   }
   /* 跳过按钮固定标题行右侧、宽度不被文字挤压,文字区自动预留它的宽度 */
   #btnSkipGuide {
@@ -78,12 +77,19 @@
     font-size: 12.5px; font-weight: 800; line-height: 1.2; font-family: inherit; cursor: pointer;
   }
   /* 顶部事件条(双倍/订单/夜市)长文案自动换行,不撑出屏幕 */
-  #hudEvent { white-space: normal; max-width: 100%; text-align: center; line-height: 1.3; overflow-wrap: break-word; }
+  /* 事件条独占一行、圆角收小:长文案换行时不像胶囊那样挤成一团;任务条位置由 JS 按 HUD 实际高度下移 */
+  #hudEvent {
+    flex: 1 1 100%; white-space: normal; max-width: min(520px, 100%); margin: 0 auto;
+    text-align: center; line-height: 1.45; overflow-wrap: break-word;
+    border-radius: 16px; padding: 6px 14px;
+  }
   #btnSkipGuide:active { transform: translateY(1px); }
-  .dialog p { font-size: 15px; line-height: 1.65; margin: 12px 0 0; }
+  .dialog p { font-size: 15px; line-height: 1.7; margin: 12px 0 0; overflow-wrap: break-word; }
+  .nb { white-space: nowrap; }
   .dialog .secondary {
     margin-top: 10px; width: 100%; min-height: 46px; border: 2.5px solid #d8cbb0; border-radius: 15px;
     background: #fffaf0; color: #8a6a35; font-size: 15px; font-weight: 800; cursor: pointer; font-family: inherit;
+    padding: 8px 14px; line-height: 1.4; overflow-wrap: break-word;
   }
   .dialog .secondary:active { transform: translateY(2px); }
 
@@ -213,7 +219,7 @@
 
   .hint {
     position: absolute; left: 0; right: 0; bottom: calc(96px + var(--safe-b)); display: none; /* 在底部四按钮上方,不被遮挡 */
-    justify-content: center; padding: 0 calc(16px + var(--safe-r)) 0 calc(16px + var(--safe-l)); pointer-events: none;
+    justify-content: center; padding: 0 calc(72px + var(--safe-r)) 0 calc(12px + var(--safe-l)); pointer-events: none; /* 右侧给缩放竖排留位,提示不被按钮压住 */
   }
   .hint span {
     max-width: min(560px, 100%); min-width: 0;
@@ -228,6 +234,7 @@
     position: absolute; left: calc(12px + var(--safe-l)); bottom: calc(92px + var(--safe-b)); /* 底部四按钮上方 */
     font-size: 12px; font-weight: 700; color: rgba(255,250,238,.95);
     text-shadow: 0 1px 4px rgba(60,35,5,.65); pointer-events: none; display: none;
+    max-width: calc(100% - 96px - var(--safe-l) - var(--safe-r)); line-height: 1.55; overflow-wrap: break-word;
   }
   @media (pointer: fine) { .keys-hint { display: block; } }
 
@@ -275,19 +282,22 @@
     border: 3.5px solid #a9744f; border-radius: 26px; padding: 20px;
     box-shadow: 0 6px 0 rgba(110,69,23,.6), 0 22px 54px rgba(46,32,12,.45);
   }
-  .dialog h2 { margin: 0; font-size: 21px; font-weight: 900; color: #7a4a16; }
+  .dialog h2 { margin: 0; font-size: 21px; font-weight: 900; color: #7a4a16; line-height: 1.35; overflow-wrap: break-word; }
   .dialog ol { margin: 12px 0 0; padding-left: 20px; font-size: 15px; line-height: 1.65; }
   .dialog ol li { margin-bottom: 8px; }
   .dialog .primary {
     margin-top: 16px; width: 100%; min-height: 50px; border: 2.5px solid #3c7a30; border-radius: 17px;
     background: linear-gradient(180deg, #7cc95e, #4f9a3e); color: #fff; font-size: 18px; font-weight: 900; cursor: pointer; font-family: inherit;
     box-shadow: 0 4px 0 #356b29, 0 10px 20px rgba(60,35,5,.3); text-shadow: 0 1px 2px rgba(0,0,0,.25);
+    padding: 8px 14px; line-height: 1.4; overflow-wrap: break-word;
   }
   .dialog .primary:active { transform: translateY(3px); box-shadow: 0 1px 0 #356b29; }
   button.pill { font-family: inherit; cursor: pointer; pointer-events: auto; }
   button.pill:active { transform: translateY(2px); }
   .emp-dialog { max-width: 520px; }
-  .emp-head { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; font-weight: 800; color: #8a6a35; margin-top: 8px; }
+  .emp-head { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; font-weight: 800; color: #8a6a35; margin-top: 8px; line-height: 1.55; }
+  .emp-head span { min-width: 0; overflow-wrap: break-word; }
+  .emp-info { flex: 1 1 auto; min-width: 0; }
   .emp-list { margin-top: 12px; display: flex; flex-direction: column; gap: 12px; }
   .emp-card {
     background: linear-gradient(180deg, #ffffff, #fff8ea); border: 2.5px solid #e3d0a8;
@@ -299,12 +309,12 @@
     font-size: 24px; flex: none; border: 3px solid rgba(255,255,255,.85);
     box-shadow: 0 3px 8px rgba(60,35,5,.3), inset 0 -6px 10px rgba(0,0,0,.14);
   }
-  .emp-name { font-size: 17px; font-weight: 900; color: #4a3319; }
-  .emp-meta { font-size: 13px; color: #8a6a35; font-weight: 700; line-height: 1.45; }
+  .emp-name { font-size: 17px; font-weight: 900; color: #4a3319; line-height: 1.4; overflow-wrap: break-word; }
+  .emp-meta { font-size: 13px; color: #8a6a35; font-weight: 700; line-height: 1.6; overflow-wrap: break-word; }
   .emp-up {
     margin-left: auto; flex: none; border: 2.5px solid #c98a06; border-radius: 14px; padding: 9px 12px; min-height: 44px;
     background: linear-gradient(180deg, #ffe873, #ffb627); color: #7a4a00; font-weight: 900; font-size: 14px;
-    cursor: pointer; font-family: inherit; box-shadow: 0 3px 0 rgba(160,105,10,.65);
+    cursor: pointer; font-family: inherit; box-shadow: 0 3px 0 rgba(160,105,10,.65); white-space: nowrap; line-height: 1.35;
   }
   .emp-up:active { transform: translateY(2px); box-shadow: none; }
   .emp-up:disabled { background: #eee4cd; border-color: #d8cbb0; color: #a39478; cursor: default; box-shadow: none; }
@@ -312,6 +322,7 @@
   .emp-roles button {
     border: 2.5px solid #e3d0a8; background: #fffaf0; border-radius: 999px; padding: 7px 12px;
     min-height: 40px; font-weight: 800; font-size: 14px; cursor: pointer; font-family: inherit; color: #5b3a16;
+    white-space: nowrap; line-height: 1.35;
   }
   .emp-roles button.on { border-color: #4f9a3e; background: linear-gradient(180deg, #e4f6da, #cdeedd); box-shadow: 0 2px 0 rgba(70,140,60,.55); }
   .emp-roles button:disabled { opacity: .45; cursor: default; }
@@ -368,13 +379,15 @@
   }
   .volume-row.off { opacity: .45; }
   .volume-row.off input[type="range"] { cursor: default; }
-  .settings-note { margin: 10px 2px 0; font-size: 13px; font-weight: 700; color: #8a6a35; }
+  .settings-note { margin: 10px 2px 0; font-size: 13px; font-weight: 700; color: #8a6a35; line-height: 1.65; overflow-wrap: break-word; }
   @media (prefers-reduced-motion: reduce) { .switch input, .switch input::after { transition: none; } }
   /* 升级 / 任务面板 */
-  .panel-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 8px; font-size: 13.5px; font-weight: 800; color: #8a6a35; }
+  .panel-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 8px; font-size: 13.5px; font-weight: 800; color: #8a6a35; line-height: 1.55; }
+  .panel-sub .coins-now { white-space: nowrap; }
+  .panel-sub span:last-child { flex: 1 1 180px; min-width: 0; overflow-wrap: break-word; }
   .panel-sub .coins-now { font-size: 16px; font-weight: 900; color: #7a4a00; }
   .panel-toast {
-    display: none; margin-top: 12px; padding: 9px 14px; border-radius: 999px; text-align: center;
+    display: none; margin-top: 12px; padding: 10px 14px; border-radius: 18px; text-align: center; line-height: 1.5; overflow-wrap: break-word;
     background: linear-gradient(180deg, #fff3b0, #ffd93d); border: 2.5px solid #c98a06;
     color: #7a4a00; font-size: 15px; font-weight: 900; box-shadow: 0 3px 0 rgba(160,105,10,.55);
   }
@@ -397,17 +410,17 @@
     background: linear-gradient(180deg, #fff6e0, #ffe9bd); border: 2.5px solid #e8cf9e;
   }
   .up-main { flex: 1; min-width: 0; }
-  .up-name { font-size: 16px; font-weight: 900; color: #4a3319; }
-  .up-name .up-lvl { margin-left: 6px; font-size: 12.5px; font-weight: 900; color: #d96c1e; }
-  .up-desc { margin-top: 2px; font-size: 13px; font-weight: 700; line-height: 1.45; color: #8a6a35; }
+  .up-name { font-size: 16px; font-weight: 900; color: #4a3319; line-height: 1.4; overflow-wrap: break-word; }
+  .up-name .up-lvl { margin-left: 6px; font-size: 12.5px; font-weight: 900; color: #d96c1e; white-space: nowrap; }
+  .up-desc { margin-top: 3px; font-size: 13.5px; font-weight: 700; line-height: 1.6; color: #8a6a35; overflow-wrap: break-word; }
   .up-desc b { color: #4f9a3e; }
   .up-buy {
     flex: none; width: 94px; min-height: 52px; padding: 6px 4px; border-radius: 15px; cursor: pointer;
     border: 2.5px solid #c9b183; background: linear-gradient(180deg, #f3ead2, #e8dcc0);
     color: #a39478; font-family: inherit; font-size: 14px; font-weight: 900; line-height: 1.3;
   }
-  .up-buy .up-price { display: block; font-size: 15.5px; }
-  .up-buy .up-sub { display: block; font-size: 11.5px; font-weight: 800; }
+  .up-buy .up-price { display: block; font-size: 15.5px; white-space: nowrap; }
+  .up-buy .up-sub { display: block; font-size: 11.5px; font-weight: 800; white-space: nowrap; }
   .up-buy.can {
     border-color: #c98a06; color: #7a4a00;
     background: linear-gradient(180deg, #ffe873, #ffb627);
@@ -421,7 +434,7 @@
   .tab-row button {
     flex: 1; min-height: 44px; border-radius: 999px; cursor: pointer; position: relative;
     border: 2.5px solid #e3d0a8; background: #fffaf0; color: #8a6a35;
-    font-family: inherit; font-size: 15px; font-weight: 900;
+    font-family: inherit; font-size: 15px; font-weight: 900; white-space: nowrap; padding: 4px 2px; line-height: 1.3;
   }
   .tab-row button.on {
     border-color: #c98a06; color: #7a4a00;
@@ -438,18 +451,40 @@
     background: linear-gradient(180deg, #ffffff, #fff8ea); border: 2.5px solid #e3d0a8;
     box-shadow: 0 3px 0 rgba(180,145,85,.45);
   }
-  .store-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-  .store-name { font-size: 15px; font-weight: 900; color: #4a3319; }
-  .store-num { font-size: 15px; font-weight: 900; color: #d96c1e; white-space: nowrap; }
+  .store-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 8px; }
+  .store-name { font-size: 15px; font-weight: 900; color: #4a3319; line-height: 1.4; white-space: nowrap; }
+  .store-num { font-size: 15px; font-weight: 900; color: #d96c1e; white-space: nowrap; margin-left: auto; }
   .store-items { margin-top: 7px; display: flex; flex-wrap: wrap; gap: 5px; }
   .store-chip {
     padding: 3px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 800; color: #5b3a16;
-    background: #fff6e0; border: 1.5px solid #e8cf9e; white-space: nowrap;
+    background: #fff6e0; border: 1.5px solid #e8cf9e; white-space: normal; line-height: 1.45; max-width: 100%; overflow-wrap: break-word;
   }
   .store-empty { margin-top: 7px; font-size: 13px; font-weight: 700; color: #b3a284; }
-  @media (max-width: 420px) {
-    .up-buy { width: 84px; }
+  /* 窄屏(390/360)面板卡片改上下排:说明占满整行宽度,购买/领取按钮整行在下方,
+     文字不再被挤进窄列逐字换行,价格和差额也不溢出按钮(与变强类面板同一标准) */
+  @media (max-width: 560px) {
+    .overlay { padding-left: calc(10px + var(--safe-l)); padding-right: calc(10px + var(--safe-r)); }
+    .dialog { padding: 16px; border-radius: 22px; }
+    .dialog ol { padding-left: 18px; font-size: 14.5px; line-height: 1.75; }
+    .up-card { flex-wrap: wrap; align-items: flex-start; gap: 9px 11px; padding: 12px; }
     .up-icon { width: 44px; height: 44px; font-size: 23px; }
+    .up-main { flex: 1 1 calc(100% - 56px); }
+    .up-buy {
+      flex: 1 1 100%; width: auto; min-height: 48px; padding: 7px 10px;
+      display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+    }
+    .up-buy .up-price { display: inline; font-size: 16px; }
+    .up-buy .up-sub { display: inline; font-size: 12.5px; }
+    .emp-card { padding: 12px; }
+    .emp-top { flex-wrap: wrap; }
+    .emp-info { flex: 1 1 calc(100% - 60px); }
+    .emp-up { flex: 1 1 100%; margin-left: 0; min-height: 46px; }
+    .store-grid { gap: 8px; }
+    .store-card { padding: 10px; }
+    .tab-row { gap: 6px; }
+    .tab-row button { font-size: 14.5px; min-width: 0; }
+    .sound-row { gap: 10px; }
+    .volume-row .sound-label { white-space: nowrap; }
   }
   @media (max-width: 340px) { .store-grid { grid-template-columns: 1fr; } }
   @media (prefers-reduced-motion: reduce) { .panel-toast.show, .up-card.flash { animation: none; } }
@@ -459,7 +494,7 @@
 <div id="game">
   <canvas id="cv" aria-label="鸡蛋大亨游戏画面：在画面任意处按住拖动或用 WASD 移动小人，走进发光圈自动收蛋、煎蛋、卖蛋、收钱"></canvas>
 
-  <div class="hud-top">
+  <div class="hud-top" id="hudTop">
     <span class="pill coins" id="hudCoins">🪙 0</span>
     <span class="pill" id="hudBasket">🧺 0/5</span>
     <span class="pill" id="hudHens">🐔 2 只</span>
@@ -469,7 +504,7 @@
     <span class="pill" id="hudEvent" style="display:none"></span>
   </div>
 
-  <div class="task">
+  <div class="task" id="taskBar">
     <div class="t-head">
       <span class="t-label" id="hudTaskLabel">🎯 新手引导 1/9 · 跟红色箭头走</span>
       <button type="button" id="btnSkipGuide">跳过引导</button>
@@ -530,15 +565,15 @@
         <li>🗺️ <b>小地图与快速传送</b>：小地图默认收起，只显示底部的🗺️地图按钮，不遮挡画面；点🗺️展开小地图，再点一次按钮或点小地图右上角的✕收起，展开/收起状态会记住。展开时点小地图上的任意区域，直接传送到该区域入口（2 秒冷却，光圈动画）；未解锁区域也能传到入口进去看，只是功能仍未启用，解锁后才能用。</li>
         <li><b>视角缩放</b>：手机双指捏合、电脑滚轮，或点右侧竖排的「+ / −」小按钮（可长按，中间显示当前百分比），在 40%–180% 之间缩放；双击画面恢复 100%。缩到最小能总览大半张大地图，放到最大看清细节。视角倍率会自动记住，下次打开恢复。画面铺满全屏，长屏上下、横屏左右自动多看一点地图，不拉伸变形。底部只有升级、任务、设置、地图四个按钮，员工在顶部、缩放在右侧。</li>
         <li><b>不用点按钮</b>：走进地面的发光圈就自动干活，走出来就停。</li>
-        <li>🐔 鸡舍收蛋进背筐 → 🍳 煎蛋区放进锅、再去出餐台取煎蛋 → 🏪 商业区放上柜台卖给顾客 → 🪙 收银台收钱。</li>
+        <li>🐔 鸡舍收蛋进背筐 → 📦 把生蛋放进<b>暂存箱</b>，煎蛋区<b>自动下锅煎蛋</b>（不用站在圈里），煎好自动上出餐台 → 去出餐台取煎蛋 → 🏪 商业区放上柜台卖给顾客 → 🪙 收银台收钱。站在煎蛋圈里可以让煎蛋加速 ×1.5，也可以把背筐生蛋直接下锅，但都不是必需。</li>
         <li>🎯 <b>新手引导</b>：左上任务条按收蛋→煎蛋→卖蛋→收钱→升级背筐→解锁孵化区→雇员工→扩建商业一步步带你，脚下红箭头指路、任务条写清进度（如收蛋 3/5）；金币不够买下一步时，箭头会先指你去卖蛋攒钱，不用在牌子前干等。走完核心引导发一次性大奖：<b>金币 +500、双倍收益 5 分钟</b>（卖蛋/蛋糕/小费/订单收入翻倍）。点任务条「跳过引导」可跳过自由经营，但不发完成大奖；老存档已走完的不会重复引导和发奖。</li>
-        <li>📦 <b>暂存箱</b>（煎蛋区西北角）：锅满了、筐装不下时，把背筐里的生鸡蛋（金鸡蛋也可以）背进暂存箱的发光圈，自动存入暂存箱（上限 60 个，满了会提示、蛋不会丢）。之后站在煎蛋区或烘焙坊，会自动从暂存箱取蛋下锅/进烤箱；煎蛋员和批发订单也会从暂存箱取用。</li>
+        <li>📦 <b>暂存箱</b>（煎蛋区西北角）：把背筐里的生鸡蛋（金鸡蛋也可以）背进暂存箱的发光圈自动存入（上限 60 个，满了会提示、蛋不会丢）。<b>只要暂存箱里有生蛋、锅空闲，煎蛋区就自动下锅</b>，人物走远也照常煎，煎好自动上出餐台，循环到暂存箱没蛋或出餐台满（20 个）为止；出餐台取走后自动继续。想留着孵化或烤蛋糕的蛋别放暂存箱，背在筐里带过去。</li>
         <li>⬆️ <b>升级</b>：点底部金色「⬆️升级」按钮打开升级面板，背筐、鞋子、鸡舍、煎蛋区、孵化区、商业扩建、招聘、培训 8 项都在里面，金币够点按钮立刻升级，不用再跑去西南升级区。地图西南的升级牌保留着，走过去站牌上也能升级，价格一样、已付金额和面板互通（在牌子上付了一部分，面板只收剩余）。</li>
         <li>📋 <b>任务</b>：点底部「📋任务」按钮，里面有三个页签——<b>每日任务</b>（每天 3 个，如卖煎蛋、收金币，完成领金币，每日重置）、<b>成就</b>（累计卖蛋、解锁地皮、雇满员工等里程碑，达成领一次奖）、<b>仓库</b>（背筐、暂存箱、出餐台、柜台等库存一目了然）。有奖励可领时按钮上会出现红色数字提醒。</li>
         <li>🗺️ <b>大地图</b>：鸡舍在西北、孵化区在东北、煎蛋区在中部、商业区在东南，西南是升级区，东边新开一条<b>商业带</b>（烘焙坊、夜市小吃街、批发订单站），主路相连、路牌指引，点底部🗺️地图按钮展开小地图看全图位置。</li>
         <li>🏞️ <b>解锁地皮</b>：地图四周有 4 块地皮，建筑都已建好正常显示，未解锁时边界有金色光圈围着、<b>能进不能用</b>（功能和加成不生效）；走进去或走到附近会提示名称、解锁价格和差额，站在解锁牌上、金币够时自动扣钱解锁（解锁后光圈消散、功能启用），金币不够只提示差额不扣钱：北边<b>扩建鸡舍</b>（600，母鸡上限+6、鸡窝+20）、东边<b>美食广场</b>（1000，顾客更多、售价+10%）、西边<b>员工宿舍</b>（1500，员工上限+2、工资-20%）、南边<b>金蛋牧场</b>（2500，孵化位+2、金母鸡和金鸡蛋更常见）。</li>
         <li>👥 <b>雇佣员工</b>：在「⬆️升级」面板点招聘，花 200 金币雇第一名员工（之后每次 ×1.8，商业区扩建一级上限 +1，解锁员工宿舍再 +2，最多 8 名），培训也在升级面板。点顶部「👥员工」按钮打开面板，随时切换岗位。</li>
-        <li>岗位：🧺收蛋员搬蛋去煎蛋区、🍳煎蛋员守锅、🚶送餐员送煎蛋上柜台、🛎️售货员让顾客买更快更耐心、💰收银员自动收钱、🐣孵化员（解锁孵化区后）搬蛋孵化。员工每 60 秒领一次工资（5 金币 × 等级），金币不够会停工，攒够自动恢复。</li>
+        <li>岗位：🧺收蛋员搬蛋进暂存箱（自动煎蛋）、🍳煎蛋员守锅加速自动煎蛋并提高完美率、🚶送餐员送煎蛋上柜台、🛎️售货员让顾客买更快更耐心、💰收银员自动收钱、🐣孵化员（解锁孵化区后）搬蛋孵化。员工每 60 秒领一次工资（5 金币 × 等级），金币不够会停工，攒够自动恢复。</li>
         <li>东北孵化区未解锁时同样有金色光圈围着、能进不能用（玻璃穹顶和孵化器都看得见，但不能孵化），站在它南边的解锁牌上花 100 金币解锁后才能孵：生鸡蛋孵成小鸡长大下蛋，鸡群越滚越大；金母鸡还能下金鸡蛋，煎好卖 75 金币！</li>
         <li>生鸡蛋 2 金币、煎蛋 6 金币、完美煎蛋 15 金币。扩建到早餐摊后生鸡蛋也能直接卖。</li>
         <li>🎂 <b>东边商业带</b>（后期目标，未解锁时建筑正常显示、金色光圈围着，能进不能用，走进去有提示，站解锁牌够钱自动解锁、解锁后功能才启用）：<b>烘焙坊</b> 3000——生鸡蛋烤成蛋糕（约 9 秒），蛋糕卖 18 金币（煎蛋 3 倍），金蛋糕 150；走进烘焙区自动放蛋、去取蛋糕台取蛋糕、上柜台卖。<b>夜市小吃街</b> 5000——每 3 分钟开 60 秒夜市（傍晚色调、灯串亮起、顶部倒计时），夜市期间顾客明显增多、售价 +50%；平时夜市柜台也能正常卖煎蛋和蛋糕。<b>批发订单站</b> 8000——随机大额订单（生鸡蛋/煎蛋/蛋糕，限时 2 分钟），走进交付区自动交付背筐和库存里的货，完成有大额奖励+时间奖金，超时自动刷新不惩罚。</li>
@@ -577,7 +612,7 @@
       </div>
       <div class="panel-sub">
         <span class="coins-now" id="upgradeCoins">🪙 0</span>
-        <span>不用跑去西南升级区，在这里就能升级；地图上的升级牌也能走过去升级，价格一样、已付金额互通。</span>
+        <span>在这里就能升级；地图升级牌价格一样、已付金额互通。</span>
       </div>
       <div class="panel-toast" id="upgradeToast" role="status"></div>
       <div class="card-list" id="upgradeList"></div>
@@ -653,6 +688,7 @@ const LANDS = [
     { key: "order", name: "批发订单站", cost: 8000, effect: "大额批发订单 · 限时交付", x: 3300, y: 1780, w: 840, h: 640, padX: 3120, padY: 2100, signX: 3360, signY: 2100 },
 ];
 const RAWBOX_CAP = 60; /* 暂存箱容量:玩家存蛋与员工存蛋共用同一上限 */
+const TRAY_CAP = 20; /* 出餐台容量:满了自动煎蛋暂停,取走后继续;含锅里在煎和飞往出餐台的 */
 const landOf = (key) => LANDS.find((l) => l.key === key);
 /* ================= 未解锁区域(只区分,不屏蔽) =================
    8 个未解锁区域(7 块地皮 + 孵化区)统一成矩形,只用于金色光圈/入口木牌/
@@ -724,7 +760,7 @@ function teleportTo(g, zone) {
     g.transferT = Math.max(g.transferT || 0, 0.15); /* 落地不立刻触发脚下区域 */
     burst(g, g.px, g.py - 40, ["#ffd93d", "#7ae0d3", "#ffffff"], 26);
     floater(g, g.px, g.py - 110, `🌀 传送到${zone.name}`, "#7ae0d3");
-    flashHint(g, zone.locked ? `🌀 已到${zone.name}入口 · 🔒 未解锁，需${zone.cost}🪙站解锁牌解锁` : `🌀 已传送到${zone.name}入口`, zone.locked ? 2.6 : 1.8);
+    flashHint(g, zone.locked ? `🌀 已到${zone.name}入口 · 🔒 需${zone.cost}🪙站解锁牌解锁` : `🌀 已传送到${zone.name}入口`, zone.locked ? 2.6 : 1.8);
     beep(g, 784, 0.12, "triangle", 0.07);
     setTimeout(() => beep(g, 1175, 0.16, "triangle", 0.07), 90);
     return true;
@@ -759,7 +795,7 @@ const GUIDE_CORE_END = 8;
 const GUIDE_REWARD_COINS = 500, GUIDE_DOUBLE_SECS = 300;
 const TASKS = [
     { text: "去西北鸡舍收 5 个鸡蛋", reward: 15, x: 430, y: 570 },
-    { text: "背蛋去中部煎蛋区煎鸡蛋", reward: 15, x: 1330, y: 1300 },
+    { text: "把鸡蛋放暂存箱，等自动煎好", reward: 15, x: 1150, y: 1080 },
     { text: "取煎蛋去商业区卖给顾客", reward: 15, x: 2400, y: 2050 },
     { text: "去商业区收银台收钱", reward: 15, x: 2800, y: 2050 },
     { text: "点「⬆️升级」升背筐（50🪙）", reward: 20, x: 235, y: 2055 },
@@ -780,7 +816,7 @@ const CUSTOMER_COLORS = ["#ff8fab", "#6ec1e4", "#ffd166", "#95d5b2", "#c3a6ff", 
 /* ================= 员工系统 ================= */
 const EMP_ROLES = {
     collector: { name: "收蛋员", icon: "🧺", color: "#f2b705", hat: "🧢", idle: "等鸡蛋…" },
-    fryer:     { name: "煎蛋员", icon: "🍳", color: "#e63946", hat: "👨‍🍳", idle: "锅热着呢" },
+    fryer:     { name: "煎蛋员", icon: "🍳", color: "#e63946", hat: "👨‍🍳", idle: "自动煎蛋加速中" },
     deliverer: { name: "送餐员", icon: "🚶", color: "#3a86c4", hat: "🧢", idle: "等煎蛋…" },
     seller:    { name: "售货员", icon: "🛎️", color: "#58a447", hat: "🎀", idle: "客人快来" },
     cashier:   { name: "收银员", icon: "💰", color: "#7c5cbf", hat: "🎩", idle: "等收钱…" },
@@ -852,7 +888,7 @@ function freshGame() {
         hensList: [], chicks: [], customers: [], pans: [], incubators: [], ovens: [], flies: [], floaters: [], particles: [],
         transferT: 0, customerT: 3, unlockFx: [], collectStreak: 0, time: 0, activeZone: "", hint: "", camX: POS.spawn.x, camY: POS.spawn.y, coinPop: 0,
         pendingBasket: 0, started: false, sprinting: false, moveDirX: 1, moveDirY: 0, dustT: 0,
-        teleportCd: 0, teleportFx: [], flashHint: "", flashHintT: 0, pendingRawBox: 0,
+        teleportCd: 0, teleportFx: [], flashHint: "", flashHintT: 0, pendingRawBox: 0, pendingTray: 0, autoFryT: 0,
     };
     syncEntities(g);
     return g;
@@ -922,7 +958,7 @@ function applySave(g, raw) {
         g.chicks = [];
         g.pendingBasket = 0;
         g.unlockFx = [];
-        g.teleportFx = []; g.teleportCd = 0; g.flashHint = ""; g.flashHintT = 0; g.pendingRawBox = 0; g.sprinting = false;
+        g.teleportFx = []; g.teleportCd = 0; g.flashHint = ""; g.flashHintT = 0; g.pendingRawBox = 0; g.pendingTray = 0; g.autoFryT = 0; g.sprinting = false;
         g.hensList = [];
         g.pans = [];
         g.incubators = [];
@@ -1191,9 +1227,9 @@ function unlockLand(g, key) {
             if (h.home) { h.x = POS.coop2.bldX + rand(-250, 250); h.y = rand(380, 620); h.tx = h.x; h.ty = h.y; }
         });
     }
-    if (key === "night") { g.nightOn = false; g.nightT = 45; floater(g, cx, cy - 64, "夜市每3分钟开市60秒!", "#c3a6ff"); }
-    if (key === "order") { g.orderT = 3; floater(g, cx, cy - 64, "第一单马上来!", "#95d5b2"); }
-    if (key === "bakery") floater(g, cx, cy - 64, "鸡蛋烤蛋糕,卖18金币!", "#ff8fab");
+    if (key === "night") { g.nightOn = false; g.nightT = 45; floater(g, cx, cy - 24, "夜市每3分钟开市60秒!", "#c3a6ff"); }
+    if (key === "order") { g.orderT = 3; floater(g, cx, cy - 24, "第一单马上来!", "#95d5b2"); }
+    if (key === "bakery") floater(g, cx, cy - 24, "鸡蛋烤蛋糕,卖18金币!", "#ff8fab");
     syncEntities(g); /* 金蛋牧场:孵化位+2 立即生效 */
     beep(g, 784, 0.18, "triangle", 0.09);
     setTimeout(() => beep(g, 1047, 0.2, "triangle", 0.09), 130);
@@ -1353,9 +1389,9 @@ function earnStep(g) {
     if (g.tray.length)
         return { text: "去出餐台取煎蛋", x: POS.tray.x, y: POS.tray.y };
     if (countItems(g.basket, RAW_KINDS) > 0)
-        return { text: "背生蛋去煎蛋区下锅", x: POS.fryIn.x, y: POS.fryIn.y };
-    if (g.pans.some((pan) => pan.item))
-        return { text: "等蛋煎好，去出餐台取", x: POS.tray.x, y: POS.tray.y };
+        return { text: "背生蛋放进暂存箱自动煎", x: POS.rawBox.x, y: POS.rawBox.y };
+    if (g.pans.some((pan) => pan.item) || g.rawBuffer.length)
+        return { text: "等自动煎好，去出餐台取", x: POS.tray.x, y: POS.tray.y };
     return { text: "去西北鸡舍收鸡蛋", x: POS.coop.x, y: POS.coop.y };
 }
 /* 购买类步骤:金币够才指去牌子(站上自动支付);不够先指去卖蛋攒钱并写清差额,
@@ -1370,9 +1406,9 @@ function buyStep(g, idx, padId, cost, label, x, y, ui) {
 function currentTask(g) {
     /* 批发订单/夜市进行中:临时目标优先,箭头指向交付区/夜市柜台 */
     if (g.lands.order && g.order && g.taskIdx >= 11)
-        return { idx: g.taskIdx, text: `📦 订单：交付${ITEM_NAMES[g.order.item]} ${g.order.got}/${g.order.need}（剩${Math.ceil(g.order.tLeft)}秒，奖${g.order.reward}🪙）`, reward: 0, x: POS.order.x, y: POS.order.y };
+        return { idx: g.taskIdx, text: `📦 交付${ITEM_NAMES[g.order.item]} ${g.order.got}/${g.order.need} · 剩${Math.ceil(g.order.tLeft)}秒 · 奖${g.order.reward}🪙`, reward: 0, x: POS.order.x, y: POS.order.y };
     if (g.lands.night && g.nightOn && g.taskIdx >= 13)
-        return { idx: g.taskIdx, text: `🌙 夜市开市！售价+50%，快上货（剩${Math.ceil(g.nightT)}秒）`, reward: 0, x: POS.night.x, y: POS.night.y };
+        return { idx: g.taskIdx, text: `🌙 夜市开市！售价+50% · 剩${Math.ceil(g.nightT)}秒，快上货`, reward: 0, x: POS.night.x, y: POS.night.y };
     const idx = g.taskIdx, base = TASKS[idx] || TASKS[TASKS.length - 1];
     const mk = (text, x, y) => ({ idx, text, reward: base.reward, x, y });
     switch (idx) {
@@ -1380,9 +1416,9 @@ function currentTask(g) {
             return mk(`去西北鸡舍收鸡蛋，站圈里装筐（${Math.min(g.totalCollected, 5)}/5）`, POS.coop.x, POS.coop.y);
         case 1: {
             const raw = countItems(g.basket, RAW_KINDS);
-            if (raw > 0) return mk(`背生蛋去煎蛋区，站圈里下锅（${raw}个）`, POS.fryIn.x, POS.fryIn.y);
-            if (g.pans.some((pan) => pan.item)) return mk("煎蛋中…煎好自动送到出餐台", POS.tray.x, POS.tray.y);
-            return mk("去西北鸡舍收蛋，背来煎蛋区", POS.coop.x, POS.coop.y);
+            if (raw > 0) return mk(`把生蛋放进暂存箱，自动煎蛋（${raw}个）`, POS.rawBox.x, POS.rawBox.y);
+            if (g.pans.some((pan) => pan.item) || g.rawBuffer.length) return mk("自动煎蛋中…煎好去出餐台取", POS.tray.x, POS.tray.y);
+            return mk("去西北鸡舍收蛋，背来放暂存箱", POS.coop.x, POS.coop.y);
         }
         case 2: {
             const fried = countItems(g.basket, FRIED_KINDS);
@@ -1558,10 +1594,30 @@ function update(g, dt, moveX, moveY, sprint) {
             beep(g, 1175, 0.14, "triangle", 0.07);
         }
     }
-    /* 煎锅 */
+    /* 自动煎蛋:暂存箱有生蛋/金蛋且锅空闲就自动下锅,不用人物站在煎蛋圈里;
+       出餐台满(含在煎/在途)或暂存箱没蛋就停,取走/补蛋后自动继续。
+       人物站在煎蛋圈里只是加速加成(见下方 pan.t 推进),不是必需 */
+    g.autoFryT = (g.autoFryT || 0) - dt;
+    if (g.autoFryT <= 0) {
+        const pipeline = g.tray.length + (g.pendingTray || 0) + g.pans.filter((pan) => pan.item || pan.reserved).length;
+        const rawIdx = g.rawBuffer.findIndex((i) => i === "raw" || i === "goldRaw");
+        const idleIdx = g.pans.findIndex((pan) => !pan.item && !pan.reserved);
+        if (rawIdx >= 0 && idleIdx >= 0 && pipeline < TRAY_CAP) {
+            g.autoFryT = 0.18; /* 逐个下锅,鸡蛋飞行动画不挤成一团 */
+            const item = g.rawBuffer.splice(rawIdx, 1)[0];
+            const pan = g.pans[idleIdx];
+            pan.reserved = true;
+            const pp = panPos(idleIdx);
+            fly(g, item, POS.rawBox.x, POS.rawBox.y - 30, pp.x, pp.y, () => startPan(g, pan, item));
+        } else {
+            g.autoFryT = 0.12;
+        }
+    }
+    /* 煎锅(人物在煎蛋圈内加速 x1.5) */
+    const fryBoost = dist(g.px, g.py, POS.fryIn.x, POS.fryIn.y) < 110 ? 1.5 : 1;
     g.pans.forEach((pan, i) => {
         if (pan.item) {
-            pan.t += dt;
+            pan.t += dt * fryBoost;
             if (pan.t >= pan.dur) {
                 const src = pan.item;
                 pan.item = null;
@@ -1569,7 +1625,8 @@ function update(g, dt, moveX, moveY, sprint) {
                 const out = src === "goldRaw" ? "goldFried" : Math.random() < Math.min(0.65, 0.12 + g.fryLvl * 0.06 + roleBonus(g, "fryer") * 0.035) ? "perfect" : "fried";
                 g.totalFried++;
                 const px = panPos(i).x, py = panPos(i).y;
-                fly(g, out, px, py, POS.tray.tableX, POS.tray.tableY - 40, () => { g.tray.push(out); if (out !== "fried") {
+                g.pendingTray = (g.pendingTray || 0) + 1;
+                fly(g, out, px, py, POS.tray.tableX, POS.tray.tableY - 40, () => { g.pendingTray = Math.max(0, (g.pendingTray || 0) - 1); g.tray.push(out); if (out !== "fried") {
                     burst(g, POS.tray.tableX, POS.tray.tableY - 60, ["#ffd93d", "#fff3b0"], 12);
                     floater(g, POS.tray.tableX, POS.tray.tableY - 95, out === "goldFried" ? "金煎蛋!" : "完美煎蛋!", "#ffd93d");
                 } });
@@ -1886,31 +1943,37 @@ function zoneHint(g, zone) {
     const full = g.basket.length + g.pendingBasket >= cap(g);
     switch (zone) {
         case "coop":
-        case "coop2": return full ? "🧺 筐满了！背去中部煎蛋区" : g.nest.length ? "🥚 自动收蛋中…" : "母鸡正在下蛋，等一等…";
+        case "coop2": return full ? "🧺 筐满了！背去暂存箱自动煎" : g.nest.length ? "🥚 自动收蛋中…" : "母鸡正在下蛋，等一等…";
         case "hatch": return g.basket.some((i) => i === "raw" || i === "goldRaw") ? "🥚 自动放入孵化器…" : "背生鸡蛋来这里孵小鸡";
         case "rawBox": {
             const hasRaw = g.basket.some((i) => i === "raw" || i === "goldRaw");
-            if (hasRaw && g.rawBuffer.length + (g.pendingRawBox || 0) >= RAWBOX_CAP) return `📦 暂存箱满了（${RAWBOX_CAP}/${RAWBOX_CAP}），先煎蛋/卖掉腾位置`;
-            if (hasRaw) return "📦 自动把生鸡蛋放进暂存箱…";
-            return g.rawBuffer.length ? `📦 暂存箱有 ${g.rawBuffer.length} 个蛋，煎蛋/烘焙时自动取用` : "📦 背生蛋来暂存，锅满先存这里";
+            if (hasRaw && g.rawBuffer.length + (g.pendingRawBox || 0) >= RAWBOX_CAP) return `📦 暂存箱满了（${RAWBOX_CAP}/${RAWBOX_CAP}），先腾位置`;
+            if (hasRaw) return "📦 放进暂存箱，煎蛋区自动下锅…";
+            if (g.tray.length + (g.pendingTray || 0) >= TRAY_CAP) return "🍳 出餐台满了，先取走煎蛋再继续自动煎";
+            return g.rawBuffer.length ? `📦 暂存箱 ${g.rawBuffer.length} 个蛋，自动煎蛋中…` : "📦 背生蛋放这里，自动煎蛋";
         }
-        case "fryIn": return g.basket.some((i) => i === "raw" || i === "goldRaw") ? "🍳 自动把蛋放进锅…" : g.rawBuffer.length ? "🍳 自动从暂存箱取蛋下锅…" : "背生鸡蛋来这里煎";
-        case "tray": return full ? "🧺 筐满了！背去商业区卖" : g.tray.length ? "🍳 自动装煎蛋进筐…" : "煎蛋还没好，等一等…";
+        case "fryIn": {
+            if (g.tray.length + (g.pendingTray || 0) >= TRAY_CAP) return "🍳 出餐台满了，先去出餐台取走煎蛋";
+            if (g.basket.some((i) => i === "raw" || i === "goldRaw")) return "🍳 背筐生蛋直接下锅 · 站圈里煎蛋加速×1.5";
+            if (g.pans.some((pan) => pan.item) || g.rawBuffer.length) return "🍳 自动煎蛋中 · 站圈里加速×1.5，不站也照常煎";
+            return "🍳 把生蛋放进暂存箱，这里自动煎蛋";
+        }
+        case "tray": return full ? "🧺 筐满了！背去商业区卖" : g.tray.length ? `🍳 自动装煎蛋进筐…（出餐台 ${g.tray.length}/${TRAY_CAP}）` : "煎蛋还没好，等一等…";
         case "counter":
         case "counter2": return g.basket.length ? "🏪 自动把蛋放上柜台…" : "柜台自动售卖中，顾客会自己买";
         case "cashier": return g.moneyPile > 0 ? "🪙 自动收钱中…" : "钱堆是空的，先卖点蛋吧";
-        case "bakeIn": return g.basket.some((i) => i === "raw" || i === "goldRaw") ? "🎂 自动把蛋放进烤箱（9秒烤成蛋糕）…" : g.rawBuffer.length ? "🎂 自动从暂存箱取蛋进烤箱…" : "背生鸡蛋来烘焙坊烤蛋糕（卖18金币）";
+        case "bakeIn": return g.basket.some((i) => i === "raw" || i === "goldRaw") ? "🎂 自动把蛋放进烤箱（约9秒）…" : g.rawBuffer.length ? "🎂 自动从暂存箱取蛋进烤箱…" : "背生鸡蛋来烤蛋糕（卖18金币）";
         case "bakeTray": return full ? "🧺 筐满了！背去柜台卖蛋糕" : g.cakeTray.length ? "🎂 自动装蛋糕进筐…" : "蛋糕还没烤好，等一等…";
-        case "night": return g.nightOn ? `🌙 夜市开市中，售价+50%（剩 ${Math.ceil(g.nightT)} 秒）· 自动上货中…` : (g.basket.length ? "🏮 夜市柜台自动上货中…" : `🏮 夜市柜台可卖煎蛋/蛋糕 · 距开市 ${Math.ceil(g.nightT)} 秒`);
-        case "order": return g.order ? `📦 订单：交付${ITEM_NAMES[g.order.item]} ${g.order.got}/${g.order.need}（剩 ${Math.ceil(g.order.tLeft)} 秒）· 自动交付中…` : "📦 等待新订单…（生鸡蛋/煎蛋/蛋糕大额批发）";
+        case "night": return g.nightOn ? `🌙 夜市售价+50% · 剩 ${Math.ceil(g.nightT)} 秒 · 自动上货…` : (g.basket.length ? "🏮 夜市柜台自动上货中…" : `🏮 夜市柜台卖煎蛋/蛋糕 · 倒计时 ${Math.ceil(g.nightT)} 秒`);
+        case "order": return g.order ? `📦 交付${ITEM_NAMES[g.order.item]} ${g.order.got}/${g.order.need} · 剩 ${Math.ceil(g.order.tLeft)} 秒 · 自动交付…` : "📦 等待新订单…（大额批发）";
         default: {
             if (zone.startsWith("locked:")) {
                 const a = nearbyLockedArea(g);
                 if (a) {
                     const remain = a.cost - (g.paid[a.padId] ?? 0);
                     return g.coins >= remain
-                        ? `🔒 ${a.name}未解锁，需${a.cost}🪙（${a.effect}），站解锁牌解锁`
-                        : `🔒 ${a.name}未解锁，需${a.cost}🪙（${a.effect}），还差${remain - g.coins}🪙先卖蛋赚钱`;
+                        ? `🔒 ${a.name}未解锁 · ${a.effect} · 站解锁牌解锁`
+                        : `🔒 ${a.name}未解锁 · 需${a.cost}🪙，还差${remain - g.coins}🪙`;
                 }
             }
             if (zone.startsWith("pad:")) {
@@ -1921,10 +1984,9 @@ function zoneHint(g, zone) {
                     const paid = g.paid[pad.id] ?? 0;
                     if (pad.land || pad.id === "hatchUnlock") {
                         const name = pad.land ? landOf(pad.land).name : "孵化区";
-                        const eff2 = pad.land ? `（${landOf(pad.land).effect}）` : "";
                         return g.coins >= cost - paid
-                            ? `🔒 ${name}解锁中…付${cost}🪙${eff2}（还差${cost - paid}）`
-                            : `🔒 ${name}未解锁，需${cost}🪙${eff2}，还差${cost - paid - g.coins}🪙先卖蛋赚钱`;
+                            ? `🔒 ${name}解锁中…还差${cost - paid}🪙`
+                            : `🔒 ${name}未解锁 · 需${cost}🪙，还差${cost - paid - g.coins}🪙`;
                     }
                     return g.coins > 0 ? `🪙 正在支付 ${pad.label(g)}（还差 ${cost - paid}）` : `还差 ${cost - paid} 金币，先去卖蛋赚钱`;
                 }
@@ -1990,6 +2052,9 @@ function autoTransfer(g, zone) {
         });
     }
     else if (zone === "fryIn") {
+        /* 手动下锅同样受出餐台容量限制,不超产 */
+        const pipeline = g.tray.length + (g.pendingTray || 0) + g.pans.filter((p) => p.item || p.reserved).length;
+        if (pipeline >= TRAY_CAP) return;
         const panIdx = g.pans.findIndex((p) => !p.item && !p.reserved);
         if (panIdx < 0)
             return;
@@ -2304,23 +2369,16 @@ function updateEmployees(g, dt) {
                     }
                 }
             } else if (e.role === "collector") {
-                if (empGo(g, e, POS.fryIn.x + off[0], POS.fryIn.y + off[1], dt)) {
+                /* 收蛋员把蛋送进暂存箱,煎蛋区自动下锅,不用守锅 */
+                if (empGo(g, e, POS.rawBox.x + off[0], POS.rawBox.y + 60 + off[1], dt)) {
                     if (!e.carry.length) { e.mode = "toSource"; e.route = []; e.routeKey = ""; }
                     else if (e.t <= 0) {
                         e.t = interval;
-                        const panIdx = g.pans.findIndex((p) => !p.item && !p.reserved);
-                        const item = e.carry[0];
-                        if (panIdx >= 0) {
-                            e.carry.shift();
-                            const pan = g.pans[panIdx];
-                            pan.reserved = true;
-                            const p = panPos(panIdx);
-                            fly(g, item, e.x, e.y - 44, p.x, p.y, () => startPan(g, pan, item));
-                        } else if (g.rawBuffer.length + (g.pendingRawBox || 0) < RAWBOX_CAP) {
-                            e.carry.shift();
+                        if (g.rawBuffer.length + (g.pendingRawBox || 0) < RAWBOX_CAP) {
+                            const item = e.carry.shift();
                             g.pendingRawBox = (g.pendingRawBox || 0) + 1;
                             fly(g, item, e.x, e.y - 44, POS.rawBox.x, POS.rawBox.y - 30, () => { g.pendingRawBox = Math.max(0, (g.pendingRawBox || 0) - 1); g.rawBuffer.push(item); });
-                        } else empIdle(e, dt, "锅满了，等一等");
+                        } else empIdle(e, dt, "暂存箱满了，等一等");
                     }
                 }
             } else {
@@ -2453,17 +2511,8 @@ function updateEmployees(g, dt) {
             const arrived = empGo(g, e, post.x, post.y, dt);
             if (!arrived) continue;
             if (e.role === "fryer") {
-                if (e.t <= 0) {
-                    e.t = interval;
-                    const panIdx = g.pans.findIndex((p) => !p.item && !p.reserved);
-                    if (panIdx >= 0 && g.rawBuffer.length) {
-                        const item = g.rawBuffer.shift();
-                        const pan = g.pans[panIdx];
-                        pan.reserved = true;
-                        const p = panPos(panIdx);
-                        fly(g, item, POS.rawBox.x, POS.rawBox.y - 30, p.x, p.y, () => startPan(g, pan, item));
-                    } else empIdle(e, dt);
-                }
+                /* 煎蛋员守锅加速:自动煎蛋时长与完美率加成在 startPan/出锅时按等级生效,不再手动下锅 */
+                empIdle(e, dt, g.pans.some((pan) => pan.item) ? "自动煎蛋加速中" : undefined);
             } else if (e.role === "cashier") {
                 if (g.moneyPile >= 18) e.cashWait = 0;
                 else if (g.moneyPile > 0) e.cashWait += dt;
@@ -3545,17 +3594,26 @@ function landSignSprite(land) {
         c.fillStyle = "#8b5e10"; rr(c, -13, -218, 26, 22, 6); c.fill();
         ell(c, 0, -209, 4, 4, "#ffe873");
         c.fillStyle = "#ffe873"; c.fillRect(-1.8, -209, 3.6, 7);
-        /* 名称 / 效果 / 价格 */
+        /* 名称 / 效果 / 价格:字号按牌面内宽自适应,长效果不顶出木牌;价格牌按金额宽度撑开 */
         c.textAlign = "center"; c.textBaseline = "middle";
-        c.fillStyle = "#5b3a16"; c.font = "900 33px " + FONT_STACK;
+        const fitFont = (text, size, maxW) => {
+            let fs = size;
+            c.font = "900 " + fs + "px " + FONT_STACK;
+            while (fs > 13 && c.measureText(text).width > maxW) { fs -= 1; c.font = "900 " + fs + "px " + FONT_STACK; }
+            return fs;
+        };
+        c.fillStyle = "#5b3a16"; fitFont(land.name, 33, 252);
         c.fillText(land.name, 0, -162);
-        c.fillStyle = "#8a6a35"; c.font = "900 19px " + FONT_STACK;
+        c.fillStyle = "#8a6a35"; fitFont(land.effect, 19, 252);
         c.fillText(land.effect, 0, -130);
-        c.fillStyle = "#fff3b0"; rr(c, -76, -118, 152, 36, 18); c.fill();
+        c.font = "900 27px " + FONT_STACK;
+        const costW = c.measureText(String(land.cost)).width;
+        const pillW = Math.max(140, costW + 88);
+        c.fillStyle = "#fff3b0"; rr(c, -pillW / 2, -118, pillW, 36, 18); c.fill();
         c.strokeStyle = "#e8a90c"; c.lineWidth = 3; c.stroke();
-        drawCoin(c, -46, -100, 13);
-        c.fillStyle = "#c62828"; c.font = "900 27px " + FONT_STACK; c.textAlign = "left";
-        c.fillText(String(land.cost), -26, -99);
+        drawCoin(c, -pillW / 2 + 30, -100, 13);
+        c.fillStyle = "#c62828"; c.textAlign = "left";
+        c.fillText(String(land.cost), -pillW / 2 + 50, -99);
         c.textAlign = "center"; c.textBaseline = "alphabetic";
     });
 }
@@ -4209,8 +4267,10 @@ function draw(ctx, g, viewW, viewH, dpr) {
             drawEggShape(ctx, nx + Math.cos(a) * r * 1.3, PY(ny - 10) + Math.sin(a) * r * 0.42 - Math.floor(i / 9) * 14, 13, item);
         });
         if (total > 18) {
-            ctx.fillStyle = "rgba(90,55,15,0.85)"; rr(ctx, nx - 32 * textBoost, PY(ny - 48) - 16 * textBoost, 64 * textBoost, 30 * textBoost, 15 * textBoost); ctx.fill();
-            ctx.fillStyle = "#ffe9a8"; ctx.font = fontPx(20); ctx.textBaseline = "middle";
+            ctx.font = fontPx(20);
+            const nestW = Math.max(64 * textBoost, ctx.measureText(`×${total}`).width + 28 * textBoost);
+            ctx.fillStyle = "rgba(90,55,15,0.85)"; rr(ctx, nx - nestW / 2, PY(ny - 48) - 16 * textBoost, nestW, 30 * textBoost, 15 * textBoost); ctx.fill();
+            ctx.fillStyle = "#ffe9a8"; ctx.textBaseline = "middle";
             ctx.fillText(`×${total}`, nx, PY(ny - 48) + 1); ctx.textBaseline = "alphabetic";
         }
     };
@@ -4306,8 +4366,10 @@ function draw(ctx, g, viewW, viewH, dpr) {
             drawEggShape(ctx, 0, 0, 13, item); ctx.restore();
         });
         if (g.tray.length > 10) {
-            ctx.fillStyle = "rgba(90,55,15,0.85)"; rr(ctx, tx - 30 * textBoost, fy - 122 - 15 * (textBoost - 1), 60 * textBoost, 30 * textBoost, 15 * textBoost); ctx.fill();
-            ctx.fillStyle = "#ffe9a8"; ctx.font = fontPx(20); ctx.textBaseline = "middle";
+            ctx.font = fontPx(20);
+            const trayW = Math.max(60 * textBoost, ctx.measureText(`×${g.tray.length}`).width + 28 * textBoost);
+            ctx.fillStyle = "rgba(90,55,15,0.85)"; rr(ctx, tx - trayW / 2, fy - 122 - 15 * (textBoost - 1), trayW, 30 * textBoost, 15 * textBoost); ctx.fill();
+            ctx.fillStyle = "#ffe9a8"; ctx.textBaseline = "middle";
             ctx.fillText(`×${g.tray.length}`, tx, fy - 106); ctx.textBaseline = "alphabetic";
         }
     });
@@ -4324,8 +4386,13 @@ function draw(ctx, g, viewW, viewH, dpr) {
         ctx.strokeStyle = "rgba(90,55,15,0.45)"; ctx.lineWidth = 2.2;
         ctx.beginPath(); ctx.moveTo(bx - 38, fy - 22); ctx.lineTo(bx + 38, fy - 22); ctx.stroke();
         g.rawBuffer.slice(0, 8).forEach((item, i) => drawEggShape(ctx, bx - 21 + (i % 4) * 15, fy - 52 - Math.floor(i / 4) * 14, 10, item));
-        ctx.fillStyle = "#7a4a21"; ctx.font = fontPx(16, 900, 1.35);
-        ctx.fillText(g.rawBuffer.length ? `暂存 ×${g.rawBuffer.length}` : "暂存箱", bx, fy + 22);
+        const rawLabel = g.rawBuffer.length ? `暂存 ×${g.rawBuffer.length}` : "暂存箱";
+        ctx.font = fontPx(16, 900, 1.35);
+        const rawW = ctx.measureText(rawLabel).width + 26 * Math.min(textBoost, 1.35);
+        ctx.fillStyle = "rgba(255,250,238,0.94)"; rr(ctx, bx - rawW / 2, fy + 8, rawW, 27 * Math.min(textBoost, 1.35), 13); ctx.fill();
+        ctx.strokeStyle = "rgba(169,116,79,0.8)"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = "#7a4a21"; ctx.textBaseline = "middle";
+        ctx.fillText(rawLabel, bx, fy + 8 + 13.5 * Math.min(textBoost, 1.35) + 1); ctx.textBaseline = "alphabetic";
     });
     /* 柜台上的蛋(商业区 + 美食广场分半显示) */
     const drawCounterEggs = (cx, cy, items) => {
@@ -4340,8 +4407,10 @@ function draw(ctx, g, viewW, viewH, dpr) {
     add(POS.counter.eggY + 30, () => {
         drawCounterEggs(POS.counter.eggX, POS.counter.eggY, g.lands.food ? g.counter.filter((_, i) => i % 2 === 0) : g.counter);
         if (g.counter.length > 14) {
-            ctx.fillStyle = "rgba(90,55,15,0.88)"; rr(ctx, POS.counter.eggX - 54 * textBoost, PY(POS.counter.eggY - 64) - 16 * textBoost, 108 * textBoost, 32 * textBoost, 16 * textBoost); ctx.fill();
-            ctx.fillStyle = "#ffe9a8"; ctx.font = fontPx(20); ctx.textBaseline = "middle";
+            ctx.font = fontPx(20);
+            const ctrW = Math.max(108 * textBoost, ctx.measureText(`柜台 ×${g.counter.length}`).width + 30 * textBoost);
+            ctx.fillStyle = "rgba(90,55,15,0.88)"; rr(ctx, POS.counter.eggX - ctrW / 2, PY(POS.counter.eggY - 64) - 16 * textBoost, ctrW, 32 * textBoost, 16 * textBoost); ctx.fill();
+            ctx.fillStyle = "#ffe9a8"; ctx.textBaseline = "middle";
             ctx.fillText(`柜台 ×${g.counter.length}`, POS.counter.eggX, PY(POS.counter.eggY - 64) + 1); ctx.textBaseline = "alphabetic";
         }
     });
@@ -4390,8 +4459,10 @@ function draw(ctx, g, viewW, viewH, dpr) {
                 drawEggShape(ctx, 0, 0, 13, item); ctx.restore();
             });
             if (g.cakeTray.length > 10) {
-                ctx.fillStyle = "rgba(90,40,60,0.88)"; rr(ctx, tx - 30 * textBoost, fy - 124 - 15 * (textBoost - 1), 60 * textBoost, 30 * textBoost, 15 * textBoost); ctx.fill();
-                ctx.fillStyle = "#ffe9f2"; ctx.font = fontPx(20); ctx.textBaseline = "middle";
+                ctx.font = fontPx(20);
+                const cakeW = Math.max(60 * textBoost, ctx.measureText(`×${g.cakeTray.length}`).width + 28 * textBoost);
+                ctx.fillStyle = "rgba(90,40,60,0.88)"; rr(ctx, tx - cakeW / 2, fy - 124 - 15 * (textBoost - 1), cakeW, 30 * textBoost, 15 * textBoost); ctx.fill();
+                ctx.fillStyle = "#ffe9f2"; ctx.textBaseline = "middle";
                 ctx.fillText(`×${g.cakeTray.length}`, tx, fy - 108); ctx.textBaseline = "alphabetic";
             }
         });
@@ -4403,7 +4474,7 @@ function draw(ctx, g, viewW, viewH, dpr) {
         const bx = POS.order.bldX, by = PY(POS.order.bldY - 300);
         if (!vis(bx, POS.order.bldY - 300, 320)) return;
         ctx.save(); ctx.translate(bx, by + 46); ctx.scale(textBoost, textBoost); ctx.translate(-bx, -(by + 46));
-        ctx.fillStyle = "rgba(255,252,245,0.97)"; rr(ctx, bx - 168, by - 46, 336, 92, 18); ctx.fill();
+        ctx.fillStyle = "rgba(255,252,245,0.97)"; rr(ctx, bx - 168, by - 48, 336, 100, 18); ctx.fill();
         ctx.strokeStyle = g.order ? "#ffb627" : "#c9b896"; ctx.lineWidth = 4; ctx.stroke();
         ctx.textBaseline = "middle";
         if (g.order) {
@@ -4417,7 +4488,7 @@ function draw(ctx, g, viewW, viewH, dpr) {
             ctx.fillStyle = g.order.tLeft < 25 ? "#e63946" : "#69d58c";
             rr(ctx, bx - 146, by + 14, 292 * clamp(g.order.tLeft / g.order.tMax, 0, 1), 15, 7); ctx.fill();
             ctx.fillStyle = "#7a4a21"; ctx.font = "900 17px " + FONT_STACK;
-            ctx.fillText(`剩 ${Math.ceil(g.order.tLeft)} 秒 · 走进交付圈自动交付`, bx, by + 40);
+            ctx.fillText(`剩 ${Math.ceil(g.order.tLeft)} 秒 · 走进交付圈自动交付`, bx, by + 41);
         } else if (!g.lands.order) {
             ctx.fillStyle = "#8a6a35"; ctx.font = "900 23px " + FONT_STACK;
             ctx.fillText("🔒 批发订单站", bx, by - 6);
@@ -4456,11 +4527,13 @@ function draw(ctx, g, viewW, viewH, dpr) {
             drawCoin(ctx, mx, PY(my + 3) - 38, 12);
         }
         ctx.save(); ctx.translate(mx, PY(my + 39)); ctx.scale(textBoost, textBoost); ctx.translate(-mx, -PY(my + 39));
-        ctx.fillStyle = "rgba(90,55,15,0.9)"; rr(ctx, mx - 60, PY(my + 39) - 16, 120, 32, 16); ctx.fill();
+        ctx.font = "900 21px " + FONT_STACK;
+        const mw2 = Math.max(112, ctx.measureText(`${g.moneyPile}`).width + 72);
+        ctx.fillStyle = "rgba(90,55,15,0.9)"; rr(ctx, mx - mw2 / 2, PY(my + 39) - 16, mw2, 32, 16); ctx.fill();
         ctx.strokeStyle = "#ffd93d"; ctx.lineWidth = 2.4; ctx.stroke();
-        drawCoin(ctx, mx - 38, PY(my + 39), 10);
-        ctx.fillStyle = "#ffd93d"; ctx.font = "900 21px " + FONT_STACK; ctx.textBaseline = "middle";
-        ctx.fillText(`${g.moneyPile}`, mx + 8, PY(my + 39) + 1); ctx.textBaseline = "alphabetic";
+        drawCoin(ctx, mx - mw2 / 2 + 24, PY(my + 39), 10);
+        ctx.fillStyle = "#ffd93d"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
+        ctx.fillText(`${g.moneyPile}`, mx - mw2 / 2 + 42, PY(my + 39) + 1); ctx.textBaseline = "alphabetic"; ctx.textAlign = "center";
         ctx.restore();
     });
     /* 升级牌（木牌告示） */
@@ -4472,8 +4545,10 @@ function draw(ctx, g, viewW, viewH, dpr) {
             const fy = PY(pad.y) + 10;
             const label = pad.label(g);
             ctx.save(); ctx.translate(pad.x, fy); ctx.scale(textBoost, textBoost); ctx.translate(-pad.x, -fy);
-            ctx.font = "900 " + (label.length > 9 ? 16 : 19) + "px " + FONT_STACK;
-            const bw = Math.max(118, ctx.measureText(label).width + 58);
+            let padFs = label.length > 9 ? 16 : 19;
+            ctx.font = "900 " + padFs + "px " + FONT_STACK;
+            while (padFs > 13 && ctx.measureText(label).width > 252) { padFs -= 1; ctx.font = "900 " + padFs + "px " + FONT_STACK; }
+            const bw = Math.max(124, ctx.measureText(label).width + 64);
             const bh = 62;
             const bobY = Math.sin(g.time * 2 + pad.x * 0.04) * 1.6;
             const top = fy - 44 - bh + bobY;
@@ -4487,7 +4562,7 @@ function draw(ctx, g, viewW, viewH, dpr) {
             ctx.strokeStyle = paid > 0 ? "#ff9f1a" : "#a9744f"; ctx.lineWidth = paid > 0 ? 4.4 : 3.4; ctx.stroke();
             miniIcon(ctx, PAD_ICONS[pad.id] || "egg", pad.x - bw / 2 + 27, top + bh / 2 - 4, 36);
             ctx.fillStyle = cost !== null && !afford ? "#8a7f68" : "#5b3a16"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
-            ctx.fillText(label, pad.x - bw / 2 + 50, top + 22);
+            ctx.fillText(label, pad.x - bw / 2 + 52, top + 22);
             ctx.textAlign = "center";
             if (cost !== null) {
                 drawCoin(ctx, pad.x - bw / 2 + 58, top + 45, 9);
@@ -4700,7 +4775,6 @@ function draw(ctx, g, viewW, viewH, dpr) {
         ctx.closePath(); ctx.fill(); ctx.restore();
     }
     ctx.globalAlpha = 1;
-    ctx.font = fontPx(24);
     ctx.lineWidth = 4.5;
     ctx.strokeStyle = "rgba(90,55,15,0.8)";
     ctx.lineJoin = "round";
@@ -4708,9 +4782,16 @@ function draw(ctx, g, viewW, viewH, dpr) {
         if (!vis(f.x, f.y, 100)) continue;
         ctx.globalAlpha = clamp(1.3 - f.t, 0, 1);
         const fy = PY(f.y);
-        ctx.strokeText(f.text, f.x, fy);
+        /* 长飘字按视口宽缩字号并夹回屏内,不溢出、不被边缘切掉 */
+        let fSize = 24;
+        ctx.font = fontPx(fSize);
+        const maxFloaterW = vw * 0.92;
+        while (fSize > 15 && ctx.measureText(f.text).width > maxFloaterW) { fSize -= 1; ctx.font = fontPx(fSize); }
+        const halfW = ctx.measureText(f.text).width / 2;
+        const fx = clamp(f.x, viewL + halfW + 6, viewR - halfW - 6);
+        ctx.strokeText(f.text, fx, fy);
         ctx.fillStyle = f.color;
-        ctx.fillText(f.text, f.x, fy);
+        ctx.fillText(f.text, fx, fy);
     }
     ctx.globalAlpha = 1;
     ctx.restore();
@@ -4770,9 +4851,13 @@ function draw(ctx, g, viewW, viewH, dpr) {
         ctx.beginPath(); ctx.arc(mx + g.px * sx, my + g.py * sy, 4.2, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = "#e63946"; ctx.lineWidth = 2; ctx.stroke();
         /* 传送 affordance:地图下方小标签,冷却时显示剩余秒数 */
-        ctx.font = "900 11px " + FONT_STACK; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        const mmLabel = (g.teleportCd || 0) > 0 ? `🌀 冷却 ${Math.ceil(g.teleportCd)}s` : "🌀 点区域传送";
+        let mmFs = 11;
+        ctx.font = "900 " + mmFs + "px " + FONT_STACK;
+        while (mmFs > 9 && ctx.measureText(mmLabel).width > mw - 4) { mmFs -= 0.5; ctx.font = "900 " + mmFs + "px " + FONT_STACK; }
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
         ctx.fillStyle = (g.teleportCd || 0) > 0 ? "rgba(255,240,200,0.55)" : "#ffe9a8";
-        ctx.fillText((g.teleportCd || 0) > 0 ? `🌀 冷却 ${Math.ceil(g.teleportCd)}s` : "🌀 点区域传送", mx + mw / 2, my + mh + 11);
+        ctx.fillText(mmLabel, mx + mw / 2, my + mh + 11);
         /* 关闭徽章:右上角大✕收起小地图,深底白字清晰可见(点击判定见 minimapHit,同坐标) */
         ctx.beginPath(); ctx.arc(mx + mw - 9, my + 9, 13, 0, Math.PI * 2);
         ctx.fillStyle = "rgba(91,58,22,0.95)"; ctx.fill();
@@ -4803,7 +4888,7 @@ var canvas = document.getElementById("cv");
 /* 不用 desynchronized:它绕过合成器同步,在部分安卓机上会撕裂/闪烁 */
 var ctx = canvas.getContext("2d", { alpha: false });
 var el = {};
-["hudCoins","hudBasket","hudHens","hudComm","hudSold","hudEmp","hudTask","hudTaskLabel","btnSkipGuide","hudEvent","hint","hintText",
+["hudTop","taskBar","hudCoins","hudBasket","hudHens","hudComm","hudSold","hudEmp","hudTask","hudTaskLabel","btnSkipGuide","hudEvent","hint","hintText",
  "btnSettings","btnMap","settingsOverlay","btnSettingsClose","btnSettingsX",
  "btnUpgrade","upgradeGuideArrow","btnTask","taskBadge",
  "upgradeOverlay","btnUpgradeX","btnUpgradeClose","upgradeCoins","upgradeToast","upgradeList",
@@ -5130,11 +5215,11 @@ function renderUpgradePanel(flashId) {
       btn = "<button type=\"button\" class=\"up-buy\" disabled><span class=\"up-price\">🔒</span><span class=\"up-sub\">" + lockSub + "</span></button>";
     } else if (game.coins >= info.remain) {
       btn = "<button type=\"button\" class=\"up-buy can\" data-buy=\"" + id + "\" aria-label=\"" + (verb[id] || "升级") + info.name + "，花费 " + info.remain + " 金币\">" +
-        "<span class=\"up-price\">" + (verb[id] || "升级") + " 🪙" + info.remain + "</span>" +
-        (info.paid > 0 ? "<span class=\"up-sub\">已付 " + info.paid + " · 原价 " + info.cost + "</span>" : "") + "</button>";
+        "<span class=\"up-price\">🪙" + info.remain + "</span>" +
+        "<span class=\"up-sub\">" + (verb[id] || "升级") + (info.paid > 0 ? " · 已付 " + info.paid + "/" + info.cost : "") + "</span></button>";
     } else {
       btn = "<button type=\"button\" class=\"up-buy\" disabled aria-label=\"" + info.name + "金币不足，还差 " + (info.remain - game.coins) + " 金币\">" +
-        "<span class=\"up-price\">🪙" + info.remain + "</span><span class=\"up-sub\">还差 " + (info.remain - game.coins) + " 金币</span></button>";
+        "<span class=\"up-price\">🪙" + info.remain + "</span><span class=\"up-sub\">还差 " + (info.remain - game.coins) + "</span></button>";
     }
     return "<div class=\"up-card" + (id === flashId ? " flash" : "") + "\">" +
       "<div class=\"up-icon\" aria-hidden=\"true\">" + info.icon + "</div>" +
@@ -5191,7 +5276,7 @@ function rewardBtn(kind, id, reward, claimed, claimable, lack) {
     return "<button type=\"button\" class=\"up-buy max\" disabled><span class=\"up-price\">✅ 已领取</span><span class=\"up-sub\">🪙" + reward + "</span></button>";
   if (claimable)
     return "<button type=\"button\" class=\"up-buy can\" data-claim-" + kind + "=\"" + id + "\" aria-label=\"领取奖励 " + reward + " 金币\">" +
-      "<span class=\"up-price\">领取 🪙" + reward + "</span></button>";
+      "<span class=\"up-price\">🪙" + reward + "</span><span class=\"up-sub\">领取奖励</span></button>";
   return "<button type=\"button\" class=\"up-buy\" disabled><span class=\"up-price\">🪙" + reward + "</span>" +
     "<span class=\"up-sub\">还差 " + lack + "</span></button>";
 }
@@ -5232,12 +5317,12 @@ function renderTaskPanel() {
   var sections = [
     { icon: "🧺", name: "背筐", num: game.basket.length + "/" + cap(game), arr: game.basket },
     { icon: "📦", name: "暂存箱", num: game.rawBuffer.length + "/" + RAWBOX_CAP, arr: game.rawBuffer },
-    { icon: "🍳", name: "出餐台", num: game.tray.length + " 个", arr: game.tray },
+    { icon: "🍳", name: "出餐台", num: game.tray.length + "/" + TRAY_CAP, arr: game.tray },
     { icon: "🎂", name: "取蛋糕台", num: game.cakeTray.length + " 个", arr: game.cakeTray },
     { icon: "🏪", name: "柜台", num: game.counter.length + " 个", arr: game.counter },
     { icon: "🐔", name: "鸡窝", num: game.nest.length + "/" + nestCap(game), arr: game.nest },
     { icon: "🐣", name: "孵化中", num: game.incubators.filter(function (i) { return i.active; }).length + "/" + hatchSlots(game), arr: null },
-    { icon: "🪙", name: "收银台钱堆", num: game.moneyPile + " 金币", arr: null },
+    { icon: "🪙", name: "收银台", num: game.moneyPile + " 金币", arr: null },
   ];
   el.tabStore.innerHTML = "<div class=\"store-grid\">" + sections.map(function (sec) {
     var chips = "";
@@ -5254,8 +5339,8 @@ function renderTaskPanel() {
       (chips ? "<div class=\"store-items\">" + chips + "</div>" : "<div class=\"store-empty\">" + (sec.arr ? "空的" : "—") + "</div>") +
       "</div>";
   }).join("") + "</div>" +
-    "<p class=\"settings-note\">累计已卖 " + game.totalSold + " 个 · 累计收钱 " + game.totalMoneyCollected +
-    " 金币 · 母鸡 " + game.hens + " 只 · 员工 " + game.employees.length + " 名</p>";
+    "<p class=\"settings-note\"><span class=\"nb\">累计已卖 " + game.totalSold + " 个</span> · <span class=\"nb\">累计收钱 " + game.totalMoneyCollected +
+    " 金币</span> · <span class=\"nb\">母鸡 " + game.hens + " 只</span> · <span class=\"nb\">员工 " + game.employees.length + " 名</span></p>";
 }
 el.btnTask.addEventListener("click", function () {
   ensureAudio();
@@ -5308,7 +5393,7 @@ function renderEmpPanel() {
       ? "<span>员工满了，扩建商业区/解锁员工宿舍可增加上限</span>"
       : "<span>下一名招聘价 " + hireCost(g) + " 金币</span>");
   if (!g.employees.length) {
-    el.empList.innerHTML = "<div class=\"emp-empty\">还没有员工 🐣<br>攒够 200 金币，点底部「⬆️升级」按钮招聘，<br>员工就会跑进来喊你老板！</div>";
+    el.empList.innerHTML = "<div class=\"emp-empty\">还没有员工 🐣<br>攒够 200 金币，点底部「⬆️升级」招聘，员工就会跑进来喊你老板！</div>";
     return;
   }
   el.empList.innerHTML = g.employees.map(function (e, i) {
@@ -5323,11 +5408,11 @@ function renderEmpPanel() {
     }).join("");
     return "<div class=\"emp-card\"><div class=\"emp-top\">" +
       "<div class=\"emp-avatar\" style=\"background:" + role.color + "\">" + role.icon + "</div>" +
-      "<div><div class=\"emp-name\">" + e.name + " " + "★".repeat(e.lvl) + (e.unpaid ? " 💤停工中" : "") + "</div>" +
+      "<div class=\"emp-info\"><div class=\"emp-name\">" + e.name + " " + "★".repeat(e.lvl) + (e.unpaid ? " 💤停工中" : "") + "</div>" +
       "<div class=\"emp-meta\">" + role.name + " Lv." + e.lvl + " · 背筐 " + empCap(e) + " 格 · 工资 " + empWage(e, g) + "/60秒</div></div>" +
       "<button type=\"button\" class=\"emp-up\" data-up=\"" + i + "\"" +
       (cost === null || g.coins < cost ? " disabled" : "") + ">" +
-      (cost === null ? "已满级" : "培训升级 🪙" + cost) + "</button></div>" +
+      (cost === null ? "已满级" : "培训 🪙" + cost) + "</button></div>" +
       "<div class=\"emp-roles\">" + roleBtns + "</div></div>";
   }).join("");
 }
@@ -5448,9 +5533,9 @@ function syncHud() {
   if (game.lands.order && game.order)
     evParts.push("📦 " + ITEM_NAMES[game.order.item] + " " + game.order.got + "/" + game.order.need + " · " + Math.ceil(game.order.tLeft) + "秒");
   else if (game.lands.night && game.nightOn)
-    evParts.push("🌙 夜市开市 · 售价+50% · " + Math.ceil(game.nightT) + "秒");
+    evParts.push("🌙 夜市售价+50% · " + Math.ceil(game.nightT) + "秒");
   else if (game.lands.night)
-    evParts.push("🏮 距夜市开市 " + Math.ceil(game.nightT) + "秒");
+    evParts.push("🏮 夜市倒计时 " + Math.ceil(game.nightT) + "秒");
   var evText = evParts.join(" · ");
   if (hudCache.ev !== evText) {
     hudCache.ev = evText;
@@ -5462,6 +5547,9 @@ function syncHud() {
     if (game.hint) { el.hintText.textContent = game.hint; el.hint.classList.add("show"); }
     else el.hint.classList.remove("show");
   }
+  /* 任务条紧跟 HUD 实际高度:胶囊换行/事件条出现时自动下移,永不与 HUD 重叠挤压 */
+  var taskTop = el.hudTop.offsetHeight + 8;
+  if (hudCache.taskTop !== taskTop) { hudCache.taskTop = taskTop; el.taskBar.style.top = taskTop + "px"; }
 }
 
 var last = performance.now(), hudT = 0, saveT = 5;
