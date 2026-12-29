@@ -250,7 +250,7 @@
   </div>
 
   <div class="hint" id="hint"><span id="hintText"></span></div>
-  <div class="keys-hint">WASD / 方向键移动 · 滚轮缩放 · 双击恢复视角</div>
+  <div class="keys-hint">WASD / 方向键移动 · Shift 疾跑 · 点小地图传送 · 滚轮缩放</div>
 
   <div id="joy" role="application" aria-label="虚拟摇杆"><div id="joyKnob">🧺</div></div>
 
@@ -258,10 +258,13 @@
     <div class="dialog">
       <h2>🥚 鸡蛋大亨怎么玩</h2>
       <ol>
-        <li><b>移动</b>：手机拖摇杆（或拖画面），电脑 WASD / 方向键。已解锁区域之间、建筑前后都能自由穿过；<b>未解锁区域是禁入区</b>——建筑和地面都已建好、正常显示，只是边界有一圈金色虚线光圈和花坛边，入口木牌写着区域名和解锁价格，人和员工暂时进不去，解锁后光圈消散才能进入。也不能走出地图边界。</li>
+        <li><b>移动</b>：手机拖摇杆（或拖画面），电脑 WASD / 方向键。已解锁区域、建筑、桌椅、树木、招牌全部不挡路，可以任意直线穿行，板块之间是开阔草地和加宽的主路，不用只走小路；唯一拦路的只有<b>未解锁区域</b>——建筑和地面都已建好、正常显示，只是边界有一圈金色虚线光圈和花坛边，入口木牌写着区域名和解锁价格，人和员工暂时进不去，解锁后光圈消散才能进入。也不能走出地图边界。</li>
+        <li>🏃 <b>疾跑</b>：摇杆推到边缘（或拖画面推远）、电脑按住 Shift，速度 ×1.6，脚下扬尘带速度线，赶路不用慢慢走。</li>
+        <li>🗺️ <b>快速传送</b>：点右上角小地图上的已解锁区域，直接传送到该区域入口（2 秒冷却，光圈动画）；未解锁区域点小地图只会提示未解锁，不能传送进去。</li>
         <li><b>视角缩放</b>：手机双指捏合、电脑滚轮，或点右下角「+ / −」按钮（可长按），在 40%–180% 之间缩放；双击画面恢复 100%。缩到最小能总览大半张大地图，放到最大看清细节。视角倍率会自动记住，下次打开恢复（重置游戏不会重置视角）。</li>
         <li><b>不用点按钮</b>：走进地面的发光圈就自动干活，走出来就停。</li>
         <li>🐔 鸡舍收蛋进背筐 → 🍳 煎蛋区放进锅、再去出餐台取煎蛋 → 🏪 商业区放上柜台卖给顾客 → 🪙 收银台收钱。</li>
+        <li>📦 <b>暂存箱</b>（煎蛋区西北角）：锅满了、筐装不下时，把背筐里的生鸡蛋（金鸡蛋也可以）背进暂存箱的发光圈，自动存入暂存箱（上限 60 个，满了会提示、蛋不会丢）。之后站在煎蛋区或烘焙坊，会自动从暂存箱取蛋下锅/进烤箱；煎蛋员和批发订单也会从暂存箱取用。</li>
         <li>🗺️ <b>大地图</b>：鸡舍在西北、孵化区在东北、煎蛋区在中部、商业区在东南，西南是独立的<b>升级区</b>，东边新开一条<b>商业带</b>（烘焙坊、夜市小吃街、批发订单站），主路相连、路牌指引，右上角小地图看全图位置——背筐、鞋子、鸡舍、煎蛋区、孵化区、商业扩建、招聘、培训各有一块牌子，牌与牌之间留足空地，站在哪块牌上就只买哪项，站在两块牌中间不会误触。</li>
         <li>🏞️ <b>解锁地皮</b>：地图四周有 4 块地皮，建筑都已建好正常显示，未解锁时边界有金色光圈围着、不能进入；走到边界附近会提示名称和解锁价格，站在<b>边界外侧</b>的解锁牌上、金币够时自动扣钱解锁（解锁后光圈消散），金币不够只提示差额不扣钱：北边<b>扩建鸡舍</b>（600，母鸡上限+6、鸡窝+20）、东边<b>美食广场</b>（1000，顾客更多、售价+10%）、西边<b>员工宿舍</b>（1500，员工上限+2、工资-20%）、南边<b>金蛋牧场</b>（2500，孵化位+2、金母鸡和金鸡蛋更常见）。</li>
         <li>👥 <b>雇佣员工</b>：站在西南升级区的招聘牌上花 200 金币雇第一名员工（之后每次 ×1.8，商业区扩建一级上限 +1，解锁员工宿舍再 +2，最多 8 名）。点顶部「员工」按钮打开面板，随时切换岗位、培训升级。</li>
@@ -328,27 +331,31 @@ const POS = {
 /* 7 块可解锁地皮:未解锁时建筑地面正常建模正常显示,只是禁入(金色光圈+花坛边,
    人和员工都进不去);解锁牌(padX,padY)在边界外侧,站在牌上金币够时自动付钱解锁;
    入口木牌(signX,signY)在边界内侧靠近入口处,写区域名+锁+价格 */
+/* 板块占地收紧到建筑核心范围,板块之间留 300~460 宽的开阔草地/大道,
+   不再被一排排大板块挤得只能走窄缝;解锁牌仍在边界外侧的开阔处 */
 const LANDS = [
-    { key: "coop", name: "扩建鸡舍", cost: 600, effect: "母鸡上限+6 · 鸡窝+20", x: 1120, y: 100, w: 760, h: 560, padX: 1500, padY: 730, signX: 1680, signY: 645 },
-    { key: "food", name: "美食广场", cost: 1000, effect: "顾客更多 · 售价+10%", x: 2240, y: 920, w: 660, h: 560, padX: 2140, padY: 1200, signX: 2295, signY: 1200 },
-    { key: "dorm", name: "员工宿舍", cost: 1500, effect: "员工上限+2 · 工资-20%", x: 100, y: 920, w: 660, h: 560, padX: 860, padY: 1200, signX: 705, signY: 1200 },
-    { key: "gold", name: "金蛋牧场", cost: 2500, effect: "孵化位+2 · 金鸡更常见", x: 1520, y: 1740, w: 460, h: 780, padX: 1750, padY: 1640, signX: 1605, signY: 1975 },
-    { key: "bakery", name: "烘焙坊", cost: 3000, effect: "鸡蛋烤蛋糕 · 蛋糕卖18金币", x: 3200, y: 100, w: 1000, h: 560, padX: 3120, padY: 380, signX: 3290, signY: 380 },
-    { key: "night", name: "夜市小吃街", cost: 5000, effect: "夜市60秒 · 顾客多售价+50%", x: 3200, y: 920, w: 1000, h: 560, padX: 3120, padY: 1200, signX: 3290, signY: 1200 },
-    { key: "order", name: "批发订单站", cost: 8000, effect: "大额批发订单 · 限时交付", x: 3200, y: 1740, w: 1000, h: 720, padX: 3120, padY: 2100, signX: 3290, signY: 2100 },
+    { key: "coop", name: "扩建鸡舍", cost: 600, effect: "母鸡上限+6 · 鸡窝+20", x: 1180, y: 150, w: 640, h: 470, padX: 1500, padY: 730, signX: 1680, signY: 560 },
+    { key: "food", name: "美食广场", cost: 1000, effect: "顾客更多 · 售价+10%", x: 2300, y: 960, w: 540, h: 440, padX: 2140, padY: 1200, signX: 2360, signY: 1200 },
+    { key: "dorm", name: "员工宿舍", cost: 1500, effect: "员工上限+2 · 工资-20%", x: 160, y: 960, w: 540, h: 440, padX: 860, padY: 1200, signX: 640, signY: 1200 },
+    { key: "gold", name: "金蛋牧场", cost: 2500, effect: "孵化位+2 · 金鸡更常见", x: 1560, y: 1780, w: 380, h: 680, padX: 1750, padY: 1640, signX: 1620, signY: 1975 },
+    { key: "bakery", name: "烘焙坊", cost: 3000, effect: "鸡蛋烤蛋糕 · 蛋糕卖18金币", x: 3300, y: 150, w: 840, h: 510, padX: 3120, padY: 380, signX: 3360, signY: 380 },
+    { key: "night", name: "夜市小吃街", cost: 5000, effect: "夜市60秒 · 顾客多售价+50%", x: 3300, y: 960, w: 840, h: 440, padX: 3120, padY: 1200, signX: 3360, signY: 1200 },
+    { key: "order", name: "批发订单站", cost: 8000, effect: "大额批发订单 · 限时交付", x: 3300, y: 1780, w: 840, h: 640, padX: 3120, padY: 2100, signX: 3360, signY: 2100 },
 ];
+const RAWBOX_CAP = 60; /* 暂存箱容量:玩家存蛋与员工存蛋共用同一上限 */
 const landOf = (key) => LANDS.find((l) => l.key === key);
 /* ================= 未解锁禁入区 =================
    8 个未解锁区域(7 块地皮 + 孵化区)统一成矩形禁入区,矩形与区域地面范围一致
    (地皮矩形外扩 20)。人物/员工只能在已解锁区域活动:移动时按身体半径挡在边界外
    并沿边界滑动;员工用可见性图绕开禁入区。已解锁区域之间仍自由穿梭,无其他墙。 */
-const PLAYER_R = 38, EMP_R = 32;
-const HATCH_ZONE = { key: "hatch", name: "孵化区", cost: 100, effect: "孵小鸡长大下蛋", x: 2220, y: 80, w: 700, h: 600, padId: "hatchUnlock", signX: 2340, signY: 645 };
+/* 身体碰撞半径只取脚下小圈(人物/员工精灵本身不挡路),贴边界也能顺畅滑行 */
+const PLAYER_R = 24, EMP_R = 20;
+const HATCH_ZONE = { key: "hatch", name: "孵化区", cost: 100, effect: "孵小鸡长大下蛋", x: 2280, y: 150, w: 580, h: 510, padId: "hatchUnlock", signX: 2340, signY: 600 };
 function lockedZones(g) {
     const zones = [];
     for (const l of LANDS)
         if (!g.lands[l.key])
-            zones.push({ key: l.key, name: l.name, cost: l.cost, effect: l.effect, x: l.x - 20, y: l.y - 20, w: l.w + 40, h: l.h + 40, padId: "land:" + l.key, signX: l.signX, signY: l.signY });
+            zones.push({ key: l.key, name: l.name, cost: l.cost, effect: l.effect, x: l.x, y: l.y, w: l.w, h: l.h, padId: "land:" + l.key, signX: l.signX, signY: l.signY });
     if (!g.hatchUnlocked) zones.push(HATCH_ZONE);
     return zones;
 }
@@ -380,7 +387,7 @@ function ejectFromLocked(g, obj, xk, yk, r) {
             { x: obj[xk], y: z.y - r - 2 }, { x: obj[xk], y: z.y + z.h + r + 2 },
         ];
         for (const c of cands) {
-            c.x = clamp(c.x, 45, WORLD_W - 45); c.y = clamp(c.y, 45, WORLD_H - 45);
+            c.x = clamp(c.x, 36, WORLD_W - 36); c.y = clamp(c.y, 36, WORLD_H - 36);
             if (pointInLocked(g, c.x, c.y, r)) continue;
             /* 靠地图边缘的窄缝候选加罚,优先移到内侧开阔的已解锁区域 */
             const edgePenalty = (c.x < 95 || c.x > WORLD_W - 95 || c.y < 95 || c.y > WORLD_H - 95) ? 260 : 0;
@@ -397,8 +404,8 @@ function moveWithLocked(g, obj, xk, yk, dx, dy, r) {
     if (pointInLocked(g, obj[xk], obj[yk], r)) obj[xk] -= dx;
     obj[yk] += dy;
     if (pointInLocked(g, obj[xk], obj[yk], r)) obj[yk] -= dy;
-    obj[xk] = clamp(obj[xk], 45, WORLD_W - 45);
-    obj[yk] = clamp(obj[yk], 45, WORLD_H - 45);
+    obj[xk] = clamp(obj[xk], 36, WORLD_W - 36);
+    obj[yk] = clamp(obj[yk], 36, WORLD_H - 36);
 }
 /* 线段是否穿过禁入区内部(按身体半径扩张,略收 3px 允许贴角滑过) */
 function segHitsLocked(x1, y1, x2, y2, z, r) {
@@ -463,6 +470,56 @@ function findPath(g, sx, sy, tx, ty, r) {
     return path.length ? path : [{ x: tx, y: ty }];
 }
 
+/* ================= 快速传送(点小地图) =================
+   已解锁区域(基础四区 + 已解锁地皮/孵化区)可传送到入口;未解锁只提示不传送。
+   入口点都在已解锁一侧(地皮入口即边界外解锁牌位置),不破坏禁入规则 */
+function teleportZones(g) {
+    const zones = [
+        { key: "coopBase", name: "鸡舍", x: 80, y: 80, w: 700, h: 600, tx: 430, ty: 700, locked: false },
+        { key: "fryBase", name: "煎蛋区", x: 1100, y: 900, w: 800, h: 600, tx: 1500, ty: 1350, locked: false },
+        { key: "upgradeBase", name: "升级区", x: 60, y: 1720, w: 1340, h: 820, tx: 745, ty: 2200, locked: false },
+        { key: "commBase", name: "商业区", x: 2120, y: 1720, w: 800, h: 820, tx: 2800, ty: 2250, locked: false },
+        { key: "hatch", name: "孵化区", x: HATCH_ZONE.x, y: HATCH_ZONE.y, w: HATCH_ZONE.w, h: HATCH_ZONE.h, tx: POS.hatchPad.x, ty: POS.hatchPad.y, locked: !g.hatchUnlocked, cost: 100 },
+    ];
+    for (const l of LANDS)
+        zones.push({ key: l.key, name: l.name, x: l.x, y: l.y, w: l.w, h: l.h, tx: l.padX, ty: l.padY, locked: !g.lands[l.key], cost: l.cost });
+    return zones;
+}
+function flashHint(g, text, secs) { g.flashHint = text; g.flashHintT = secs || 2.4; }
+function teleportTo(g, zone) {
+    if (zone.locked) {
+        flashHint(g, `🔒 ${zone.name}未解锁，不能传送 · 需 ${zone.cost} 金币解锁，先走到边界外解锁牌解锁`);
+        floater(g, g.px, g.py - 96, "🔒 未解锁", "#ffab7a");
+        beep(g, 220, 0.12, "square", 0.04);
+        return false;
+    }
+    if (dist(g.px, g.py, zone.tx, zone.ty) < 150) {
+        flashHint(g, `📍 已经在${zone.name}附近啦`, 1.6);
+        return false;
+    }
+    if ((g.teleportCd || 0) > 0) {
+        flashHint(g, `🌀 传送冷却中，还剩 ${Math.ceil(g.teleportCd)} 秒`, 1.4);
+        return false;
+    }
+    if (!Array.isArray(g.teleportFx)) g.teleportFx = [];
+    g.teleportFx.push({ x: g.px, y: g.py, t: 0 });
+    g.px = zone.tx; g.py = zone.ty;
+    g.camX = g.px; g.camY = g.py; /* 相机直接跟到目的地,不跨图长 pan */
+    g.teleportFx.push({ x: g.px, y: g.py, t: 0 });
+    g.teleportCd = 2;
+    g.transferT = Math.max(g.transferT || 0, 0.15); /* 落地不立刻触发脚下区域 */
+    burst(g, g.px, g.py - 40, ["#ffd93d", "#7ae0d3", "#ffffff"], 26);
+    floater(g, g.px, g.py - 110, `🌀 传送到${zone.name}`, "#7ae0d3");
+    flashHint(g, `🌀 已传送到${zone.name}入口`, 1.8);
+    beep(g, 784, 0.12, "triangle", 0.07);
+    setTimeout(() => beep(g, 1175, 0.16, "triangle", 0.07), 90);
+    return true;
+}
+/* 小地图几何:绘制与点击共用同一份,保证点哪是哪 */
+function minimapRect(viewW) {
+    const mw = Math.min(118, viewW * 0.3), mh = mw * WORLD_H / WORLD_W;
+    return { mw, mh, mx: viewW - mw - 10, my: 262 };
+}
 const BASKET_CAPS = [5, 10, 20, 35, 60, 100];
 const BASKET_NAMES = ["小竹筐", "大竹筐", "背篓", "大背篓", "推车", "金推车"];
 const COMM_NAMES = ["", "路边小摊", "早餐摊", "早餐店", "美食街", "鸡蛋大亨"];
@@ -561,7 +618,8 @@ function freshGame() {
         px: POS.spawn.x, py: POS.spawn.y, face: 1, walkPhase: 0, moving: false, basketBounce: 0, fullShake: 0,
         hensList: [], chicks: [], customers: [], pans: [], incubators: [], ovens: [], flies: [], floaters: [], particles: [],
         transferT: 0, customerT: 3, unlockFx: [], collectStreak: 0, time: 0, activeZone: "", hint: "", camX: POS.spawn.x, camY: POS.spawn.y, coinPop: 0,
-        pendingBasket: 0, started: false,
+        pendingBasket: 0, started: false, sprinting: false, moveDirX: 1, moveDirY: 0, dustT: 0,
+        teleportCd: 0, teleportFx: [], flashHint: "", flashHintT: 0, pendingRawBox: 0,
     };
     syncEntities(g);
     return g;
@@ -612,6 +670,7 @@ function applySave(g, raw) {
         g.chicks = [];
         g.pendingBasket = 0;
         g.unlockFx = [];
+        g.teleportFx = []; g.teleportCd = 0; g.flashHint = ""; g.flashHintT = 0; g.pendingRawBox = 0; g.sprinting = false;
         g.hensList = [];
         g.pans = [];
         g.incubators = [];
@@ -691,7 +750,7 @@ function unlockLand(g, key) {
     g.lands[key] = true;
     const l = landOf(key);
     const cx = l.x + l.w / 2, cy = l.y + l.h / 2;
-    celebrateUnlock(g, { x: l.x - 20, y: l.y - 20, w: l.w + 40, h: l.h + 40 }, `${l.name} 建成!`, l.effect);
+    celebrateUnlock(g, { x: l.x, y: l.y, w: l.w, h: l.h }, `${l.name} 建成!`, l.effect);
     if (key === "coop") {
         /* 一半母鸡搬去二号鸡舍 */
         g.hensList.forEach((h, i) => {
@@ -797,7 +856,7 @@ function burst(g, x, y, colors, n = 16) {
     for (let i = 0; i < n && g.particles.length < particleCap(); i++) {
         const pt = acquire(particlePool);
         pt.x = x; pt.y = y; pt.vx = rand(-130, 130); pt.vy = rand(-190, -30);
-        pt.t = 0; pt.color = colors[i % colors.length] ?? "#ffd93d"; pt.size = rand(3, 7);
+        pt.t = 0; pt.dust = false; pt.color = colors[i % colors.length] ?? "#ffd93d"; pt.size = rand(3, 7);
         g.particles.push(pt);
     }
 }
@@ -812,8 +871,8 @@ function addToBasket(g, item) {
 /* 已解锁区域之间自由穿梭、建筑不挡路;只有未解锁禁入区和地图边界挡人。
    collide 做兜底:夹地图边界 + 若 somehow 在禁入区内则移出(正常移动走 moveWithLocked) */
 function collide(g) {
-    g.px = clamp(g.px, 45, WORLD_W - 45);
-    g.py = clamp(g.py, 45, WORLD_H - 45);
+    g.px = clamp(g.px, 36, WORLD_W - 36);
+    g.py = clamp(g.py, 36, WORLD_H - 36);
     ejectFromLocked(g, g, "px", "py", PLAYER_R);
 }
 function taskDone(g) {
@@ -864,30 +923,49 @@ function checkTask(g) {
         }
     }
 }
-function update(g, dt, moveX, moveY) {
+function update(g, dt, moveX, moveY, sprint) {
     g.time += dt;
-    /* 地图扩大后基础移速 215→290(+35%),鞋子每级 +40(满级 490) */
-    const speed = 290 + g.shoeLvl * 40;
+    /* 大地图走路费劲:基础移速 290→405(+40%),鞋子每级 +55(满级 680);
+       疾跑(摇杆推到边缘/拖画面推远/Shift)×1.6,步频按实际距离推进不滑步 */
     const mag = Math.hypot(moveX, moveY);
     g.moving = mag > 0.12;
+    g.sprinting = !!sprint && g.moving;
+    const speed = (405 + g.shoeLvl * 55) * (g.sprinting ? 1.6 : 1);
     if (g.moving) {
         const stepX = moveX / Math.max(1, mag) * speed * dt * Math.min(1, mag + 0.25);
         const stepY = moveY / Math.max(1, mag) * speed * dt * Math.min(1, mag + 0.25);
         const ox = g.px, oy = g.py;
-        moveWithLocked(g, g, "px", "py", stepX, stepY, PLAYER_R); /* 未解锁区挡住并沿边界滑动 */
+        moveWithLocked(g, g, "px", "py", stepX, stepY, PLAYER_R); /* 唯一阻挡:未解锁区边界(沿边滑动)+地图边界 */
         if (Math.abs(moveX) > 0.15)
             g.face = moveX > 0 ? 1 : -1;
-        /* 步频按实际移动距离推进(被边界挡住时不原地踏步打滑) */
+        g.moveDirX = moveX / mag; g.moveDirY = moveY / mag;
+        /* 步频按实际移动距离推进(被边界挡住时不原地踏步打滑,疾跑自动加快) */
         g.walkPhase += Math.hypot(g.px - ox, g.py - oy) * 11 / 215;
+        /* 疾跑尘土:脚后扬起小尘团,限量生成不堆粒子 */
+        if (g.sprinting) {
+            g.dustT = (g.dustT || 0) - dt;
+            if (g.dustT <= 0 && g.particles.length < particleCap()) {
+                g.dustT = 0.035;
+                const pt = acquire(particlePool);
+                pt.x = g.px - g.moveDirX * 22 + rand(-8, 8); pt.y = g.py + 24 - g.moveDirY * 10 + rand(-3, 3);
+                pt.vx = -g.moveDirX * rand(40, 90) + rand(-18, 18); pt.vy = rand(-26, -6);
+                pt.t = 0; pt.dust = true; pt.color = "rgba(232,214,178,0.85)"; pt.size = rand(5, 9);
+                g.particles.push(pt);
+            }
+        }
     }
     else collide(g);
+    if ((g.teleportCd || 0) > 0) g.teleportCd -= dt;
+    if ((g.flashHintT || 0) > 0) g.flashHintT -= dt;
+    if (Array.isArray(g.teleportFx) && g.teleportFx.length) { for (const fx of g.teleportFx) fx.t += dt; g.teleportFx = g.teleportFx.filter((fx) => fx.t < 0.7); }
     g.basketBounce = Math.max(0, g.basketBounce - dt * 5);
     g.fullShake = Math.max(0, g.fullShake - dt * 3);
     g.coinPop = Math.max(0, g.coinPop - dt * 4);
     if (Array.isArray(g.unlockFx) && g.unlockFx.length) { for (const fx of g.unlockFx) fx.t += dt; g.unlockFx = g.unlockFx.filter((fx) => fx.t < 1.6); }
-    /* 跟随系数随移速同步 +35%(5→6.75),稳态滞后距离与旧版一致,人不脱离画面中心 */
-    g.camX += (g.px - g.camX) * Math.min(1, dt * 6.75);
-    g.camY += (g.py - g.camY) * Math.min(1, dt * 6.75);
+    /* 跟随系数随移速同步(基础 9.5,疾跑 16.5),稳态滞后不随提速变大,人不脱离画面中心 */
+    const camK = g.sprinting ? 16.5 : 9.5;
+    g.camX += (g.px - g.camX) * Math.min(1, dt * camK);
+    g.camY += (g.py - g.camY) * Math.min(1, dt * camK);
     /* 相机死区:足够接近就吸附停稳,避免亚像素无限漂移让细线/网格抖动闪烁 */
     if (Math.abs(g.px - g.camX) < 0.6) g.camX = g.px;
     if (Math.abs(g.py - g.camY) < 0.6) g.camY = g.py;
@@ -1132,7 +1210,7 @@ function update(g, dt, moveX, moveY) {
         g.transferT = 0.12;
         autoTransfer(g, zone);
     }
-    g.hint = zoneHint(g, zone);
+    g.hint = (g.flashHintT > 0 && g.flashHint) ? g.flashHint : zoneHint(g, zone);
     /* 飞行物 */
     for (let i = g.flies.length - 1; i >= 0; i--) {
         const f = g.flies[i];
@@ -1173,8 +1251,9 @@ function update(g, dt, moveX, moveY) {
         p.t += dt;
         p.x += p.vx * dt;
         p.y += p.vy * dt;
-        p.vy += 420 * dt;
-        if (p.t > 0.85) {
+        if (p.dust) { p.vx *= 0.92; p.vy *= 0.92; }
+        else p.vy += 420 * dt;
+        if (p.t > (p.dust ? 0.45 : 0.85)) {
             g.particles.splice(i, 1);
             release(particlePool, p);
         }
@@ -1241,6 +1320,7 @@ function detectZone(g) {
     if (dist(g.px, g.py, POS.coop.x, POS.coop.y) < 100) return "coop";
     if (g.lands.coop && dist(g.px, g.py, POS.coop2.x, POS.coop2.y) < 100) return "coop2";
     if (g.hatchUnlocked && dist(g.px, g.py, POS.hatch.x, POS.hatch.y) < 95) return "hatch";
+    if (dist(g.px, g.py, POS.rawBox.x, POS.rawBox.y) < 85) return "rawBox";
     if (dist(g.px, g.py, POS.fryIn.x, POS.fryIn.y) < 90) return "fryIn";
     if (dist(g.px, g.py, POS.tray.x, POS.tray.y) < 90) return "tray";
     if (dist(g.px, g.py, POS.counter.x, POS.counter.y) < 105) return "counter";
@@ -1263,12 +1343,18 @@ function zoneHint(g, zone) {
         case "coop":
         case "coop2": return full ? "🧺 筐满了！背去中部煎蛋区" : g.nest.length ? "🥚 自动收蛋中…" : "母鸡正在下蛋，等一等…";
         case "hatch": return g.basket.some((i) => i === "raw" || i === "goldRaw") ? "🥚 自动放入孵化器…" : "背生鸡蛋来这里孵小鸡";
-        case "fryIn": return g.basket.some((i) => i === "raw" || i === "goldRaw") ? "🍳 自动把蛋放进锅…" : "背生鸡蛋来这里煎";
+        case "rawBox": {
+            const hasRaw = g.basket.some((i) => i === "raw" || i === "goldRaw");
+            if (hasRaw && g.rawBuffer.length + (g.pendingRawBox || 0) >= RAWBOX_CAP) return `📦 暂存箱满了（${RAWBOX_CAP}/${RAWBOX_CAP}），蛋还在筐里，先煎蛋/卖掉腾位置`;
+            if (hasRaw) return "📦 自动把生鸡蛋放进暂存箱…";
+            return g.rawBuffer.length ? `📦 暂存箱里有 ${g.rawBuffer.length} 个蛋，站在煎蛋区/烘焙坊会自动取用` : "📦 背生鸡蛋来这里暂存，锅满时先存这里";
+        }
+        case "fryIn": return g.basket.some((i) => i === "raw" || i === "goldRaw") ? "🍳 自动把蛋放进锅…" : g.rawBuffer.length ? "🍳 自动从暂存箱取蛋下锅…" : "背生鸡蛋来这里煎";
         case "tray": return full ? "🧺 筐满了！背去商业区卖" : g.tray.length ? "🍳 自动装煎蛋进筐…" : "煎蛋还没好，等一等…";
         case "counter":
         case "counter2": return g.basket.length ? "🏪 自动把蛋放上柜台…" : "柜台自动售卖中，顾客会自己买";
         case "cashier": return g.moneyPile > 0 ? "🪙 自动收钱中…" : "钱堆是空的，先卖点蛋吧";
-        case "bakeIn": return g.basket.some((i) => i === "raw" || i === "goldRaw") ? "🎂 自动把蛋放进烤箱（9秒烤成蛋糕）…" : "背生鸡蛋来烘焙坊烤蛋糕（卖18金币）";
+        case "bakeIn": return g.basket.some((i) => i === "raw" || i === "goldRaw") ? "🎂 自动把蛋放进烤箱（9秒烤成蛋糕）…" : g.rawBuffer.length ? "🎂 自动从暂存箱取蛋进烤箱…" : "背生鸡蛋来烘焙坊烤蛋糕（卖18金币）";
         case "bakeTray": return full ? "🧺 筐满了！背去柜台卖蛋糕" : g.cakeTray.length ? "🎂 自动装蛋糕进筐…" : "蛋糕还没烤好，等一等…";
         case "night": return g.nightOn ? `🌙 夜市开市中，售价+50%（剩 ${Math.ceil(g.nightT)} 秒）· 自动上货中…` : (g.basket.length ? "🏮 夜市柜台自动上货中…" : `🏮 夜市柜台可卖煎蛋/蛋糕 · 距开市 ${Math.ceil(g.nightT)} 秒`);
         case "order": return g.order ? `📦 订单：交付${ITEM_NAMES[g.order.item]} ${g.order.got}/${g.order.need}（剩 ${Math.ceil(g.order.tLeft)} 秒）· 自动交付中…` : "📦 等待新订单…（生鸡蛋/煎蛋/蛋糕大额批发）";
@@ -1336,20 +1422,48 @@ function autoTransfer(g, zone) {
         const p = incPos(slot);
         fly(g, item, g.px, g.py - 46, p.x, p.y, () => { startInc(g, inc); floater(g, p.x, p.y - 40, "孵化中…", "#fff"); beep(g, 523, 0.1, "triangle", 0.05); });
     }
-    else if (zone === "fryIn") {
+    else if (zone === "rawBox") {
+        /* 人工搬运存蛋:背筐生鸡蛋/金鸡蛋自动飞入暂存箱;满箱只提示,蛋留在筐里不丢 */
         const idx = g.basket.findIndex((i) => i === "raw" || i === "goldRaw");
         if (idx < 0)
             return;
+        if (g.rawBuffer.length + (g.pendingRawBox || 0) >= RAWBOX_CAP) {
+            if (g.fullShake <= 0) {
+                g.fullShake = 1;
+                floater(g, g.px, g.py - 96, "暂存箱满了!", "#e63946");
+                beep(g, 220, 0.12, "square", 0.04);
+            }
+            return;
+        }
+        const item = g.basket.splice(idx, 1)[0] ?? "raw";
+        g.pendingRawBox = (g.pendingRawBox || 0) + 1;
+        fly(g, item, g.px, g.py - 46, POS.rawBox.x, POS.rawBox.y - 30, () => {
+            g.pendingRawBox = Math.max(0, (g.pendingRawBox || 0) - 1);
+            g.rawBuffer.push(item);
+            if (item === "goldRaw") floater(g, POS.rawBox.x, POS.rawBox.y - 78, "金鸡蛋存好啦", "#ffd93d");
+            beep(g, 587, 0.06, "triangle", 0.04);
+        });
+    }
+    else if (zone === "fryIn") {
         const panIdx = g.pans.findIndex((p) => !p.item && !p.reserved);
         if (panIdx < 0)
             return;
-        const item = g.basket.splice(idx, 1)[0] ?? "raw";
         const pan = g.pans[panIdx];
         if (!pan)
             return;
-        pan.reserved = true;
-        const p = panPos(panIdx);
-        fly(g, item, g.px, g.py - 46, p.x, p.y, () => startPan(g, pan, item));
+        const idx = g.basket.findIndex((i) => i === "raw" || i === "goldRaw");
+        if (idx >= 0) {
+            const item = g.basket.splice(idx, 1)[0] ?? "raw";
+            pan.reserved = true;
+            const p = panPos(panIdx);
+            fly(g, item, g.px, g.py - 46, p.x, p.y, () => startPan(g, pan, item));
+        } else if (g.rawBuffer.length) {
+            /* 背筐没蛋时从暂存箱取蛋下锅,存进去的蛋能被煎蛋区用掉 */
+            const item = g.rawBuffer.shift();
+            pan.reserved = true;
+            const p = panPos(panIdx);
+            fly(g, item, POS.rawBox.x, POS.rawBox.y - 30, p.x, p.y, () => startPan(g, pan, item));
+        }
     }
     else if (zone === "tray") {
         if (full) {
@@ -1379,15 +1493,21 @@ function autoTransfer(g, zone) {
         fly(g, item, g.px, g.py - 46, eggP.eggX + rand(-70, 70), eggP.eggY, () => { g.counter.push(item); beep(g, 587, 0.07, "triangle", 0.045); });
     }
     else if (zone === "bakeIn") {
-        const idx = g.basket.findIndex((i) => i === "raw" || i === "goldRaw");
-        if (idx < 0) return;
         const oi = g.ovens.findIndex((o) => !o.item && !o.reserved);
         if (oi < 0) return;
-        const item = g.basket.splice(idx, 1)[0] ?? "raw";
         const oven = g.ovens[oi];
-        oven.reserved = true;
         const op = ovenPos(oi);
-        fly(g, item, g.px, g.py - 46, op.x, op.y - 30, () => startOven(g, oven, item));
+        const idx = g.basket.findIndex((i) => i === "raw" || i === "goldRaw");
+        if (idx >= 0) {
+            const item = g.basket.splice(idx, 1)[0] ?? "raw";
+            oven.reserved = true;
+            fly(g, item, g.px, g.py - 46, op.x, op.y - 30, () => startOven(g, oven, item));
+        } else if (g.rawBuffer.length) {
+            /* 背筐没蛋时从暂存箱取蛋进烤箱 */
+            const item = g.rawBuffer.shift();
+            oven.reserved = true;
+            fly(g, item, POS.rawBox.x, POS.rawBox.y - 30, op.x, op.y - 30, () => startOven(g, oven, item));
+        }
     }
     else if (zone === "bakeTray") {
         if (full) {
@@ -1536,8 +1656,8 @@ function empOffset(g, e) {
 /* 员工移动:已解锁区内直奔目标;路线穿过未解锁禁入区时按 findPath 绕行,
    移动本身也走 moveWithLocked 兜底,保证不进未解锁区、贴边界滑动不卡死 */
 function empGo(g, e, tx, ty, dt) {
-    /* 员工基础移速 215→258(+20%),培训每级 +34(满级 394),大地图跑路线不拖沓 */
-    const speed = 258 + (e.lvl - 1) * 34;
+    /* 员工基础移速 258→335(+30%),培训每级 +44(满级 511),路线直奔目标只绕未解锁区 */
+    const speed = 335 + (e.lvl - 1) * 44;
     e.moving = false;
     const key = Math.round(tx) + "," + Math.round(ty) + "|" + lockedZones(g).map((z) => z.key).join(",");
     if (e.routeKey !== key || !Array.isArray(e.route) || (!e.route.length && dist(e.x, e.y, tx, ty) >= 22)) {
@@ -1659,9 +1779,10 @@ function updateEmployees(g, dt) {
                             pan.reserved = true;
                             const p = panPos(panIdx);
                             fly(g, item, e.x, e.y - 44, p.x, p.y, () => startPan(g, pan, item));
-                        } else if (g.rawBuffer.length < 60) {
+                        } else if (g.rawBuffer.length + (g.pendingRawBox || 0) < RAWBOX_CAP) {
                             e.carry.shift();
-                            fly(g, item, e.x, e.y - 44, POS.rawBox.x, POS.rawBox.y - 30, () => g.rawBuffer.push(item));
+                            g.pendingRawBox = (g.pendingRawBox || 0) + 1;
+                            fly(g, item, e.x, e.y - 44, POS.rawBox.x, POS.rawBox.y - 30, () => { g.pendingRawBox = Math.max(0, (g.pendingRawBox || 0) - 1); g.rawBuffer.push(item); });
                         } else empIdle(e, dt, "锅满了，等一等");
                     }
                 }
@@ -2991,12 +3112,15 @@ function drawStatic(ctx, g) {
         ctx.fillStyle = "#e9d2a0"; rr(ctx, x + 9, y + 9, w - 18, h - 18, 27); ctx.fill();
         ctx.strokeStyle = "rgba(160,120,65,0.45)"; ctx.lineWidth = 3; rr(ctx, x + 4, y + 4, w - 8, h - 8, 31); ctx.stroke();
     };
-    /* 道路网:横路 y=790/1610,纵路 x=940/2060,各区之间草地+石子路过渡 */
-    path(-30, 752, WORLD_W + 60, 76);
-    path(-30, 1572, WORLD_W + 60, 76);
-    path(902, -20, 76, WORLD_H + 40);
-    path(2022, -20, 76, WORLD_H + 40);
-    path(2982, -20, 76, WORLD_H + 40); /* 通往东边商业带的主路 */
+    /* 道路网:主路加宽到 150(旧 76),横大道 y=790/1610,纵大道 x=940/2060/3020,
+       另开 x=1500 直达路串起扩建鸡舍解锁牌-煎蛋区-金蛋牧场解锁牌;
+       路面只做视觉引导,草地同样能走,哪里都不拦人 */
+    path(-30, 715, WORLD_W + 60, 150);
+    path(-30, 1535, WORLD_W + 60, 150);
+    path(865, -20, 150, WORLD_H + 40);
+    path(1425, -20, 150, WORLD_H + 40);
+    path(1985, -20, 150, WORLD_H + 40);
+    path(2945, -20, 150, WORLD_H + 40); /* 通往东边商业带的主路 */
     const stones = (x0, y0, x1, y1, n, spread) => {
         for (let i = 0; i < n; i++) {
             const t = n === 1 ? 0.5 : i / (n - 1);
@@ -3006,11 +3130,12 @@ function drawStatic(ctx, g) {
             ell(ctx, sx - 5, sy - 4, 8, 4, "rgba(255,255,255,0.4)");
         }
     };
-    stones(60, 790, 4340, 790, 44, 40);
-    stones(60, 1610, 4340, 1610, 44, 40);
-    stones(940, 60, 940, 2560, 26, 40);
-    stones(2060, 60, 2060, 2560, 26, 40);
-    stones(3020, 60, 3020, 2560, 26, 40);
+    stones(60, 790, 4340, 790, 52, 96);
+    stones(60, 1610, 4340, 1610, 52, 96);
+    stones(940, 60, 940, 2560, 30, 96);
+    stones(1500, 60, 1500, 2560, 30, 96);
+    stones(2060, 60, 2060, 2560, 30, 96);
+    stones(3020, 60, 3020, 2560, 30, 96);
     /* 区域只用地面材质区分,不描边不做平台感,地图开阔无隔断 */
     const zoneBase = (x, y, w, h, fill) => {
         ctx.fillStyle = "rgba(46,74,28,0.10)"; rr(ctx, x + 4, y + 8, w, h, 36); ctx.fill();
@@ -3044,26 +3169,26 @@ function drawStatic(ctx, g) {
     };
     /* 西北鸡舍 / 北边扩建鸡舍地皮 */
     sand(80, 80, 700, 600);
-    sand(1100, 80, 800, 600);
+    sand(1180, 150, 640, 470);
     /* 东北孵化区 */
-    tiles(2220, 80, 700, 600, linGrad(ctx, 0, 80, 0, 680, [[0, "#f6e8ee"], [1, "#ecd3de"]]), "rgba(190,140,165,0.4)");
+    tiles(2280, 150, 580, 510, linGrad(ctx, 0, 150, 0, 660, [[0, "#f6e8ee"], [1, "#ecd3de"]]), "rgba(190,140,165,0.4)");
     /* 西边员工宿舍地皮 */
-    tiles(80, 900, 700, 600, linGrad(ctx, 0, 900, 0, 1500, [[0, "#e2f2e4"], [1, "#c8e4cc"]]), "rgba(110,170,125,0.4)");
+    tiles(160, 960, 540, 440, linGrad(ctx, 0, 960, 0, 1400, [[0, "#e2f2e4"], [1, "#c8e4cc"]]), "rgba(110,170,125,0.4)");
     /* 中部煎蛋区:木地板 */
     zoneBase(1100, 900, 800, 600, linGrad(ctx, 0, 900, 0, 1500, [[0, "#e8bd85"], [1, "#d9a869"]]));
     ctx.strokeStyle = "rgba(150,100,50,0.45)"; ctx.lineWidth = 2.6;
     for (let y = 944; y < 1500; y += 44) { ctx.beginPath(); ctx.moveTo(1110, y); ctx.lineTo(1890, y); ctx.stroke(); }
     for (let i = 0; i < 30; i++) ell(ctx, 1124 + rnd() * 752, 924 + rnd() * 552, 7, 3.4, "rgba(150,100,50,0.3)");
     /* 东边美食广场 */
-    tiles(2220, 900, 700, 600, linGrad(ctx, 0, 900, 0, 1500, [[0, "#fdeeda"], [1, "#f6d9b8"]]), "rgba(205,160,105,0.45)");
+    tiles(2300, 960, 540, 440, linGrad(ctx, 0, 960, 0, 1400, [[0, "#fdeeda"], [1, "#f6d9b8"]]), "rgba(205,160,105,0.45)");
     /* 西南升级区:浅紫木台(独立成区,加高加宽给 8 块牌留足间距) */
     zoneBase(60, 1720, 1340, 820, linGrad(ctx, 0, 1720, 0, 2540, [[0, "#e6dcf5"], [1, "#d3c2ec"]]));
     ctx.strokeStyle = "rgba(140,115,190,0.4)"; ctx.lineWidth = 2.6;
     for (let y = 1766; y < 2540; y += 46) { ctx.beginPath(); ctx.moveTo(70, y); ctx.lineTo(1390, y); ctx.stroke(); }
     /* 南边金蛋牧场 */
     {
-        zoneBase(1500, 1720, 500, 820, linGrad(ctx, 0, 1720, 0, 2540, [[0, "#f7e3a1"], [1, "#ecc96e"]]));
-        for (let i = 0; i < 95; i++) ell(ctx, 1524 + rnd() * 452, 1744 + rnd() * 772, 6 + rnd() * 14, 4 + rnd() * 7, rnd() > 0.5 ? "rgba(200,150,40,0.35)" : "rgba(255,248,210,0.55)");
+        zoneBase(1560, 1780, 380, 680, linGrad(ctx, 0, 1780, 0, 2460, [[0, "#f7e3a1"], [1, "#ecc96e"]]));
+        for (let i = 0; i < 95; i++) ell(ctx, 1584 + rnd() * 332, 1804 + rnd() * 632, 6 + rnd() * 14, 4 + rnd() * 7, rnd() > 0.5 ? "rgba(200,150,40,0.35)" : "rgba(255,248,210,0.55)");
     }
     /* 东南商业区:石板广场 */
     tiles(2120, 1720, 800, 820, linGrad(ctx, 0, 1720, 0, 2540, [[0, "#dfeaf2"], [1, "#c3d6e4"]]), "rgba(130,160,185,0.4)");
@@ -3072,16 +3197,19 @@ function drawStatic(ctx, g) {
         ctx.strokeStyle = "#ffd93d"; ctx.lineWidth = 4; rr(ctx, 2348, 1908, 104, 624, 14); ctx.stroke();
     }
     /* 东边商业带:烘焙坊暖粉 / 夜市暖紫 / 订单站水泥灰,未解锁也正常铺地 */
-    tiles(3180, 80, 1040, 600, linGrad(ctx, 0, 80, 0, 680, [[0, "#fdeef2"], [1, "#f6d3dc"]]), "rgba(205,140,165,0.45)");
-    tiles(3180, 900, 1040, 600, linGrad(ctx, 0, 900, 0, 1500, [[0, "#e6dcf5"], [1, "#cdbcec"]]), "rgba(140,115,190,0.45)");
-    tiles(3180, 1720, 1040, 820, linGrad(ctx, 0, 1720, 0, 2540, [[0, "#e2e8ee"], [1, "#c2d0dc"]]), "rgba(130,155,180,0.45)");
+    tiles(3300, 150, 840, 510, linGrad(ctx, 0, 150, 0, 660, [[0, "#fdeef2"], [1, "#f6d3dc"]]), "rgba(205,140,165,0.45)");
+    tiles(3300, 960, 840, 440, linGrad(ctx, 0, 960, 0, 1400, [[0, "#e6dcf5"], [1, "#cdbcec"]]), "rgba(140,115,190,0.45)");
+    tiles(3300, 1780, 840, 640, linGrad(ctx, 0, 1780, 0, 2420, [[0, "#e2e8ee"], [1, "#c2d0dc"]]), "rgba(130,155,180,0.45)");
     /* 草丛与小花(避开区域与道路) */
     const inZone = (x, y) =>
-        (x > 70 && x < 790 && y > 70 && y < 690) || (x > 1090 && x < 1910 && y > 70 && y < 690) ||
-        (x > 2210 && x < 2930 && y > 70 && y < 690) || (x > 70 && x < 790 && y > 890 && y < 1510) ||
-        (x > 1090 && x < 1910 && y > 890 && y < 1510) || (x > 2210 && x < 2930 && y > 890 && y < 1510) ||
-        (x > 50 && x < 1410 && y > 1710) || (x > 1490 && x < 2010 && y > 1710) || (x > 2110 && y > 1710) ||
-        (x > 3170) || (y > 742 && y < 838) || (y > 1562 && y < 1658) || (x > 892 && x < 988) || (x > 2012 && x < 2108) || (x > 2972 && x < 3068);
+        (x > 70 && x < 790 && y > 70 && y < 690) || (x > 1170 && x < 1830 && y > 140 && y < 630) ||
+        (x > 2270 && x < 2870 && y > 140 && y < 670) || (x > 150 && x < 710 && y > 950 && y < 1410) ||
+        (x > 1090 && x < 1910 && y > 890 && y < 1510) || (x > 2290 && x < 2850 && y > 950 && y < 1410) ||
+        (x > 50 && x < 1410 && y > 1710) || (x > 1550 && x < 1950 && y > 1770 && y < 2470) ||
+        (x > 2110 && x < 2930 && y > 1710) || (x > 3290 && x < 4150 && y > 140 && y < 670) ||
+        (x > 3290 && x < 4150 && y > 950 && y < 1410) || (x > 3290 && x < 4150 && y > 1770 && y < 2430) ||
+        (y > 705 && y < 875) || (y > 1525 && y < 1695) || (x > 855 && x < 1025) || (x > 1415 && x < 1585) ||
+        (x > 1975 && x < 2145) || (x > 2935 && x < 3105);
     for (let i = 0; i < 520; i++) {
         const x = 36 + rnd() * (WORLD_W - 72), y = 36 + rnd() * (WORLD_H - 72);
         if (inZone(x, y)) continue;
@@ -3115,8 +3243,8 @@ function drawStatic(ctx, g) {
     const roadFlowers = (x0, y0, x1, y1, n) => {
         for (let i = 0; i < n; i++) {
             const t = rnd(), side = rnd() > 0.5 ? 1 : -1;
-            const x = x0 + (x1 - x0) * t + (y0 === y1 ? 0 : side * (52 + rnd() * 16));
-            const y = y0 + (y1 - y0) * t + (x0 === x1 ? 0 : side * (52 + rnd() * 16));
+            const x = x0 + (x1 - x0) * t + (y0 === y1 ? 0 : side * (92 + rnd() * 16));
+            const y = y0 + (y1 - y0) * t + (x0 === x1 ? 0 : side * (92 + rnd() * 16));
             if (x < 30 || x > WORLD_W - 30 || y < 30 || y > WORLD_H - 30) continue;
             const col = flowerCols[Math.floor(rnd() * flowerCols.length)];
             ell(ctx, x, y + 3, 9, 4.5, "rgba(46,110,44,0.5)");
@@ -3304,10 +3432,22 @@ function draw(ctx, g, viewW, viewH, dpr) {
         ctx.ellipse(cx, cy, 60 + k * fx.w * 0.55, (60 + k * fx.w * 0.55) * SQUASH, 0, 0, Math.PI * 2);
         ctx.stroke();
     }
+    /* 传送光圈:出发/到达各一圈扩散消散 */
+    if (Array.isArray(g.teleportFx)) for (const fx of g.teleportFx) {
+        const k = clamp(fx.t / 0.7, 0, 1);
+        ctx.save();
+        ctx.globalAlpha = 1 - k;
+        ctx.strokeStyle = "#7ae0d3"; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.ellipse(fx.x, PY(fx.y) + 24, 26 + k * 74, (26 + k * 74) * SQUASH, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = "#ffd93d"; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.ellipse(fx.x, PY(fx.y) + 24, 16 + k * 52, (16 + k * 52) * SQUASH, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+    }
     /* 触发圈与升级牌地面光圈 */
     if (vis(POS.coop.x, POS.coop.y, 210)) triggerCircle(ctx, g, POS.coop.x, POS.coop.y, 100, "egg", g.activeZone === "coop");
     if (g.lands.coop && vis(POS.coop2.x, POS.coop2.y, 210)) triggerCircle(ctx, g, POS.coop2.x, POS.coop2.y, 100, "egg", g.activeZone === "coop2");
     if (g.hatchUnlocked && vis(POS.hatch.x, POS.hatch.y, 210)) triggerCircle(ctx, g, POS.hatch.x, POS.hatch.y, 95, "chick", g.activeZone === "hatch");
+    if (vis(POS.rawBox.x, POS.rawBox.y, 210)) triggerCircle(ctx, g, POS.rawBox.x, POS.rawBox.y, 85, "box", g.activeZone === "rawBox");
     if (vis(POS.fryIn.x, POS.fryIn.y, 210)) triggerCircle(ctx, g, POS.fryIn.x, POS.fryIn.y, 90, "pan", g.activeZone === "fryIn");
     if (vis(POS.tray.x, POS.tray.y, 210)) triggerCircle(ctx, g, POS.tray.x, POS.tray.y, 90, "basket", g.activeZone === "tray");
     if (vis(POS.counter.x, POS.counter.y, 220)) triggerCircle(ctx, g, POS.counter.x, POS.counter.y, 105, "shop", g.activeZone === "counter");
@@ -3889,6 +4029,19 @@ function draw(ctx, g, viewW, viewH, dpr) {
         const shake = g.fullShake > 0 ? Math.sin(g.time * 42) * 4 * g.fullShake : 0;
         const bounce = Math.sin(g.basketBounce * Math.PI) * 5;
         const bw = g.basketLvl >= 4 ? 66 : 44 + g.basketLvl * 8;
+        if (g.sprinting) {
+            ctx.save();
+            ctx.strokeStyle = "rgba(255,255,255,0.75)"; ctx.lineCap = "round";
+            for (let i = 0; i < 3; i++) {
+                const off = (i - 1) * 17, len = 44 + ((g.time * 520 + i * 37) % 30);
+                const sx2 = g.px - g.moveDirX * 34 - g.moveDirY * off;
+                const sy2 = PY(g.py) - 34 - i * 16 + g.moveDirX * off * 0.4;
+                ctx.lineWidth = 4.5 - i * 0.8;
+                ctx.beginPath(); ctx.moveTo(sx2, sy2);
+                ctx.lineTo(sx2 - g.moveDirX * len, sy2 - g.moveDirY * len * SQUASH); ctx.stroke();
+            }
+            ctx.restore();
+        }
         drawBasketBack(ctx, g.px - g.face * 27, PY(g.py) - 18 + bounce, bw, g.basketLvl, g.basket, shake);
         drawPerson(ctx, g.px, PY(g.py), {
             shirt: "#ff6b6b", face: g.face, phase: g.walkPhase, moving: g.moving,
@@ -3965,6 +4118,11 @@ function draw(ctx, g, viewW, viewH, dpr) {
     /* 粒子与飘字 */
     for (const pt of g.particles) {
         if (!vis(pt.x, pt.y, 50)) continue;
+        if (pt.dust) {
+            ctx.globalAlpha = clamp(0.75 * (1 - pt.t / 0.45), 0, 1);
+            ell(ctx, pt.x, PY(pt.y), pt.size + pt.t * 16, (pt.size + pt.t * 16) * 0.55, pt.color);
+            continue;
+        }
         ctx.globalAlpha = clamp(1 - pt.t / 0.85, 0, 1);
         ctx.fillStyle = pt.color;
         ctx.save(); ctx.translate(pt.x, PY(pt.y)); ctx.rotate(pt.t * 7 + pt.x);
@@ -4015,25 +4173,24 @@ function draw(ctx, g, viewW, viewH, dpr) {
     }
     /* 小地图(右上,轻量):区域色块 + 玩家白点 + 任务红点 */
     {
-        const mw = Math.min(118, viewW * 0.3), mh = mw * WORLD_H / WORLD_W;
-        const mx = viewW - mw - 10, my = 262; /* 避开右侧按钮列 */
+        const { mw, mh, mx, my } = minimapRect(viewW); /* 避开右侧按钮列 */
         ctx.save();
         ctx.globalAlpha = 0.92;
-        ctx.fillStyle = "rgba(46,74,28,0.85)"; rr(ctx, mx - 4, my - 4, mw + 8, mh + 8, 12); ctx.fill();
+        ctx.fillStyle = "rgba(46,74,28,0.85)"; rr(ctx, mx - 4, my - 4, mw + 8, mh + 24, 12); ctx.fill();
         ctx.strokeStyle = "rgba(255,250,238,0.85)"; ctx.lineWidth = 2; ctx.stroke();
         ctx.fillStyle = "#63b04e"; rr(ctx, mx, my, mw, mh, 8); ctx.fill();
         const sx = mw / WORLD_W, sy = mh / WORLD_H;
         const zoneRect = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(mx + x * sx, my + y * sy, w * sx, h * sy); };
         zoneRect(80, 80, 700, 600, "#e9c46a"); zoneRect(1100, 900, 800, 600, "#e0aa6a");
-        zoneRect(1100, 80, 800, 600, "#e9c46a");
-        zoneRect(2220, 80, 700, 600, "#f2b8d0");
-        zoneRect(80, 900, 700, 600, "#95d5b2");
-        zoneRect(2220, 900, 700, 600, "#f4a261");
-        zoneRect(1500, 1720, 500, 820, "#ffd93d");
+        zoneRect(1180, 150, 640, 470, "#e9c46a");
+        zoneRect(2280, 150, 580, 510, "#f2b8d0");
+        zoneRect(160, 960, 540, 440, "#95d5b2");
+        zoneRect(2300, 960, 540, 440, "#f4a261");
+        zoneRect(1560, 1780, 380, 680, "#ffd93d");
         zoneRect(60, 1720, 1340, 820, "#b8a6dd"); zoneRect(2120, 1720, 800, 820, "#7fb6d9");
-        zoneRect(3180, 80, 1040, 600, "#ff8fab");
-        zoneRect(3180, 900, 1040, 600, "#7c5cbf");
-        zoneRect(3180, 1720, 1040, 820, "#5b8e7d");
+        zoneRect(3300, 150, 840, 510, "#ff8fab");
+        zoneRect(3300, 960, 840, 440, "#7c5cbf");
+        zoneRect(3300, 1780, 840, 640, "#5b8e7d");
         /* 未解锁区:正常颜色 + 小锁标记 */
         ctx.font = "10px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
         for (const z of lockedZones(g))
@@ -4047,6 +4204,11 @@ function draw(ctx, g, viewW, viewH, dpr) {
         ctx.fillStyle = "#fff";
         ctx.beginPath(); ctx.arc(mx + g.px * sx, my + g.py * sy, 4.2, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = "#e63946"; ctx.lineWidth = 2; ctx.stroke();
+        /* 传送 affordance:地图下方小标签,冷却时显示剩余秒数 */
+        ctx.font = "900 10.5px 'PingFang SC',sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillStyle = (g.teleportCd || 0) > 0 ? "rgba(255,240,200,0.55)" : "#ffe9a8";
+        ctx.fillText((g.teleportCd || 0) > 0 ? `🌀 冷却 ${Math.ceil(g.teleportCd)}s` : "🌀 点区域传送", mx + mw / 2, my + mh + 11);
+        ctx.textBaseline = "alphabetic";
         ctx.restore();
     }
 }
@@ -4138,7 +4300,7 @@ function stopMoveInput() {
         activePointers.forEach(function (v, id) { ignoredPointers.add(id); });
         stopMoveInput();
       }
-      if (wasPinch) lastTap = null;
+      if (wasPinch) { lastTap = null; minimapTap = null; }
     }
   }, true);
 });
@@ -4181,21 +4343,54 @@ bindZoomBtn(el.btnZoomOut, 1 / 1.18);
 el.zoomTip.textContent = Math.round(camZoomTarget * 100) + "%";
 /* 双击 / 双击恢复 100% 默认视角 */
 var lastTap = null;
-canvas.addEventListener("dblclick", function (e) { e.preventDefault(); setZoom(1); });
+var minimapTap = null; /* 点小地图传送:按下记位置,抬起时确认为轻点才传送,不误触拖动 */
+function minimapHit(e) {
+  var rect = canvas.getBoundingClientRect();
+  var x = e.clientX - rect.left, y = e.clientY - rect.top;
+  var mm = minimapRect(rect.width);
+  if (x < mm.mx - 6 || x > mm.mx + mm.mw + 6 || y < mm.my - 6 || y > mm.my + mm.mh + 20) return null;
+  return { x: x, y: y, mm: mm };
+}
+canvas.addEventListener("dblclick", function (e) { e.preventDefault(); if (!minimapHit(e)) setZoom(1); });
 canvas.addEventListener("pointerdown", function (e) {
   ensureAudio();
   if (pinch || activePointers.size >= 2 || ignoredPointers.has(e.pointerId)) { stopMoveInput(); return; }
+  var hit = minimapHit(e);
+  if (hit) {
+    minimapTap = { id: e.pointerId, sx: e.clientX, sy: e.clientY, t: performance.now() };
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* 忽略 */ }
+    return;
+  }
   drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, t: performance.now() };
   try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* 忽略 */ }
 });
 canvas.addEventListener("pointermove", function (e) {
+  if (!drag && e.pointerType === "mouse") canvas.style.cursor = minimapHit(e) ? "pointer" : "";
   if (pinch || !drag || drag.id !== e.pointerId) return;
   var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
   var m = Math.hypot(dx, dy);
-  if (m > 8) { joy.x = dx / Math.max(m, 46); joy.y = dy / Math.max(m, 46); }
+  /* 拖远(幅度≥0.92)即疾跑:分母 80 让推远有明确的疾跑段,小幅拖动是普通走 */
+  if (m > 8) { joy.x = dx / Math.max(m, 80); joy.y = dy / Math.max(m, 80); }
   else { joy.x = 0; joy.y = 0; }
 });
 function endDrag(e) {
+  if (minimapTap && minimapTap.id === e.pointerId) {
+    var tap = minimapTap; minimapTap = null;
+    var quickTap = performance.now() - tap.t < 500;
+    var stillTap = Math.hypot(e.clientX - tap.sx, e.clientY - tap.sy) < 14;
+    if (e.type === "pointerup" && quickTap && stillTap && !pinch) {
+      var hit = minimapHit(e);
+      if (hit) {
+        var wx = (hit.x - hit.mm.mx) / hit.mm.mw * WORLD_W;
+        var wy = (hit.y - hit.mm.my) / hit.mm.mh * WORLD_H;
+        var zone = teleportZones(game).find(function (z) { return wx >= z.x && wx <= z.x + z.w && wy >= z.y && wy <= z.y + z.h; });
+        if (zone) teleportTo(game, zone);
+        else flashHint(game, "🌀 点小地图上的区域色块传送到该区域入口", 1.8);
+        syncHud();
+      }
+    }
+    return;
+  }
   if (!drag || drag.id !== e.pointerId) return;
   var quick = performance.now() - drag.t < 300;
   var still = Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 14;
@@ -4399,7 +4594,9 @@ function loop(now) {
   if (keys.has("d") || keys.has("arrowright")) mx += 1;
   if (keys.has("w") || keys.has("arrowup")) my -= 1;
   if (keys.has("s") || keys.has("arrowdown")) my += 1;
-  update(game, dt, mx, my);
+  /* 疾跑:Shift,或摇杆/拖画面推到边缘(幅度≥0.92) */
+  var sprint = keys.has("shift") || Math.hypot(joy.x, joy.y) >= 0.92;
+  update(game, dt, mx, my, sprint);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   draw(ctx, game, w, h, dpr);
   hudT -= dt; saveT -= dt;
