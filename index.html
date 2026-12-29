@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
 <meta name="color-scheme" content="light" />
 <meta name="theme-color" content="#4e9440" />
-<meta name="description" content="鸡蛋大亨：背着筐收鸡蛋、煎鸡蛋、卖给顾客、收钱升级，解锁孵化区，扩建商业区，成为鸡蛋大亨。打开就能玩，进度保存在本机浏览器。" />
+<meta name="description" content="鸡蛋大亨：背着筐收鸡蛋、煎鸡蛋、卖给顾客、收钱升级，解锁孵化区，扩建商业区，东边商业带烘焙蛋糕、逛夜市、接批发订单，成为鸡蛋大亨。打开就能玩，进度保存在本机浏览器。" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🥚%3C/text%3E%3C/svg%3E" />
 <title>鸡蛋大亨</title>
 <style>
@@ -228,6 +228,7 @@
     <span class="pill" id="hudHens">🐔 2 只</span>
     <span class="pill" id="hudComm">🏪 路边小摊</span>
     <span class="pill sold" id="hudSold">🍳 已卖 0</span>
+    <span class="pill" id="hudEvent" style="display:none"></span>
     <button type="button" class="pill" id="hudEmp" aria-label="打开员工面板">👥 员工 0/2</button>
   </div>
 
@@ -261,12 +262,14 @@
         <li><b>视角缩放</b>：手机双指捏合、电脑滚轮，或点右下角「+ / −」按钮（可长按），在 40%–180% 之间缩放；双击画面恢复 100%。缩到最小能总览大半张大地图，放到最大看清细节。视角倍率会自动记住，下次打开恢复（重置游戏不会重置视角）。</li>
         <li><b>不用点按钮</b>：走进地面的发光圈就自动干活，走出来就停。</li>
         <li>🐔 鸡舍收蛋进背筐 → 🍳 煎蛋区放进锅、再去出餐台取煎蛋 → 🏪 商业区放上柜台卖给顾客 → 🪙 收银台收钱。</li>
-        <li>🗺️ <b>大地图</b>：鸡舍在西北、孵化区在东北、煎蛋区在中部、商业区在东南，西南是独立的<b>升级区</b>——背筐、鞋子、鸡舍、煎蛋区、孵化区、商业扩建、招聘、培训各有一块牌子，牌与牌之间留足空地，站在哪块牌上就只买哪项，站在两块牌中间不会误触。</li>
+        <li>🗺️ <b>大地图</b>：鸡舍在西北、孵化区在东北、煎蛋区在中部、商业区在东南，西南是独立的<b>升级区</b>，东边新开一条<b>商业带</b>（烘焙坊、夜市小吃街、批发订单站），主路相连、路牌指引，右上角小地图看全图位置——背筐、鞋子、鸡舍、煎蛋区、孵化区、商业扩建、招聘、培训各有一块牌子，牌与牌之间留足空地，站在哪块牌上就只买哪项，站在两块牌中间不会误触。</li>
         <li>🏞️ <b>解锁地皮</b>：地图四周有 4 块荒地地皮，没有围栏，可以直接走进去；踩进未解锁地皮会提示名称和解锁价格，站在入口解锁牌上、金币够时自动扣钱解锁，金币不够只提示不扣钱：北边<b>扩建鸡舍</b>（600，母鸡上限+6、鸡窝+20）、东边<b>美食广场</b>（1000，顾客更多、售价+10%）、西边<b>员工宿舍</b>（1500，员工上限+2、工资-20%）、南边<b>金蛋牧场</b>（2500，孵化位+2、金母鸡和金鸡蛋更常见）。</li>
         <li>👥 <b>雇佣员工</b>：站在西南升级区的招聘牌上花 200 金币雇第一名员工（之后每次 ×1.8，商业区扩建一级上限 +1，解锁员工宿舍再 +2，最多 8 名）。点顶部「员工」按钮打开面板，随时切换岗位、培训升级。</li>
         <li>岗位：🧺收蛋员搬蛋去煎蛋区、🍳煎蛋员守锅、🚶送餐员送煎蛋上柜台、🛎️售货员让顾客买更快更耐心、💰收银员自动收钱、🐣孵化员（解锁孵化区后）搬蛋孵化。员工每 60 秒领一次工资（5 金币 × 等级），金币不够会停工，攒够自动恢复。</li>
         <li>踩进未解锁的孵化区也会提示价格，站在解锁牌上花 100 金币解锁孵化区：生鸡蛋孵成小鸡长大下蛋，鸡群越滚越大；金母鸡还能下金鸡蛋，煎好卖 75 金币！</li>
         <li>生鸡蛋 2 金币、煎蛋 6 金币、完美煎蛋 15 金币。扩建到早餐摊后生鸡蛋也能直接卖。</li>
+        <li>🎂 <b>东边商业带</b>（后期目标，踩进未解锁地皮有提示，站解锁牌够钱自动解锁）：<b>烘焙坊</b> 3000——生鸡蛋烤成蛋糕（约 9 秒），蛋糕卖 18 金币（煎蛋 3 倍），金蛋糕 150；走进烘焙区自动放蛋、去取蛋糕台取蛋糕、上柜台卖。<b>夜市小吃街</b> 5000——每 3 分钟开 60 秒夜市（傍晚色调、灯串亮起、顶部倒计时），夜市期间顾客明显增多、售价 +50%；平时夜市柜台也能正常卖煎蛋和蛋糕。<b>批发订单站</b> 8000——随机大额订单（生鸡蛋/煎蛋/蛋糕，限时 2 分钟），走进交付区自动交付背筐和库存里的货，完成有大额奖励+时间奖金，超时自动刷新不惩罚。</li>
+        <li>👑 <b>VIP 顾客</b>偶尔出现（金色衣服+皇冠）：买得更多、优先买蛋糕等贵货，还额外给 50% 小费。新员工岗位：🎂烘焙员（搬蛋烤蛋糕、取蛋糕上架）、📦订单员（搬货去订单站交付），解锁对应地皮后在员工面板可选。</li>
         <li>进度自动保存在这台设备的浏览器里，关掉页面下次打开接着玩。</li>
       </ol>
       <button type="button" class="primary" id="btnHelpClose">开始赚钱！</button>
@@ -300,7 +303,7 @@
 /* ================= 鸡蛋大亨（纯前端单页版） =================
    全部逻辑在浏览器运行，进度存 localStorage。
    导出为单个 HTML 放到任意静态托管（GitHub Pages 等）即可游玩。 */
-const WORLD_W = 3000, WORLD_H = 2620; /* 南排加高:升级区纵向拉开,8 块牌之间留足空地 */
+const WORLD_W = 4400, WORLD_H = 2620; /* 东扩商业带:烘焙坊/夜市/批发订单站,区域拉开不挤 */
 const POS = {
     coop:    { x: 430, y: 570, nestX: 430, nestY: 540, bldX: 430, bldY: 320 },
     coop2:   { x: 1500, y: 570, nestX: 1500, nestY: 540, bldX: 1500, bldY: 320 },
@@ -315,6 +318,11 @@ const POS = {
     dorm:    { bldX: 430, bldY: 1180 },
     gold:    { bldX: 1750, bldY: 1900 },
     spawn:   { x: 1500, y: 1580 },
+    bakeIn:  { x: 3480, y: 650 },
+    bakeTray:{ x: 4020, y: 650, tableX: 4020, tableY: 500 },
+    bakery:  { bldX: 3700, bldY: 340 },
+    night:   { x: 3700, y: 1380, eggX: 3700, eggY: 1210, bldX: 3700, bldY: 1180 },
+    order:   { x: 3700, y: 2300, bldX: 3700, bldY: 2050 },
 };
 /* 4 块可解锁地皮:无围栏可自由踩入,踩上提示未解锁;站在解锁牌(padX,padY)上金币够时自动付钱解锁 */
 const LANDS = [
@@ -322,6 +330,9 @@ const LANDS = [
     { key: "food", name: "美食广场", cost: 1000, effect: "顾客更多 · 售价+10%", x: 2240, y: 920, w: 660, h: 560, padX: 2140, padY: 1200 },
     { key: "dorm", name: "员工宿舍", cost: 1500, effect: "员工上限+2 · 工资-20%", x: 100, y: 920, w: 660, h: 560, padX: 860, padY: 1200 },
     { key: "gold", name: "金蛋牧场", cost: 2500, effect: "孵化位+2 · 金鸡更常见", x: 1520, y: 1740, w: 460, h: 780, padX: 1750, padY: 1640 },
+    { key: "bakery", name: "烘焙坊", cost: 3000, effect: "鸡蛋烤蛋糕 · 蛋糕卖18金币", x: 3200, y: 100, w: 1000, h: 560, padX: 3120, padY: 380 },
+    { key: "night", name: "夜市小吃街", cost: 5000, effect: "夜市60秒 · 顾客多售价+50%", x: 3200, y: 920, w: 1000, h: 560, padX: 3120, padY: 1200 },
+    { key: "order", name: "批发订单站", cost: 8000, effect: "大额批发订单 · 限时交付", x: 3200, y: 1740, w: 1000, h: 720, padX: 3120, padY: 2100 },
 ];
 const landOf = (key) => LANDS.find((l) => l.key === key);
 const BASKET_CAPS = [5, 10, 20, 35, 60, 100];
@@ -329,7 +340,8 @@ const BASKET_NAMES = ["小竹筐", "大竹筐", "背篓", "大背篓", "推车",
 const COMM_NAMES = ["", "路边小摊", "早餐摊", "早餐店", "美食街", "鸡蛋大亨"];
 const COMM_COSTS = [0, 0, 200, 500, 1200, 3000];
 const COMM_MULT = [1, 1, 1, 1.2, 1.5, 2];
-const PRICE = { raw: 2, goldRaw: 10, fried: 6, perfect: 15, goldFried: 75 };
+const PRICE = { raw: 2, goldRaw: 10, fried: 6, perfect: 15, goldFried: 75, cake: 18, goldCake: 150 };
+const ITEM_NAMES = { raw: "生鸡蛋", goldRaw: "金鸡蛋", fried: "煎蛋", perfect: "完美煎蛋", goldFried: "金煎蛋", cake: "蛋糕", goldCake: "金蛋糕" };
 const TASKS = [
     { text: "去西北鸡舍收 5 个鸡蛋", reward: 15, x: 430, y: 570 },
     { text: "背去中部煎蛋区，把蛋放进锅里煎", reward: 15, x: 1330, y: 1300 },
@@ -342,7 +354,12 @@ const TASKS = [
     { text: "攒 200 金币，去升级区招聘牌雇佣第一名员工", reward: 30, x: 915, y: 2385 },
     { text: "点顶部「员工」按钮，在面板里切换岗位/培训", reward: 20, x: 915, y: 2385 },
     { text: "攒 600 金币，解锁北边地皮「扩建鸡舍」", reward: 80, x: 1500, y: 730 },
-    { text: "自由经营：解锁地皮、扩建、雇人，成为鸡蛋大亨！", reward: 0, x: 1500, y: 1580 },
+    { text: "攒 3000 金币，去东边商业带解锁「烘焙坊」", reward: 150, x: 3120, y: 380 },
+    { text: "在烘焙坊把鸡蛋烤成蛋糕并卖掉（蛋糕 18 金币）", reward: 100, x: 3480, y: 650 },
+    { text: "攒 5000 金币，解锁东边「夜市小吃街」", reward: 200, x: 3120, y: 1200 },
+    { text: "攒 8000 金币，解锁东边「批发订单站」", reward: 300, x: 3120, y: 2100 },
+    { text: "完成一单批发订单，拿下大额奖励", reward: 200, x: 3700, y: 2300 },
+    { text: "自由经营：烘焙、夜市、批发订单，成为鸡蛋大亨！", reward: 0, x: 3700, y: 1380 },
 ];
 const CUSTOMER_COLORS = ["#ff8fab", "#6ec1e4", "#ffd166", "#95d5b2", "#c3a6ff", "#ffab7a", "#7ae0d3"];
 /* ================= 员工系统 ================= */
@@ -353,6 +370,8 @@ const EMP_ROLES = {
     seller:    { name: "售货员", icon: "🛎️", color: "#58a447", hat: "🎀", idle: "客人快来" },
     cashier:   { name: "收银员", icon: "💰", color: "#7c5cbf", hat: "🎩", idle: "等收钱…" },
     hatcher:   { name: "孵化员", icon: "🐣", color: "#e58bb1", hat: "🌸", idle: "等鸡蛋…" },
+    baker:     { name: "烘焙员", icon: "🎂", color: "#d6336c", hat: "👨‍🍳", idle: "烤箱热着呢" },
+    orderer:   { name: "订单员", icon: "📦", color: "#8a5a2b", hat: "🧢", idle: "等订单…" },
 };
 const EMP_ROLE_KEYS = Object.keys(EMP_ROLES);
 const EMP_NAMES = ["小明", "小红", "阿强", "丽丽", "大壮", "小芳", "阿杰", "美美"];
@@ -374,7 +393,7 @@ function empPost(g, e) {
     const same = g.employees.filter((o) => o.role === e.role);
     const idx = Math.max(0, same.indexOf(e));
     const off = [[0, 0], [-58, 28], [58, 28], [-58, -34], [58, -34], [0, 58]][idx % 6];
-    const base = { collector: [430, 640], fryer: [1450, 1300], deliverer: [1760, 1340], seller: [2240, 2050], cashier: [2800, 2090], hatcher: [2570, 660] }[e.role];
+    const base = { collector: [430, 640], fryer: [1450, 1300], deliverer: [1760, 1340], seller: [2240, 2050], cashier: [2800, 2090], hatcher: [2570, 660], baker: [3700, 700], orderer: [3700, 2360] }[e.role];
     return { x: base[0] + off[0], y: base[1] + off[1] };
 }
 const cap = (g) => BASKET_CAPS[g.basketLvl] ?? 100;
@@ -402,12 +421,13 @@ function release(pool, obj) { if (pool.length < 80) pool.push(obj); }
 function freshGame() {
     const g = {
         coins: 0, basketLvl: 0, shoeLvl: 0, coopLvl: 0, hatchUnlocked: false, hatchLvl: 0,
-        fryLvl: 0, commercialLvl: 1, hens: 2, goldenHens: 0, henBonus: 0, lands: { coop: false, food: false, dorm: false, gold: false },
+        fryLvl: 0, commercialLvl: 1, hens: 2, goldenHens: 0, henBonus: 0, lands: { coop: false, food: false, dorm: false, gold: false, bakery: false, night: false, order: false },
         employees: [], empSeq: 0, wageT: 60, totalWages: 0, rawBuffer: [], empPanelUsed: false,
         taskIdx: 0, totalCollected: 0, totalFried: 0, totalSold: 0, totalMoneyCollected: 0, totalHatched: 0,
+        totalCakes: 0, totalOrders: 0, cakeTray: [], order: null, orderT: 5, nightOn: false, nightT: 120,
         muted: false, basket: [], nest: ["raw", "raw", "raw", "raw", "raw"], tray: [], counter: [], moneyPile: 0, paid: {},
         px: POS.spawn.x, py: POS.spawn.y, face: 1, walkPhase: 0, moving: false, basketBounce: 0, fullShake: 0,
-        hensList: [], chicks: [], customers: [], pans: [], incubators: [], flies: [], floaters: [], particles: [],
+        hensList: [], chicks: [], customers: [], pans: [], incubators: [], ovens: [], flies: [], floaters: [], particles: [],
         transferT: 0, customerT: 3, collectStreak: 0, time: 0, activeZone: "", hint: "", camX: POS.spawn.x, camY: POS.spawn.y, coinPop: 0,
         pendingBasket: 0, started: false,
     };
@@ -426,17 +446,30 @@ function syncEntities(g) {
         g.pans.push({ item: null, t: 0, dur: fryTime(g), reserved: false });
     while (g.incubators.length < hatchSlots(g))
         g.incubators.push({ t: 0, dur: hatchTime(g), reserved: false, active: false });
+    if (!Array.isArray(g.ovens)) g.ovens = [];
+    while (g.ovens.length < 3)
+        g.ovens.push({ item: null, t: 0, dur: 9, reserved: false });
 }
 function serialize(g) {
-    const { coins, basketLvl, shoeLvl, coopLvl, hatchUnlocked, hatchLvl, fryLvl, commercialLvl, hens, goldenHens, henBonus, lands, taskIdx, totalCollected, totalFried, totalSold, totalMoneyCollected, totalHatched, muted, basket, nest, tray, counter, moneyPile, paid, wageT, totalWages, rawBuffer, empPanelUsed, empSeq } = g;
+    const { coins, basketLvl, shoeLvl, coopLvl, hatchUnlocked, hatchLvl, fryLvl, commercialLvl, hens, goldenHens, henBonus, lands, taskIdx, totalCollected, totalFried, totalSold, totalMoneyCollected, totalHatched, muted, basket, nest, tray, counter, moneyPile, paid, wageT, totalWages, rawBuffer, empPanelUsed, empSeq, totalCakes, totalOrders, cakeTray, order, orderT, nightOn, nightT } = g;
     const employees = g.employees.map((e) => ({ name: e.name, role: e.role, lvl: e.lvl, x: Math.round(e.x), y: Math.round(e.y), carry: e.carry, unpaid: e.unpaid }));
-    return JSON.stringify({ mapV2: 2, coins, basketLvl, shoeLvl, coopLvl, hatchUnlocked, hatchLvl, fryLvl, commercialLvl, hens, goldenHens, henBonus: henBonus || 0, lands, taskIdx, totalCollected, totalFried, totalSold, totalMoneyCollected, totalHatched, muted, basket, nest, tray, counter, moneyPile, paid, employees, wageT, totalWages, rawBuffer, empPanelUsed, empSeq });
+    return JSON.stringify({ mapV2: 3, coins, basketLvl, shoeLvl, coopLvl, hatchUnlocked, hatchLvl, fryLvl, commercialLvl, hens, goldenHens, henBonus: henBonus || 0, lands, taskIdx, totalCollected, totalFried, totalSold, totalMoneyCollected, totalHatched, muted, basket, nest, tray, counter, moneyPile, paid, employees, wageT, totalWages, rawBuffer, empPanelUsed, empSeq, totalCakes: totalCakes || 0, totalOrders: totalOrders || 0, cakeTray: cakeTray || [], order: order || null, orderT: orderT ?? 5, nightOn: !!nightOn, nightT: nightT ?? 120 });
 }
 function applySave(g, raw) {
     try {
         const s = JSON.parse(raw);
         Object.assign(g, s);
-        if (!g.lands || typeof g.lands !== "object") g.lands = { coop: false, food: false, dorm: false, gold: false };
+        if (!g.lands || typeof g.lands !== "object") g.lands = { coop: false, food: false, dorm: false, gold: false, bakery: false, night: false, order: false };
+        /* 新字段默认值(旧存档兼容) */
+        if (!Array.isArray(g.cakeTray)) g.cakeTray = [];
+        if (!Number.isFinite(g.totalCakes)) g.totalCakes = 0;
+        if (!Number.isFinite(g.totalOrders)) g.totalOrders = 0;
+        if (!g.order || !ITEM_NAMES[g.order.item] || !(g.order.need > 0)) g.order = null;
+        if (!Number.isFinite(g.orderT) || g.orderT < 0) g.orderT = 5;
+        if (typeof g.nightOn !== "boolean") g.nightOn = false;
+        if (!Number.isFinite(g.nightT) || g.nightT <= 0) g.nightT = g.nightOn ? 60 : 120;
+        if (!g.lands.night) { g.nightOn = false; }
+        if (!g.lands.order) g.order = null;
         for (const l of LANDS) g.lands[l.key] = !!g.lands[l.key];
         if (g.taskIdx === 10 && !LANDS.some((l) => g.lands[l.key])) { /* 旧存档自由任务 -> 地皮任务 */ }
         g.px = POS.spawn.x; g.py = POS.spawn.y; g.camX = POS.spawn.x; g.camY = POS.spawn.y;
@@ -449,6 +482,7 @@ function applySave(g, raw) {
         g.hensList = [];
         g.pans = [];
         g.incubators = [];
+        g.ovens = [];
         /* 员工恢复 + 旧帮手存档迁移（收蛋帮手→收蛋员，收钱帮手→收银员） */
         const savedEmps = Array.isArray(s.employees) ? s.employees : null;
         g.employees = [];
@@ -461,7 +495,7 @@ function applySave(g, raw) {
                 e.carry = Array.isArray(se.carry) ? se.carry.slice(0, empCap(e)) : [];
                 e.unpaid = !!se.unpaid;
                 g.employees.push(e);
-                if (!s.mapV2) { const post = empPost(g, e); e.x = post.x; e.y = post.y; } /* 旧地图坐标失效,回岗位 */
+                if (!s.mapV2 || e.x > WORLD_W - 45 || e.y > WORLD_H - 45) { const post = empPost(g, e); e.x = post.x; e.y = post.y; } /* 旧地图坐标失效,回岗位 */
             }
         } else if (s.helperEgg || s.helperCash) {
             if (s.helperEgg) g.employees.push(makeEmployee(g, "collector", 1, 430, 640, false));
@@ -510,6 +544,9 @@ function unlockLand(g, key) {
             if (h.home) { h.x = POS.coop2.bldX + rand(-250, 250); h.y = rand(380, 620); h.tx = h.x; h.ty = h.y; }
         });
     }
+    if (key === "night") { g.nightOn = false; g.nightT = 45; floater(g, cx, cy - 64, "夜市每3分钟开市60秒!", "#c3a6ff"); }
+    if (key === "order") { g.orderT = 3; floater(g, cx, cy - 64, "第一单马上来!", "#95d5b2"); }
+    if (key === "bakery") floater(g, cx, cy - 64, "鸡蛋烤蛋糕,卖18金币!", "#ff8fab");
     syncEntities(g); /* 金蛋牧场:孵化位+2 立即生效 */
     beep(g, 784, 0.18, "triangle", 0.09);
     setTimeout(() => beep(g, 1047, 0.2, "triangle", 0.09), 130);
@@ -648,6 +685,11 @@ function taskDone(g) {
         case 8: return g.employees.length >= 1;
         case 9: return g.empPanelUsed;
         case 10: return LANDS.some((l) => g.lands[l.key]);
+        case 11: return !!g.lands.bakery;
+        case 12: return (g.totalCakes || 0) >= 1;
+        case 13: return !!g.lands.night;
+        case 14: return !!g.lands.order;
+        case 15: return (g.totalOrders || 0) >= 1;
         default: return false;
     }
 }
@@ -658,6 +700,11 @@ function currentTask(g) {
     /* 攒够 600 且还没解锁任何地皮时,提前提示解锁第一块地皮 */
     if (!LANDS.some((l) => g.lands[l.key]) && g.coins >= 600 && g.taskIdx >= 7 && g.taskIdx < 10)
         return TASKS[10];
+    /* 批发订单进行中:箭头指向订单站交付区 */
+    if (g.lands.order && g.order && g.taskIdx >= 11)
+        return { text: `📦 批发订单：交付${ITEM_NAMES[g.order.item]} ${g.order.got}/${g.order.need}（剩 ${Math.ceil(g.order.tLeft)} 秒，奖励 ${g.order.reward}🪙）`, reward: 0, x: POS.order.x, y: POS.order.y };
+    if (g.lands.night && g.nightOn && g.taskIdx >= 13)
+        return { text: `🌙 夜市开市中！售价+50%，快上货卖（剩 ${Math.ceil(g.nightT)} 秒）`, reward: 0, x: POS.night.x, y: POS.night.y };
     return TASKS[g.taskIdx];
 }
 function checkTask(g) {
@@ -790,72 +837,141 @@ function update(g, dt, moveX, moveY) {
             }
         }
     });
-    /* 顾客 */
-    g.customerT -= dt;
-    const maxCustomers = 2 + g.commercialLvl + (g.lands.food ? 3 : 0);
-    if (g.customerT <= 0) {
-        g.customerT = Math.max(1.8, 6 - (g.commercialLvl - 1) * 0.9) * (g.lands.food ? 0.72 : 1) * rand(0.8, 1.25);
-        if (g.customers.filter((c) => c.state !== "leave").length < maxCustomers) {
-            g.customers.push({ x: 2400 + rand(-40, 40), y: WORLD_H - 10, want: 1 + Math.floor(Math.random() * 3), got: 0, patience: 25 + g.commercialLvl * 5, maxPatience: 25 + g.commercialLvl * 5, color: CUSTOMER_COLORS[Math.floor(Math.random() * CUSTOMER_COLORS.length)] ?? "#ffd166", state: "enter", buyT: 0, phase: rand(0, 6) });
+    /* 烤箱:生鸡蛋烤蛋糕,9 秒(比煎蛋慢,售价 3 倍) */
+    if (g.lands.bakery) g.ovens.forEach((oven, i) => {
+        if (!oven.item) return;
+        oven.t += dt;
+        if (oven.t >= oven.dur) {
+            const src = oven.item;
+            oven.item = null; oven.t = 0;
+            const out = src === "goldRaw" ? "goldCake" : "cake";
+            g.totalCakes = (g.totalCakes || 0) + 1;
+            const op = ovenPos(i);
+            fly(g, out, op.x, op.y - 40, POS.bakeTray.tableX, POS.bakeTray.tableY - 40, () => {
+                g.cakeTray.push(out);
+                burst(g, POS.bakeTray.tableX, POS.bakeTray.tableY - 70, ["#ff8fab", "#ffd93d"], 12);
+                floater(g, POS.bakeTray.tableX, POS.bakeTray.tableY - 105, out === "goldCake" ? "金蛋糕!" : "蛋糕烤好啦!", "#ff8fab");
+            });
+            beep(g, 988, 0.12, "triangle", 0.06);
+        }
+    });
+    /* 夜市周期:120 秒白天 + 60 秒夜市(售价+50%,顾客大增) */
+    if (g.lands.night) {
+        g.nightT -= dt;
+        if (g.nightT <= 0) {
+            g.nightOn = !g.nightOn;
+            g.nightT = g.nightOn ? 60 : 120;
+            if (g.nightOn) {
+                floater(g, POS.night.bldX, POS.night.bldY - 320, "🌙 夜市开市!售价+50%", "#ffd93d");
+                burst(g, POS.night.bldX, POS.night.bldY - 160, ["#ffd93d", "#ff8fab", "#c3a6ff"], 36);
+                beep(g, 784, 0.16, "triangle", 0.09);
+                setTimeout(() => beep(g, 1175, 0.2, "triangle", 0.09), 140);
+            } else {
+                floater(g, POS.night.bldX, POS.night.bldY - 320, "夜市收市,明晚再来", "#c3a6ff");
+            }
         }
     }
-    const queue = g.customers.filter((c) => c.state === "enter" || c.state === "queue" || c.state === "happy");
-    queue.forEach((c, idx) => {
-        c.phase += dt * 8.8; /* 顾客移速 +10%,步频同步 */
-        const slotX = 2250 + (idx % 6) * 95, slotY = idx < 6 ? 2140 : 2210; /* 两排队列,美食广场排更长 */
-        if (c.state === "enter" || c.state === "queue") {
-            const d = dist(c.x, c.y, slotX, slotY);
-            if (d > 6) {
-                const a = Math.atan2(slotY - c.y, slotX - c.x);
-                c.x += Math.cos(a) * 165 * dt;
-                c.y += Math.sin(a) * 165 * dt;
-                c.state = "enter";
+    /* 批发订单生成/超时(超时不惩罚,自动刷新) */
+    if (g.lands.order) {
+        if (g.order) {
+            g.order.tLeft -= dt;
+            if (g.order.tLeft <= 0) {
+                floater(g, POS.order.bldX, POS.order.bldY - 300, "订单超时,已刷新新单", "#ffab7a");
+                g.order = null; g.orderT = 8;
             }
-            else {
-                c.state = "queue";
-                c.patience -= dt / (1 + 0.25 * roleBonus(g, "seller"));
-                if (c.patience <= 0) {
-                    c.state = "leave";
-                    floater(g, c.x, c.y - 60, "等太久了…", "#e63946");
-                    return;
-                }
-                c.buyT -= dt;
-                if (idx === 0 && c.buyT <= 0) {
-                    const sellable = g.counter.findIndex((it) => it !== "raw" && it !== "goldRaw" || g.commercialLvl >= 2);
-                    if (sellable >= 0) {
-                        const sellerBonus = roleBonus(g, "seller");
-                        c.buyT = 0.75 / (1 + 0.22 * sellerBonus);
-                        const item = g.counter.splice(sellable, 1)[0] ?? "fried";
-                        const basePrice = Math.round(PRICE[item] * (COMM_MULT[g.commercialLvl] ?? 1) * (g.lands.food ? 1.1 : 1));
-                        const tip = sellerBonus > 0 && Math.random() < 0.03 * sellerBonus ? Math.max(1, Math.round(basePrice * 0.5)) : 0;
-                        const price = basePrice + tip;
-                        if (tip > 0) floater(g, c.x, c.y - 96, `小费 +${tip}`, "#95d5b2");
-                        fly(g, item, POS.counter.eggX, POS.counter.eggY, c.x, c.y - 30, () => {
-                            c.got++;
-                            g.totalSold++;
-                            fly(g, "heart", c.x, c.y - 66, c.x, c.y - 110, () => undefined);
-                            fly(g, "coin", c.x, c.y - 40, POS.cashier.moneyX, POS.cashier.moneyY, () => { g.moneyPile += price; floater(g, POS.cashier.moneyX, POS.cashier.moneyY - 55, `+${price}`, "#ffd93d"); beep(g, 1319, 0.09, "square", 0.035); }, undefined, price);
-                            if (c.got >= c.want) {
-                                c.state = "happy";
-                                setTimeout(() => { c.state = "leave"; }, 450);
-                            }
+        } else {
+            g.orderT -= dt;
+            if (g.orderT <= 0) makeOrder(g);
+        }
+    }
+    /* 顾客 */
+    g.customerT -= dt;
+    const maxCustomers = 2 + g.commercialLvl + (g.lands.food ? 3 : 0) + (g.lands.night ? 3 : 0) + (g.nightOn ? 6 : 0);
+    if (g.customerT <= 0) {
+        g.customerT = Math.max(1.4, 6 - (g.commercialLvl - 1) * 0.9) * (g.lands.food ? 0.72 : 1) * (g.nightOn ? 0.42 : 1) * rand(0.8, 1.25);
+        if (g.customers.filter((c) => c.state !== "leave").length < maxCustomers) {
+            const vip = Math.random() < (g.nightOn ? 0.2 : 0.11);
+            const toNight = g.lands.night && Math.random() < (g.nightOn ? 0.62 : 0.38);
+            g.customers.push({
+                x: toNight ? WORLD_W - 15 : 2400 + rand(-40, 40),
+                y: toNight ? 1380 + rand(-50, 50) : WORLD_H - 10,
+                dest: toNight ? "night" : "main", vip,
+                want: vip ? 4 + Math.floor(Math.random() * 4) : 1 + Math.floor(Math.random() * 3),
+                got: 0, patience: (vip ? 45 : 25) + g.commercialLvl * 5, maxPatience: (vip ? 45 : 25) + g.commercialLvl * 5,
+                color: vip ? "#e8a90c" : CUSTOMER_COLORS[Math.floor(Math.random() * CUSTOMER_COLORS.length)] ?? "#ffd166",
+                state: "enter", buyT: 0, phase: rand(0, 6),
+            });
+            if (vip) floater(g, toNight ? WORLD_W - 160 : 2400, toNight ? 1280 : WORLD_H - 160, "👑 VIP 顾客来了!", "#ffd93d");
+        }
+    }
+    for (const dest of ["main", "night"]) {
+        const queue = g.customers.filter((c) => (c.dest || "main") === dest && (c.state === "enter" || c.state === "queue" || c.state === "happy"));
+        queue.forEach((c, idx) => {
+            c.phase += dt * 8.8;
+            const slotX = dest === "night" ? 3420 + (idx % 6) * 95 : 2250 + (idx % 6) * 95;
+            const slotY = dest === "night" ? (idx < 6 ? 1450 : 1525) : (idx < 6 ? 2140 : 2210);
+            if (c.state === "enter" || c.state === "queue") {
+                const d = dist(c.x, c.y, slotX, slotY);
+                if (d > 6) {
+                    const a = Math.atan2(slotY - c.y, slotX - c.x);
+                    c.x += Math.cos(a) * 165 * dt;
+                    c.y += Math.sin(a) * 165 * dt;
+                    c.state = "enter";
+                } else {
+                    c.state = "queue";
+                    c.patience -= dt / (1 + 0.25 * roleBonus(g, "seller"));
+                    if (c.patience <= 0) {
+                        c.state = "leave";
+                        floater(g, c.x, c.y - 60, "等太久了…", "#e63946");
+                        return;
+                    }
+                    c.buyT -= dt;
+                    if (idx === 0 && c.buyT <= 0) {
+                        const sellableIdx = g.counter.map((it, i) => i).filter((i) => {
+                            const it = g.counter[i];
+                            return it !== "raw" && it !== "goldRaw" || g.commercialLvl >= 2;
                         });
+                        if (sellableIdx.length) {
+                            /* VIP/夜市客优先买蛋糕等贵货,普通客先买便宜的 */
+                            sellableIdx.sort((a, b) => (c.vip || dest === "night")
+                                ? PRICE[g.counter[b]] - PRICE[g.counter[a]]
+                                : PRICE[g.counter[a]] - PRICE[g.counter[b]]);
+                            const sellable = sellableIdx[0];
+                            const sellerBonus = roleBonus(g, "seller");
+                            c.buyT = 0.75 / (1 + 0.22 * sellerBonus);
+                            const item = g.counter.splice(sellable, 1)[0] ?? "fried";
+                            const basePrice = Math.round(PRICE[item] * (COMM_MULT[g.commercialLvl] ?? 1) * (g.lands.food ? 1.1 : 1) * (g.nightOn ? 1.5 : 1));
+                            const tip = c.vip ? Math.round(basePrice * 0.5)
+                                : sellerBonus > 0 && Math.random() < 0.03 * sellerBonus ? Math.max(1, Math.round(basePrice * 0.5)) : 0;
+                            const price = basePrice + tip;
+                            if (tip > 0) floater(g, c.x, c.y - 96, c.vip ? `VIP 小费 +${tip}` : `小费 +${tip}`, "#ffd93d");
+                            const eggP = dest === "night" ? POS.night : POS.counter;
+                            fly(g, item, eggP.eggX, eggP.eggY, c.x, c.y - 30, () => {
+                                c.got++;
+                                g.totalSold++;
+                                fly(g, "heart", c.x, c.y - 66, c.x, c.y - 110, () => undefined);
+                                fly(g, "coin", c.x, c.y - 40, POS.cashier.moneyX, POS.cashier.moneyY, () => { g.moneyPile += price; floater(g, POS.cashier.moneyX, POS.cashier.moneyY - 55, `+${price}`, "#ffd93d"); beep(g, 1319, 0.09, "square", 0.035); }, undefined, price);
+                                if (c.got >= c.want) {
+                                    c.state = "happy";
+                                    setTimeout(() => { c.state = "leave"; }, 450);
+                                }
+                            });
+                        }
                     }
                 }
             }
-        }
-        else if (c.state === "happy") { /* 跳一下 */ }
-    });
+        });
+    }
     for (let i = g.customers.length - 1; i >= 0; i--) {
         const c = g.customers[i];
-        if (!c)
-            continue;
+        if (!c) continue;
         if (c.state === "leave") {
-            const a = Math.atan2(WORLD_H + 20 - c.y, 2250 - c.x);
+            const tx = c.dest === "night" ? WORLD_W + 20 : 2250;
+            const ty = c.dest === "night" ? 1380 : WORLD_H + 20;
+            const a = Math.atan2(ty - c.y, tx - c.x);
             c.x += Math.cos(a) * 193 * dt;
             c.y += Math.sin(a) * 193 * dt;
-            if (c.y > WORLD_H - 15)
-                g.customers.splice(i, 1);
+            if (c.y > WORLD_H - 15 || c.x > WORLD_W - 15) g.customers.splice(i, 1);
         }
     }
     /* 员工 */
@@ -922,6 +1038,51 @@ function update(g, dt, moveX, moveY) {
     checkTask(g);
 }
 function panPos(i) { return { x: 1260 + (i % 3) * 155, y: 1020 + Math.floor(i / 3) * 62 }; }
+function ovenPos(i) { return { x: 3480 + i * 180, y: 500 }; }
+function startOven(g, oven, item) {
+    oven.reserved = false; oven.item = item; oven.t = 0;
+    oven.dur = 9 / (1 + 0.08 * roleBonus(g, "baker"));
+    sizzle(g);
+}
+function makeOrder(g) {
+    const kinds = [{ item: "raw", need: 30 }, { item: "fried", need: 20 }];
+    if (g.lands.bakery) kinds.push({ item: "cake", need: 10 }, { item: "cake", need: 14 });
+    if (g.commercialLvl >= 4) kinds.push({ item: "perfect", need: 8 });
+    const k = kinds[Math.floor(Math.random() * kinds.length)];
+    const need = Math.max(5, Math.round(k.need * rand(0.85, 1.25)));
+    const reward = Math.round(need * PRICE[k.item] * 2.6) + 60;
+    g.order = { item: k.item, need, got: 0, reward, tLeft: 120, tMax: 120 };
+    floater(g, POS.order.bldX, POS.order.bldY - 300, `新订单:${ITEM_NAMES[k.item]}×${need}`, "#ffd93d");
+    beep(g, 1047, 0.14, "triangle", 0.08);
+}
+function completeOrder(g) {
+    const o = g.order;
+    if (!o) return;
+    const bonus = Math.round(o.reward * 0.3 * clamp(o.tLeft / o.tMax, 0, 1));
+    const total = o.reward + bonus;
+    g.coins += total;
+    g.totalOrders = (g.totalOrders || 0) + 1;
+    g.order = null; g.orderT = 25;
+    for (let i = 0; i < 14; i++)
+        fly(g, "coin", POS.order.bldX + rand(-160, 160), POS.order.bldY - 220 - rand(0, 90), g.px, g.py - 40, () => { g.coinPop = 1; }, "player", Math.ceil(total / 14));
+    burst(g, POS.order.x, POS.order.y - 70, ["#ffd93d", "#ff8fab", "#95d5b2", "#6ec1e4"], 44);
+    floater(g, POS.order.x, POS.order.y - 150, `订单完成 +${total}🪙`, "#ffd93d");
+    if (bonus > 0) floater(g, POS.order.x, POS.order.y - 112, `含时间奖金 ${bonus}`, "#95d5b2");
+    beep(g, 880, 0.16, "triangle", 0.09);
+    setTimeout(() => beep(g, 1319, 0.2, "triangle", 0.09), 120);
+    checkTask(g);
+}
+function deliverOne(g, item, fromX, fromY) {
+    if (!g.order || g.order.item !== item) return false;
+    fly(g, item, fromX, fromY, POS.order.bldX, POS.order.bldY - 90, () => {
+        if (!g.order) return;
+        g.order.got++;
+        floater(g, POS.order.bldX, POS.order.bldY - 190, `${g.order.got}/${g.order.need}`, "#fff");
+        beep(g, 784, 0.07, "triangle", 0.05);
+        if (g.order.got >= g.order.need) completeOrder(g);
+    });
+    return true;
+}
 function startPan(g, pan, item) {
     pan.reserved = false; pan.item = item; pan.t = 0;
     pan.dur = fryTime(g) / (1 + 0.1 * roleBonus(g, "fryer"));
@@ -941,6 +1102,10 @@ function detectZone(g) {
     if (dist(g.px, g.py, POS.counter.x, POS.counter.y) < 105) return "counter";
     if (g.lands.food && dist(g.px, g.py, POS.counter2.x, POS.counter2.y) < 100) return "counter2";
     if (dist(g.px, g.py, POS.cashier.x, POS.cashier.y) < 95) return "cashier";
+    if (g.lands.bakery && dist(g.px, g.py, POS.bakeIn.x, POS.bakeIn.y) < 95) return "bakeIn";
+    if (g.lands.bakery && dist(g.px, g.py, POS.bakeTray.x, POS.bakeTray.y) < 95) return "bakeTray";
+    if (g.lands.night && dist(g.px, g.py, POS.night.x, POS.night.y) < 105) return "night";
+    if (g.lands.order && dist(g.px, g.py, POS.order.x, POS.order.y) < 110) return "order";
     for (const pad of PADS)
         if ((padCost(g, pad) !== null || pad.id === "hire" || pad.id === "train") && dist(g.px, g.py, pad.x, pad.y) < (pad.land ? 72 : 58))
             return `pad:${pad.id}`;
@@ -959,6 +1124,10 @@ function zoneHint(g, zone) {
         case "counter":
         case "counter2": return g.basket.length ? "🏪 自动把蛋放上柜台…" : "柜台自动售卖中，顾客会自己买";
         case "cashier": return g.moneyPile > 0 ? "🪙 自动收钱中…" : "钱堆是空的，先卖点蛋吧";
+        case "bakeIn": return g.basket.some((i) => i === "raw" || i === "goldRaw") ? "🎂 自动把蛋放进烤箱（9秒烤成蛋糕）…" : "背生鸡蛋来烘焙坊烤蛋糕（卖18金币）";
+        case "bakeTray": return full ? "🧺 筐满了！背去柜台卖蛋糕" : g.cakeTray.length ? "🎂 自动装蛋糕进筐…" : "蛋糕还没烤好，等一等…";
+        case "night": return g.nightOn ? `🌙 夜市开市中，售价+50%（剩 ${Math.ceil(g.nightT)} 秒）· 自动上货中…` : (g.basket.length ? "🏮 夜市柜台自动上货中…" : `🏮 夜市柜台可卖煎蛋/蛋糕 · 距开市 ${Math.ceil(g.nightT)} 秒`);
+        case "order": return g.order ? `📦 订单：交付${ITEM_NAMES[g.order.item]} ${g.order.got}/${g.order.need}（剩 ${Math.ceil(g.order.tLeft)} 秒）· 自动交付中…` : "📦 等待新订单…（生鸡蛋/煎蛋/蛋糕大额批发）";
         default: {
             if (zone.startsWith("locked:")) {
                 const a = lockedAreaAt(g);
@@ -1065,6 +1234,48 @@ function autoTransfer(g, zone) {
         const item = g.basket.splice(idx, 1)[0] ?? "fried";
         fly(g, item, g.px, g.py - 46, eggP.eggX + rand(-70, 70), eggP.eggY, () => { g.counter.push(item); beep(g, 587, 0.07, "triangle", 0.045); });
     }
+    else if (zone === "bakeIn") {
+        const idx = g.basket.findIndex((i) => i === "raw" || i === "goldRaw");
+        if (idx < 0) return;
+        const oi = g.ovens.findIndex((o) => !o.item && !o.reserved);
+        if (oi < 0) return;
+        const item = g.basket.splice(idx, 1)[0] ?? "raw";
+        const oven = g.ovens[oi];
+        oven.reserved = true;
+        const op = ovenPos(oi);
+        fly(g, item, g.px, g.py - 46, op.x, op.y - 30, () => startOven(g, oven, item));
+    }
+    else if (zone === "bakeTray") {
+        if (full) {
+            if (g.fullShake <= 0) { g.fullShake = 1; floater(g, g.px, g.py - 96, "筐满了!", "#e63946"); }
+            return;
+        }
+        const item = g.cakeTray.pop();
+        if (!item) return;
+        g.pendingBasket++;
+        fly(g, item, POS.bakeTray.tableX, POS.bakeTray.tableY - 40, g.px, g.py - 46, () => addToBasket(g, item), "basket");
+    }
+    else if (zone === "night") {
+        const idx = g.basket.findIndex((i) => i !== "raw" && i !== "goldRaw" || g.commercialLvl >= 2);
+        if (idx < 0) return;
+        const item = g.basket.splice(idx, 1)[0] ?? "fried";
+        fly(g, item, g.px, g.py - 46, POS.night.eggX + rand(-90, 90), POS.night.eggY, () => { g.counter.push(item); beep(g, 587, 0.07, "triangle", 0.045); });
+    }
+    else if (zone === "order") {
+        if (!g.order) return;
+        const want = g.order.item;
+        /* 优先背筐,其次库存:生鸡蛋取鸡窝/暂存箱,煎蛋取岀餐台/柜台,蛋糕取蛋糕台/柜台 */
+        const bi = g.basket.indexOf(want);
+        if (bi >= 0) { g.basket.splice(bi, 1); deliverOne(g, want, g.px, g.py - 46); return; }
+        const sources = want === "raw" ? [[g.nest, POS.coop.nestX, POS.coop.nestY], [g.rawBuffer, POS.rawBox.x, POS.rawBox.y - 30]]
+            : want === "cake" ? [[g.cakeTray, POS.bakeTray.tableX, POS.bakeTray.tableY - 40], [g.counter, POS.counter.eggX, POS.counter.eggY]]
+            : [[g.tray, POS.tray.tableX, POS.tray.tableY - 40], [g.counter, POS.counter.eggX, POS.counter.eggY]];
+        for (const [arr, sx, sy] of sources) {
+            const i2 = arr.indexOf(want);
+            if (i2 >= 0) { arr.splice(i2, 1); deliverOne(g, want, sx, sy); return; }
+        }
+        if (g.fullShake <= 0) { g.fullShake = 1; floater(g, g.px, g.py - 96, `缺${ITEM_NAMES[want]}!`, "#e63946"); }
+    }
     else if (zone === "cashier") {
         collectMoneyChunk(g, g.px, g.py - 30, true);
     }
@@ -1134,9 +1345,11 @@ function trainTarget(g) {
 }
 function hireEmployee(g) {
     if (g.employees.length >= empMax(g)) return null;
-    const suggest = ["collector", "deliverer", "cashier", "fryer", "seller", "hatcher"];
+    const suggest = ["collector", "deliverer", "cashier", "fryer", "seller", "hatcher", "baker", "orderer"];
     let role = suggest[g.employees.length] ?? "collector";
     if (role === "hatcher" && !g.hatchUnlocked) role = "collector";
+    if (role === "baker" && !g.lands.bakery) role = "collector";
+    if (role === "orderer" && !g.lands.order) role = "deliverer";
     const e = makeEmployee(g, role, 1, 745 + rand(-30, 30), WORLD_H - 30, true);
     g.employees.push(e);
     beep(g, 988, 0.14, "triangle", 0.08);
@@ -1154,12 +1367,15 @@ function returnCarry(g, e) {
     while (e.carry.length) {
         const item = e.carry.shift();
         const raw = item === "raw" || item === "goldRaw";
-        fly(g, item, e.x, e.y - 44, raw ? POS.coop.nestX : POS.tray.tableX, raw ? POS.coop.nestY : POS.tray.tableY - 40, () => { (raw ? g.nest : g.tray).push(item); });
+        const cake = item === "cake" || item === "goldCake";
+        fly(g, item, e.x, e.y - 44, raw ? POS.coop.nestX : cake ? POS.bakeTray.tableX : POS.tray.tableX, raw ? POS.coop.nestY : cake ? POS.bakeTray.tableY - 40 : POS.tray.tableY - 40, () => { (raw ? g.nest : cake ? g.cakeTray : g.tray).push(item); });
     }
 }
 function switchRole(g, e, role) {
     if (!EMP_ROLES[role] || e.role === role) return;
     if (role === "hatcher" && !g.hatchUnlocked) return;
+    if (role === "baker" && !g.lands.bakery) return;
+    if (role === "orderer" && !g.lands.order) return;
     returnCarry(g, e);
     e.role = role;
     e.mode = "toSource";
@@ -1205,6 +1421,15 @@ function empLoad(g, e, source, sx, sy, onlyRaw) {
     /* 从 source 数组取 1 个飞入员工背筐;返回是否取到 */
     let idx = source.length - 1;
     if (onlyRaw) idx = source.findIndex((i) => i === "raw");
+    if (idx < 0) return false;
+    const item = source.splice(idx, 1)[0];
+    e.pending++;
+    fly(g, item, sx + rand(-20, 20), sy, e.x, e.y - 44, () => { e.pending = Math.max(0, e.pending - 1); e.carry.push(item); }, e);
+    beep(g, 660 + Math.random() * 120, 0.05, "triangle", 0.025);
+    return true;
+}
+function empLoadItem(g, e, source, sx, sy, want) {
+    const idx = source.indexOf(want);
     if (idx < 0) return false;
     const item = source.splice(idx, 1)[0];
     e.pending++;
@@ -1298,6 +1523,89 @@ function updateEmployees(g, dt) {
                             const p = incPos(slot);
                             fly(g, item, e.x, e.y - 44, p.x, p.y, () => { startInc(g, inc); floater(g, p.x, p.y - 40, "孵化中…", "#fff"); });
                         } else empIdle(e, dt, g.hatchUnlocked ? "孵化位满了" : "孵化区还没解锁");
+                    }
+                }
+            }
+        }
+        else if (e.role === "baker") {
+            if (!g.lands.bakery) { const post = empPost(g, e); empGo(g, e, post.x, post.y, dt); empIdle(e, dt, "烘焙坊还没解锁"); }
+            else if (e.mode === "toSource") {
+                /* 先看看有没有烤好的蛋糕要上架,没有再去鸡舍搬蛋 */
+                if (g.cakeTray.length && !e.carry.length) { e.mode = "toTray"; }
+                else if (empGo(g, e, POS.coop.x + off[0], POS.coop.y + 70 + off[1], dt)) {
+                    if (e.carry.length + e.pending >= empCap(e)) e.mode = "toDest";
+                    else if (e.t <= 0) {
+                        e.t = interval;
+                        if (!empLoad(g, e, g.nest, POS.coop.nestX, POS.coop.nestY - 10, true)) {
+                            if (e.carry.length) e.mode = "toDest"; else empIdle(e, dt);
+                        }
+                    }
+                }
+            } else if (e.mode === "toTray") {
+                if (empGo(g, e, POS.bakeTray.x + off[0], POS.bakeTray.y + 40 + off[1], dt)) {
+                    if (e.carry.length + e.pending >= empCap(e)) e.mode = "toCounter";
+                    else if (e.t <= 0) {
+                        e.t = interval;
+                        if (!empLoad(g, e, g.cakeTray, POS.bakeTray.tableX, POS.bakeTray.tableY - 40, false)) {
+                            e.mode = e.carry.length ? "toCounter" : "toSource";
+                        }
+                    }
+                }
+            } else if (e.mode === "toCounter") {
+                const dest = g.lands.night ? POS.night : POS.counter;
+                if (empGo(g, e, dest.x + off[0], dest.y + off[1], dt)) {
+                    if (!e.carry.length) e.mode = "toSource";
+                    else if (e.t <= 0) {
+                        e.t = interval;
+                        const item = e.carry.shift();
+                        fly(g, item, e.x, e.y - 44, dest.eggX + rand(-80, 80), dest.eggY, () => { g.counter.push(item); beep(g, 587, 0.06, "triangle", 0.03); });
+                    }
+                }
+            } else { /* toDest:把生鸡蛋放进烤箱,放完去取蛋糕 */
+                if (empGo(g, e, POS.bakeIn.x + off[0], POS.bakeIn.y + off[1], dt)) {
+                    if (!e.carry.length) e.mode = g.cakeTray.length ? "toTray" : "toSource";
+                    else if (e.t <= 0) {
+                        e.t = interval;
+                        const oi = g.ovens.findIndex((o) => !o.item && !o.reserved);
+                        if (oi >= 0) {
+                            const item = e.carry.shift();
+                            const oven = g.ovens[oi];
+                            oven.reserved = true;
+                            const op = ovenPos(oi);
+                            fly(g, item, e.x, e.y - 44, op.x, op.y - 30, () => startOven(g, oven, item));
+                        } else if (g.cakeTray.length) { returnCarry(g, e); e.mode = "toTray"; }
+                        else empIdle(e, dt, "烤箱满了，等一等");
+                    }
+                }
+            }
+        }
+        else if (e.role === "orderer") {
+            if (!g.lands.order || !g.order) {
+                const post = empPost(g, e);
+                if (empGo(g, e, post.x, post.y, dt)) empIdle(e, dt, g.lands.order ? "等订单…" : "订单站还没解锁");
+                if (e.carry.length) returnCarry(g, e);
+            } else if (e.mode === "toDest" || e.carry.length + e.pending >= Math.min(empCap(e), g.order.need - g.order.got)) {
+                e.mode = "toDest";
+                if (empGo(g, e, POS.order.x + off[0], POS.order.y + off[1], dt)) {
+                    if (!e.carry.length && !e.pending) e.mode = "toSource";
+                    else if (e.t <= 0 && e.carry.length) {
+                        e.t = interval;
+                        const item = e.carry[0];
+                        if (g.order && item === g.order.item) { e.carry.shift(); deliverOne(g, item, e.x, e.y - 44); }
+                        else { returnCarry(g, e); e.mode = "toSource"; }
+                    }
+                }
+            } else {
+                const want = g.order.item;
+                const src = want === "raw" ? { arr: g.nest, x: POS.coop.x, y: POS.coop.y + 70, sx: POS.coop.nestX, sy: POS.coop.nestY - 10 }
+                    : want === "cake" ? { arr: g.cakeTray, x: POS.bakeTray.x, y: POS.bakeTray.y + 40, sx: POS.bakeTray.tableX, sy: POS.bakeTray.tableY - 40 }
+                    : { arr: g.tray, x: POS.tray.x, y: POS.tray.y + 40, sx: POS.tray.tableX, sy: POS.tray.tableY - 40 };
+                if (empGo(g, e, src.x + off[0], src.y + off[1], dt)) {
+                    if (e.t <= 0) {
+                        e.t = interval;
+                        if (!empLoadItem(g, e, src.arr, src.sx, src.sy, want)) {
+                            if (e.carry.length) e.mode = "toDest"; else empIdle(e, dt, `缺${ITEM_NAMES[want]}…`);
+                        }
                     }
                 }
             }
@@ -1434,6 +1742,23 @@ function eggSprite(kind) {
             c.beginPath(); c.ellipse(-s * 0.24, -s * 0.34, s * 0.16, s * 0.28, -0.45, 0, Math.PI * 2); c.fill();
             c.fillStyle = gold ? "rgba(160,100,0,0.25)" : "rgba(180,140,90,0.22)";
             c.beginPath(); c.ellipse(s * 0.3, s * 0.42, s * 0.3, s * 0.3, -0.5, 0, Math.PI * 2); c.fill();
+        } else if (kind === "cake" || kind === "goldCake") {
+            const gold = kind === "goldCake";
+            if (gold) { const gl = c.createRadialGradient(0, 0, 4, 0, 0, 46); gl.addColorStop(0, "rgba(255,217,61,0.55)"); gl.addColorStop(1, "rgba(255,217,61,0)"); c.fillStyle = gl; c.beginPath(); c.arc(0, 0, 46, 0, Math.PI * 2); c.fill(); }
+            ell(c, 0, 20, 30, 8, "#ffffff", "#ddd0ba", 2.4); /* 盘子 */
+            c.fillStyle = linGrad(c, 0, -6, 0, 20, gold ? [[0, "#ffe873"], [1, "#e8a90c"]] : [[0, "#f7c98b"], [1, "#d99a55"]]);
+            rr(c, -25, -4, 50, 24, 7); c.fill();
+            c.strokeStyle = gold ? "#c98a06" : "#b57e42"; c.lineWidth = 2.6; c.stroke();
+            c.fillStyle = gold ? "#fff3b0" : "#fff6e8";
+            c.beginPath(); c.ellipse(0, -4, 25, 9, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+            /* 奶油滴 + 樱桃 */
+            c.fillStyle = gold ? "#ffd93d" : "#ff8fab";
+            for (const dx of [-16, -5, 6, 17]) { c.beginPath(); c.ellipse(dx, 2, 5.5, 8, 0, 0, Math.PI * 2); c.fill(); }
+            c.strokeStyle = "#4c9a44"; c.lineWidth = 2.6; c.lineCap = "round";
+            c.beginPath(); c.moveTo(0, -14); c.quadraticCurveTo(5, -24, 11, -25); c.stroke();
+            ell(c, 0, -13, 8, 8, gold ? "#ffb627" : "#e63946", gold ? "#c98a06" : "#b92f35", 2.2);
+            ell(c, -3, -16, 2.6, 2.6, "rgba(255,255,255,0.9)");
+            if (gold) { c.fillStyle = "#ffd93d"; ell(c, -18, -16, 3.4, 3.4, "#ffd93d"); ell(c, 19, -12, 3, 3, "#ffd93d"); }
         } else {
             c.fillStyle = linGrad(c, -s, -s, s, s, [[0, "#ffffff"], [1, "#f3e2c8"]]);
             c.strokeStyle = "#dfc9a8"; c.lineWidth = 2.6;
@@ -1577,6 +1902,19 @@ function miniIcon(ctx, kind, x, y, s) {
         rr(ctx, -13, -4, 26, 20, 5); ctx.fill();
         ctx.strokeStyle = "#b97e04"; ctx.lineWidth = 2.2; ctx.stroke();
         ell(ctx, 0, 4, 3.4, 3.4, "#7a4a00"); ctx.fillStyle = "#7a4a00"; ctx.fillRect(-1.6, 5, 3.2, 6);
+    } else if (kind === "cake") drawEggShape(ctx, 0, 0, 15, "cake");
+    else if (kind === "box") {
+        poly(ctx, [[-16, -6], [0, -14], [16, -6], [16, 12], [0, 18], [-16, 12]], "#d9a441", "#8b5e34", 2.4);
+        poly(ctx, [[-16, -6], [0, 0], [16, -6], [0, -14]], "#eec25e", "#8b5e34", 2.2);
+        ctx.strokeStyle = "rgba(120,75,20,0.7)"; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 18); ctx.stroke();
+        drawEggShape(ctx, 0, -12, 8, "raw");
+    } else if (kind === "moon") {
+        ctx.fillStyle = "#ffd93d";
+        ctx.beginPath(); ctx.arc(-3, 0, 15, Math.PI * 0.35, Math.PI * 1.65); ctx.quadraticCurveTo(8, 0, -3, 14); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "#c98a06"; ctx.lineWidth = 2.2; ctx.stroke();
+        ctx.fillStyle = "#ff8fab";
+        for (const [sx, sy] of [[12, -11], [16, 4], [8, 13]]) { ell(ctx, sx, sy, 3.4, 3.4, "#ff8fab"); }
     } else if (kind === "heart") {
         ctx.fillStyle = "#ff5d7e";
         ctx.beginPath();
@@ -1589,7 +1927,7 @@ function miniIcon(ctx, kind, x, y, s) {
     }
     ctx.restore();
 }
-const PAD_ICONS = { basket: "basket", shoes: "shoe", coop: "hen", fry: "pan", hatchUp: "egg", commercial: "shop", hire: "people", train: "cap", hatchUnlock: "lock", "land:coop": "hen", "land:food": "shop", "land:dorm": "people", "land:gold": "goldEgg" };
+const PAD_ICONS = { basket: "basket", shoes: "shoe", coop: "hen", fry: "pan", hatchUp: "egg", commercial: "shop", hire: "people", train: "cap", hatchUnlock: "lock", "land:coop": "hen", "land:food": "shop", "land:dorm": "people", "land:gold": "goldEgg", "land:bakery": "cake", "land:night": "moon", "land:order": "box" };
 function triggerCircle(ctx, g, x, y, r, icon, active) {
     const cy = PY(y), ry = r * SQUASH;
     const pulse = 1 + Math.sin(g.time * 2.2) * 0.015;
@@ -1647,7 +1985,7 @@ function drawHat(ctx, hat, bob, color) {
     }
     ctx.restore();
 }
-const ROLE_HATS = { collector: "cap", fryer: "chef", deliverer: "cap", seller: "bow", cashier: "top", hatcher: "flower" };
+const ROLE_HATS = { collector: "cap", fryer: "chef", deliverer: "cap", seller: "bow", cashier: "top", hatcher: "flower", baker: "chef", orderer: "cap" };
 function drawBasketBack(ctx, x, y, w, lvl, items, shakeX) {
     ctx.save(); ctx.translate(x + (shakeX || 0), y);
     if (lvl >= 4) {
@@ -2235,6 +2573,95 @@ function goldBarnSprite() {
         signBoard(c, -20, -172, "金蛋牧场", "#c98a06", 26);
     });
 }
+function bakerySprite() {
+    return buildingSprite("bakery", 560, 340, (c) => {
+        poly(c, [[196, -196], [240, -226], [240, -30], [196, 0]], shade("#f6d9e0", -30), "rgba(150,90,110,0.5)", 2.4);
+        c.fillStyle = linGrad(c, 0, -196, 0, 0, [[0, "#fff5f0"], [1, "#f6d9c8"]]);
+        c.fillRect(-216, -196, 412, 196);
+        c.strokeStyle = "rgba(200,140,120,0.35)"; c.lineWidth = 2.2;
+        for (let y = -164; y < 0; y += 32) { c.beginPath(); c.moveTo(-216, y); c.lineTo(196, y); c.stroke(); }
+        poly(c, [[-240, -196], [220, -196], [168, -252], [-188, -252]], linGrad(c, 0, -252, 0, -196, [[0, "#ff8fab"], [1, "#e05a7e"]]), "rgba(160,60,90,0.6)", 2.6);
+        c.strokeStyle = "rgba(160,60,90,0.4)"; c.lineWidth = 2.2;
+        for (let x = -210; x < 215; x += 36) { c.beginPath(); c.moveTo(x, -196); c.lineTo(x + 14, -252); c.stroke(); }
+        /* 烟囱 */
+        c.fillStyle = "#9c6b52"; c.fillRect(128, -282, 28, 46);
+        c.fillStyle = "#7c4f38"; c.fillRect(122, -288, 40, 11);
+        awning(c, -228, -150, 456, 50, "#ff8fab", "#fff6e8");
+        for (const wx of [-178, 62]) {
+            c.fillStyle = linGrad(c, wx, -92, wx, -18, [[0, "#ffeec2"], [1, "#ffcf87"]]);
+            rr(c, wx, -92, 96, 74, 12); c.fill();
+            c.strokeStyle = "#8b5e34"; c.lineWidth = 5; c.stroke();
+            drawEggShape(c, wx + 28, -52, 15, "cake");
+            drawEggShape(c, wx + 66, -52, 15, "cake");
+        }
+        c.fillStyle = "#a04a63"; rr(c, -34, -112, 62, 112, 10); c.fill();
+        c.strokeStyle = "#7c3549"; c.lineWidth = 4; c.stroke();
+        c.fillStyle = "#ffeec2"; rr(c, -25, -100, 44, 46, 8); c.fill();
+        ell(c, 16, -46, 4.5, 4.5, "#ffd93d");
+        signBoard(c, -10, -272, "烘焙坊 · 蛋糕18", "#d6336c", 27);
+    });
+}
+function nightSprite() {
+    return buildingSprite("night", 620, 330, (c) => {
+        c.fillStyle = "rgba(70,52,96,0.92)";
+        c.fillRect(-252, -188, 504, 152);
+        c.strokeStyle = "rgba(255,200,140,0.3)"; c.lineWidth = 2.2;
+        for (let x = -212; x < 252; x += 40) { c.beginPath(); c.moveTo(x, -188); c.lineTo(x, -36); c.stroke(); }
+        c.fillStyle = "#5b3a16";
+        c.fillRect(-264, -212, 13, 212); c.fillRect(251, -212, 13, 212);
+        c.fillRect(-128, -212, 11, 176); c.fillRect(117, -212, 11, 176);
+        awning(c, -288, -262, 576, 56, "#7c5cbf", "#ffd93d");
+        /* 三串灯笼 */
+        for (const [y0, sag] of [[-196, 40], [-168, 30]]) {
+            c.strokeStyle = "rgba(255,230,180,0.8)"; c.lineWidth = 2.4;
+            c.beginPath(); c.moveTo(-256, y0); c.quadraticCurveTo(0, y0 + sag * 2, 256, y0); c.stroke();
+            for (let i = 0; i <= 10; i++) {
+                const t = i / 10, lx = -256 + 512 * t, ly = y0 + Math.sin(t * Math.PI) * sag;
+                const cols = ["#ff5d5d", "#ffd93d", "#ff8fab", "#7ae0d3"];
+                ell(c, lx, ly + 13, 11, 13, cols[i % 4], "rgba(120,60,20,0.55)", 2);
+                ell(c, lx - 3, ly + 8, 3, 4.4, "rgba(255,255,255,0.9)");
+                c.fillStyle = "#c98a06"; c.fillRect(lx - 5, ly - 2, 10, 5);
+            }
+        }
+        /* 柜台 */
+        poly(c, [[-258, -84], [258, -84], [282, -48], [-234, -48]], linGrad(c, 0, -84, 0, -48, [[0, "#a9744f"], [1, "#8b5e34"]]), "rgba(80,50,20,0.6)", 2.4);
+        c.fillStyle = linGrad(c, 0, -48, 0, 0, [[0, "#6e4a8a"], [1, "#4e3366"]]);
+        c.fillRect(-234, -48, 492, 48);
+        poly(c, [[282, -48], [282, 0], [258, 0], [258, -48]], "#3c2750");
+        c.strokeStyle = "rgba(255,217,61,0.55)"; c.lineWidth = 3; c.strokeRect(-234, -48, 492, 48);
+        c.fillStyle = "#fff8ea"; rr(c, -104, -40, 208, 30, 8); c.fill();
+        c.strokeStyle = "#8b5e34"; c.lineWidth = 2.6; c.stroke();
+        c.fillStyle = "#5b3a8a"; c.font = "900 18px 'PingFang SC',sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+        c.fillText("夜市开市 售价+50%", 0, -24);
+        signBoard(c, 0, -292, "夜市小吃街", "#5b3a8a", 28);
+    });
+}
+function orderSprite() {
+    return buildingSprite("orderBld", 560, 340, (c) => {
+        poly(c, [[196, -188], [242, -218], [242, -30], [196, 0]], shade("#d8e2ea", -34), "rgba(90,110,130,0.55)", 2.4);
+        c.fillStyle = linGrad(c, 0, -188, 0, 0, [[0, "#eef4f8"], [1, "#cfdde8"]]);
+        c.fillRect(-216, -188, 412, 188);
+        c.strokeStyle = "rgba(120,150,175,0.4)"; c.lineWidth = 2.2;
+        for (let x = -180; x < 196; x += 36) { c.beginPath(); c.moveTo(x, -188); c.lineTo(x, 0); c.stroke(); }
+        poly(c, [[-240, -188], [220, -188], [170, -240], [-190, -240]], linGrad(c, 0, -240, 0, -188, [[0, "#5b8e7d"], [1, "#3f6b5c"]]), "rgba(40,80,65,0.6)", 2.6);
+        /* 大卷帘门 */
+        c.fillStyle = linGrad(c, 0, -140, 0, 0, [[0, "#b9c9d6"], [1, "#8fa9bc"]]);
+        rr(c, -92, -142, 184, 142, 8); c.fill();
+        c.strokeStyle = "#5f7c92"; c.lineWidth = 4; c.stroke();
+        c.lineWidth = 2.6; c.strokeStyle = "rgba(95,124,146,0.7)";
+        for (let y = -122; y < 0; y += 20) { c.beginPath(); c.moveTo(-92, y); c.lineTo(92, y); c.stroke(); }
+        /* 货箱堆 */
+        for (const [bx, by, bs] of [[-196, -52, 52], [-196, -104, 44], [128, -52, 52], [140, -100, 40]]) {
+            c.fillStyle = linGrad(c, 0, by, 0, by + bs, [[0, "#e0aa6a"], [1, "#b57e42"]]);
+            rr(c, bx, by, bs, bs, 5); c.fill();
+            c.strokeStyle = "#8b5e34"; c.lineWidth = 3; c.stroke();
+            c.beginPath(); c.moveTo(bx, by); c.lineTo(bx + bs, by + bs); c.moveTo(bx + bs, by); c.lineTo(bx, by + bs); c.stroke();
+        }
+        drawEggShape(c, -170, -122, 13, "raw");
+        drawEggShape(c, 160, -118, 13, "cake");
+        signBoard(c, -10, -262, "批发订单站", "#3f6b5c", 28);
+    });
+}
 /* 未解锁地皮中央大价格牌 */
 function landSignSprite(land) {
     return buildingSprite("landSign:" + land.key, 420, 300, (c) => {
@@ -2364,6 +2791,7 @@ function drawStatic(ctx, g) {
     path(-30, 1572, WORLD_W + 60, 76);
     path(902, -20, 76, WORLD_H + 40);
     path(2022, -20, 76, WORLD_H + 40);
+    path(2982, -20, 76, WORLD_H + 40); /* 通往东边商业带的主路 */
     const stones = (x0, y0, x1, y1, n, spread) => {
         for (let i = 0; i < n; i++) {
             const t = n === 1 ? 0.5 : i / (n - 1);
@@ -2373,10 +2801,11 @@ function drawStatic(ctx, g) {
             ell(ctx, sx - 5, sy - 4, 8, 4, "rgba(255,255,255,0.4)");
         }
     };
-    stones(60, 790, 2940, 790, 30, 40);
-    stones(60, 1610, 2940, 1610, 30, 40);
+    stones(60, 790, 4340, 790, 44, 40);
+    stones(60, 1610, 4340, 1610, 44, 40);
     stones(940, 60, 940, 2560, 26, 40);
     stones(2060, 60, 2060, 2560, 26, 40);
+    stones(3020, 60, 3020, 2560, 26, 40);
     /* 区域只用地面材质区分,不描边不做平台感,地图开阔无隔断 */
     const zoneBase = (x, y, w, h, fill) => {
         ctx.fillStyle = "rgba(46,74,28,0.13)"; rr(ctx, x + 3, y + 5, w, h, 34); ctx.fill();
@@ -2438,13 +2867,20 @@ function drawStatic(ctx, g) {
         ctx.fillStyle = "rgba(230,57,70,0.75)"; rr(ctx, 2340, 1900, 120, 640, 18); ctx.fill();
         ctx.strokeStyle = "#ffd93d"; ctx.lineWidth = 4; rr(ctx, 2348, 1908, 104, 624, 14); ctx.stroke();
     }
+    /* 东边商业带:烘焙坊暖粉 / 夜市暖紫 / 订单站水泥灰,未解锁为荒地 */
+    if (g.lands.bakery) tiles(3180, 80, 1040, 600, linGrad(ctx, 0, 80, 0, 680, [[0, "#fdeef2"], [1, "#f6d3dc"]]), "rgba(205,140,165,0.45)");
+    else wasteland(3180, 80, 1040, 600);
+    if (g.lands.night) tiles(3180, 900, 1040, 600, linGrad(ctx, 0, 900, 0, 1500, [[0, "#e6dcf5"], [1, "#cdbcec"]]), "rgba(140,115,190,0.45)");
+    else wasteland(3180, 900, 1040, 600);
+    if (g.lands.order) tiles(3180, 1720, 1040, 820, linGrad(ctx, 0, 1720, 0, 2540, [[0, "#e2e8ee"], [1, "#c2d0dc"]]), "rgba(130,155,180,0.45)");
+    else wasteland(3180, 1720, 1040, 820);
     /* 草丛与小花(避开区域与道路) */
     const inZone = (x, y) =>
         (x > 70 && x < 790 && y > 70 && y < 690) || (x > 1090 && x < 1910 && y > 70 && y < 690) ||
         (x > 2210 && x < 2930 && y > 70 && y < 690) || (x > 70 && x < 790 && y > 890 && y < 1510) ||
         (x > 1090 && x < 1910 && y > 890 && y < 1510) || (x > 2210 && x < 2930 && y > 890 && y < 1510) ||
         (x > 50 && x < 1410 && y > 1710) || (x > 1490 && x < 2010 && y > 1710) || (x > 2110 && y > 1710) ||
-        (y > 742 && y < 838) || (y > 1562 && y < 1658) || (x > 892 && x < 988) || (x > 2012 && x < 2108);
+        (x > 3170) || (y > 742 && y < 838) || (y > 1562 && y < 1658) || (x > 892 && x < 988) || (x > 2012 && x < 2108) || (x > 2972 && x < 3068);
     for (let i = 0; i < 520; i++) {
         const x = 36 + rnd() * (WORLD_W - 72), y = 36 + rnd() * (WORLD_H - 72);
         if (inZone(x, y)) continue;
@@ -2512,6 +2948,18 @@ const DECOR = [
     { kind: "tree", v: 1, x: 2200, y: 2490 }, { kind: "tree", v: 0, x: 2850, y: 2490 },
     { kind: "lamp", x: 130, y: 2490 }, { kind: "lamp", x: 1340, y: 2490 },
     { kind: "bush", v: 1, x: 430, y: 1670 }, { kind: "bush", v: 0, x: 1500, y: 855 },
+    { kind: "tree", v: 0, x: 3120, y: 715 }, { kind: "tree", v: 1, x: 4280, y: 715 },
+    { kind: "tree", v: 1, x: 3120, y: 1535 }, { kind: "tree", v: 0, x: 4280, y: 1535 },
+    { kind: "tree", v: 0, x: 4280, y: 855 }, { kind: "tree", v: 1, x: 4280, y: 1670 },
+    { kind: "lamp", x: 3060, y: 735 }, { kind: "lamp", x: 3060, y: 1555 },
+    { kind: "lamp", x: 3260, y: 2490 }, { kind: "lamp", x: 4140, y: 2490 },
+    { kind: "bush", v: 0, x: 3300, y: 715 }, { kind: "bush", v: 1, x: 4100, y: 715 },
+    { kind: "bush", v: 1, x: 3300, y: 1535 }, { kind: "bush", v: 0, x: 4100, y: 1535 },
+];
+const SIGNPOSTS = [
+    { x: 3020, y: 880, lines: ["← 农场·商业区", "烘焙坊 →"] },
+    { x: 3020, y: 1700, lines: ["← 升级区", "夜市·订单站 →"] },
+    { x: 2060, y: 880, lines: ["← 煎蛋区", "商业带 →→"] },
 ];
 /* ================= 视角缩放 =================
    camZoomTarget 是目标倍率，camZoom 每帧平滑跟随（见主循环），避免跳变。
@@ -2570,6 +3018,10 @@ function draw(ctx, g, viewW, viewH, dpr) {
     if (vis(POS.counter.x, POS.counter.y, 220)) triggerCircle(ctx, g, POS.counter.x, POS.counter.y, 105, "shop", g.activeZone === "counter");
     if (g.lands.food && vis(POS.counter2.x, POS.counter2.y, 220)) triggerCircle(ctx, g, POS.counter2.x, POS.counter2.y, 100, "shop", g.activeZone === "counter2");
     if (vis(POS.cashier.x, POS.cashier.y, 210)) triggerCircle(ctx, g, POS.cashier.x, POS.cashier.y, 95, "coin", g.activeZone === "cashier");
+    if (g.lands.bakery && vis(POS.bakeIn.x, POS.bakeIn.y, 210)) triggerCircle(ctx, g, POS.bakeIn.x, POS.bakeIn.y, 95, "cake", g.activeZone === "bakeIn");
+    if (g.lands.bakery && vis(POS.bakeTray.x, POS.bakeTray.y, 210)) triggerCircle(ctx, g, POS.bakeTray.x, POS.bakeTray.y, 95, "basket", g.activeZone === "bakeTray");
+    if (g.lands.night && vis(POS.night.x, POS.night.y, 230)) triggerCircle(ctx, g, POS.night.x, POS.night.y, 105, "moon", g.activeZone === "night");
+    if (g.lands.order && vis(POS.order.x, POS.order.y, 230)) triggerCircle(ctx, g, POS.order.x, POS.order.y, 110, "box", g.activeZone === "order");
     for (const pad of PADS) {
         if (!vis(pad.x, pad.y, 150)) continue;
         const cost = padCost(g, pad);
@@ -2596,6 +3048,9 @@ function draw(ctx, g, viewW, viewH, dpr) {
     if (g.lands.dorm) shadow(POS.dorm.bldX, POS.dorm.bldY, 210);
     if (g.lands.food) shadow(POS.counter2.bldX, POS.counter2.bldY, 250);
     if (g.lands.gold) shadow(POS.gold.bldX, POS.gold.bldY, 185);
+    if (g.lands.bakery) shadow(POS.bakery.bldX, POS.bakery.bldY, 250);
+    if (g.lands.night) shadow(POS.night.bldX, POS.night.bldY, 280);
+    if (g.lands.order) shadow(POS.order.bldX, POS.order.bldY, 250);
     for (const d of DECOR) shadow(d.x, d.y, d.kind === "tree" ? 72 : d.kind === "bush" ? 56 : 24);
     for (const h of g.hensList) shadow(h.x, h.y + 16, 26);
     for (const c of g.chicks) shadow(c.x, c.y + 12, 17);
@@ -2663,6 +3118,18 @@ function draw(ctx, g, viewW, viewH, dpr) {
     if (g.lands.dorm) add(POS.dorm.bldY, () => drawBuilding(ctx, dormSprite(), POS.dorm.bldX, PY(POS.dorm.bldY)));
     if (g.lands.food) add(POS.counter2.bldY, () => drawBuilding(ctx, foodSprite(), POS.counter2.bldX, PY(POS.counter2.bldY)));
     if (g.lands.gold) add(POS.gold.bldY, () => drawBuilding(ctx, goldBarnSprite(), POS.gold.bldX, PY(POS.gold.bldY)));
+    if (g.lands.bakery) add(POS.bakery.bldY, () => drawBuilding(ctx, bakerySprite(), POS.bakery.bldX, PY(POS.bakery.bldY)));
+    if (g.lands.night) add(POS.night.bldY, () => drawBuilding(ctx, nightSprite(), POS.night.bldX, PY(POS.night.bldY)));
+    if (g.lands.order) add(POS.order.bldY, () => drawBuilding(ctx, orderSprite(), POS.order.bldX, PY(POS.order.bldY)));
+    for (const sp of SIGNPOSTS) {
+        if (!vis(sp.x, sp.y, 240)) continue;
+        add(sp.y, () => {
+            const fy = PY(sp.y);
+            ctx.fillStyle = "#8b5e34"; ctx.fillRect(sp.x - 6, fy - 118, 12, 118);
+            ell(ctx, sp.x, fy + 2, 22, 7, "rgba(46,74,28,0.3)");
+            sp.lines.forEach((ln, li) => signBoard(ctx, sp.x, fy - 132 + li * 44, ln, li ? "#3f6b5c" : "#e07a2f", 21));
+        });
+    }
     /* 未解锁地皮:中央大价格牌 */
     for (const land of LANDS) {
         if (g.lands[land.key]) continue;
@@ -2846,6 +3313,85 @@ function draw(ctx, g, viewW, viewH, dpr) {
         }
     });
     if (g.lands.food) add(POS.counter2.eggY + 30, () => drawCounterEggs(POS.counter2.eggX, POS.counter2.eggY, g.counter.filter((_, i) => i % 2 === 1)));
+    /* 烤箱 x3 + 蛋糕台 */
+    if (g.lands.bakery) {
+        g.ovens.forEach((oven, i) => {
+            const op = ovenPos(i);
+            add(op.y + 20, () => {
+                if (!vis(op.x, op.y, 130)) return;
+                const fy = PY(op.y + 20);
+                poly(ctx, [[op.x - 52, fy - 78], [op.x + 52, fy - 78], [op.x + 66, fy - 94], [op.x - 38, fy - 94]], "#8d99a3", "rgba(50,60,70,0.55)", 2.4);
+                ctx.fillStyle = linGrad(ctx, 0, fy - 78, 0, fy, [[0, "#6b7885"], [1, "#45525c"]]);
+                rr(ctx, op.x - 52, fy - 78, 104, 78, 10); ctx.fill();
+                poly(ctx, [[op.x + 52, fy - 78], [op.x + 66, fy - 94], [op.x + 66, fy - 16], [op.x + 52, fy]], "#37474f");
+                ctx.strokeStyle = "#263238"; ctx.lineWidth = 3; rr(ctx, op.x - 52, fy - 78, 104, 78, 10); ctx.stroke();
+                const hot = !!oven.item;
+                ctx.fillStyle = hot ? linGrad(ctx, 0, fy - 64, 0, fy - 14, [[0, "#ffcf87"], [1, "#ff9f43"]]) : "#2b3a42";
+                rr(ctx, op.x - 38, fy - 64, 76, 50, 9); ctx.fill();
+                ctx.strokeStyle = "#1f2b31"; ctx.lineWidth = 3.4; ctx.stroke();
+                if (hot) {
+                    drawEggShape(ctx, op.x, fy - 38, 15, oven.t / oven.dur > 0.5 ? "cake" : "raw");
+                    ctx.fillStyle = "rgba(60,35,5,0.45)"; rr(ctx, op.x - 36, fy + 8, 72, 10, 5); ctx.fill();
+                    ctx.fillStyle = "#ff8fab"; rr(ctx, op.x - 36, fy + 8, 72 * clamp(oven.t / oven.dur, 0, 1), 10, 5); ctx.fill();
+                    ctx.fillStyle = "#7a4a21"; ctx.font = "900 16px sans-serif";
+                    ctx.fillText(`${Math.ceil(oven.dur - oven.t)}s`, op.x, fy + 36);
+                } else {
+                    ctx.fillStyle = "rgba(255,255,255,0.75)"; ctx.font = "900 15px 'PingFang SC',sans-serif";
+                    ctx.fillText("烤箱空闲", op.x, fy - 34);
+                }
+            });
+        });
+        add(POS.bakeTray.tableY, () => {
+            const tx = POS.bakeTray.tableX;
+            if (!vis(tx, POS.bakeTray.tableY - 30, 170)) return;
+            const fy = PY(POS.bakeTray.tableY);
+            poly(ctx, [[tx - 72, fy - 52], [tx + 72, fy - 52], [tx + 88, fy - 70], [tx - 56, fy - 70]], "#fff0f4", "rgba(190,120,150,0.55)", 2.4);
+            ctx.fillStyle = linGrad(ctx, 0, fy - 52, 0, fy, [[0, "#e8a0b8"], [1, "#c96f8e"]]);
+            ctx.fillRect(tx - 72, fy - 52, 144, 52);
+            poly(ctx, [[tx + 72, fy - 52], [tx + 88, fy - 70], [tx + 88, fy - 18], [tx + 72, fy]], "#a04a63");
+            ctx.strokeStyle = "rgba(140,70,95,0.6)"; ctx.lineWidth = 2.6; ctx.strokeRect(tx - 72, fy - 52, 144, 52);
+            ctx.fillStyle = "#7c3549"; ctx.font = "900 19px 'PingFang SC',sans-serif"; ctx.textBaseline = "middle";
+            ctx.fillText("蛋糕台", tx, fy - 25); ctx.textBaseline = "alphabetic";
+            g.cakeTray.slice(0, 10).forEach((item, i) => {
+                ctx.save(); ctx.translate(tx - 46 + (i % 5) * 25, fy - 60 - Math.floor(i / 5) * 17); ctx.scale(1, 0.88);
+                drawEggShape(ctx, 0, 0, 13, item); ctx.restore();
+            });
+            if (g.cakeTray.length > 10) {
+                ctx.fillStyle = "rgba(90,40,60,0.88)"; rr(ctx, tx - 30, fy - 124, 60, 30, 15); ctx.fill();
+                ctx.fillStyle = "#ffe9f2"; ctx.font = "900 20px sans-serif"; ctx.textBaseline = "middle";
+                ctx.fillText(`×${g.cakeTray.length}`, tx, fy - 108); ctx.textBaseline = "alphabetic";
+            }
+        });
+    }
+    /* 夜市柜台上的货(与主柜台共享库存,分半显示) */
+    if (g.lands.night) add(POS.night.eggY + 30, () => drawCounterEggs(POS.night.eggX, POS.night.eggY, g.counter.filter((_, i) => i % 2 === 1)));
+    /* 订单进度牌 */
+    if (g.lands.order) add(POS.order.bldY - 300, () => {
+        const bx = POS.order.bldX, by = PY(POS.order.bldY - 300);
+        if (!vis(bx, POS.order.bldY - 300, 320)) return;
+        ctx.fillStyle = "rgba(255,252,245,0.97)"; rr(ctx, bx - 168, by - 46, 336, 92, 18); ctx.fill();
+        ctx.strokeStyle = g.order ? "#ffb627" : "#c9b896"; ctx.lineWidth = 4; ctx.stroke();
+        ctx.textBaseline = "middle";
+        if (g.order) {
+            miniIcon(ctx, g.order.item === "cake" ? "cake" : g.order.item === "raw" ? "egg" : "fried", bx - 128, by - 12, 42);
+            ctx.fillStyle = "#5b3a16"; ctx.font = "900 24px 'PingFang SC',sans-serif"; ctx.textAlign = "left";
+            ctx.fillText(`${ITEM_NAMES[g.order.item]} ${g.order.got}/${g.order.need}`, bx - 96, by - 14);
+            ctx.textAlign = "right"; ctx.fillStyle = "#c98a06"; ctx.font = "900 23px sans-serif";
+            ctx.fillText(`🪙${g.order.reward}`, bx + 152, by - 14);
+            ctx.textAlign = "center";
+            ctx.fillStyle = "rgba(60,35,5,0.3)"; rr(ctx, bx - 146, by + 14, 292, 15, 7); ctx.fill();
+            ctx.fillStyle = g.order.tLeft < 25 ? "#e63946" : "#69d58c";
+            rr(ctx, bx - 146, by + 14, 292 * clamp(g.order.tLeft / g.order.tMax, 0, 1), 15, 7); ctx.fill();
+            ctx.fillStyle = "#7a4a21"; ctx.font = "900 17px 'PingFang SC',sans-serif";
+            ctx.fillText(`剩 ${Math.ceil(g.order.tLeft)} 秒 · 走进交付圈自动交付`, bx, by + 40);
+        } else {
+            ctx.fillStyle = "#8a6a35"; ctx.font = "900 23px 'PingFang SC',sans-serif";
+            ctx.fillText("📦 等待新订单…", bx, by - 6);
+            ctx.font = "700 17px 'PingFang SC',sans-serif";
+            ctx.fillText("生鸡蛋 / 煎蛋 / 蛋糕大额批发", bx, by + 26);
+        }
+        ctx.textBaseline = "alphabetic";
+    });
     /* 钱堆 */
     if (g.moneyPile > 0) add(POS.cashier.moneyY + 20, () => {
         const mx = POS.cashier.moneyX, my = POS.cashier.moneyY;
@@ -2937,12 +3483,17 @@ function draw(ctx, g, viewW, viewH, dpr) {
                 skin: SKINS[ci % SKINS.length], hair: HAIRS[ci % HAIRS.length], hairStyle: ci % 4,
                 pants: ["#3b4a6b", "#6e4517", "#4a6741", "#7c5cbf"][ci % 4],
             });
+            if (c.vip) {
+                const cy2 = PY(c.y) - jump - 84;
+                poly(ctx, [[c.x - 20, cy2], [c.x - 20, cy2 - 18], [c.x - 8, cy2 - 8], [c.x, cy2 - 24], [c.x + 8, cy2 - 8], [c.x + 20, cy2 - 18], [c.x + 20, cy2]], "#ffd93d", "#c98a06", 2.6);
+                ell(ctx, c.x, cy2 - 9, 4.4, 4.4, "#e63946");
+            }
             if (c.state === "queue" || c.state === "enter") {
-                const by = PY(c.y) - 112;
-                ctx.fillStyle = "rgba(255,252,245,0.97)"; rr(ctx, c.x - 36, by, 72, 38, 13); ctx.fill();
-                ctx.strokeStyle = "#d9c39a"; ctx.lineWidth = 2.6; ctx.stroke();
+                const by = PY(c.y) - 112 - (c.vip ? 26 : 0);
+                ctx.fillStyle = c.vip ? "rgba(255,243,176,0.98)" : "rgba(255,252,245,0.97)"; rr(ctx, c.x - 36, by, 72, 38, 13); ctx.fill();
+                ctx.strokeStyle = c.vip ? "#c98a06" : "#d9c39a"; ctx.lineWidth = c.vip ? 3.6 : 2.6; ctx.stroke();
                 poly(ctx, [[c.x - 7, by + 37], [c.x + 7, by + 37], [c.x, by + 48]], "rgba(255,252,245,0.97)");
-                drawEggShape(ctx, c.x - 15, by + 19, 12, "fried");
+                drawEggShape(ctx, c.x - 15, by + 19, 12, c.vip && g.lands.bakery ? "cake" : "fried");
                 ctx.fillStyle = "#5b3a16"; ctx.font = "900 21px sans-serif"; ctx.textBaseline = "middle";
                 ctx.fillText(`×${c.want - c.got}`, c.x + 15, by + 20); ctx.textBaseline = "alphabetic";
                 ctx.fillStyle = "rgba(60,35,5,0.35)"; rr(ctx, c.x - 30, by + 52, 60, 9, 4.5); ctx.fill();
@@ -2961,7 +3512,7 @@ function draw(ctx, g, viewW, viewH, dpr) {
             drawPerson(ctx, e.x, PY(e.y), {
                 shirt: role.color, face: e.face, phase: e.phase,
                 moving: e.moving && !e.unpaid, hat: ROLE_HATS[e.role], hatColor: role.color,
-                scale: 0.96, apron: e.role === "fryer" || e.role === "seller",
+                scale: 0.96, apron: e.role === "fryer" || e.role === "seller" || e.role === "baker",
                 skin: SKINS[e.id % SKINS.length],
             });
             const stars = "★".repeat(e.lvl);
@@ -3095,6 +3646,41 @@ function draw(ctx, g, viewW, viewH, dpr) {
         ctx.fillStyle = warmGradCache;
         ctx.fillRect(0, 0, viewW, viewH);
     }
+    /* 夜市傍晚色调(屏幕空间,平滑不闪) */
+    if (g.nightOn) {
+        const ng = ctx.createLinearGradient(0, 0, 0, viewH);
+        ng.addColorStop(0, "rgba(38,32,92,0.34)");
+        ng.addColorStop(0.6, "rgba(70,40,110,0.22)");
+        ng.addColorStop(1, "rgba(30,24,70,0.3)");
+        ctx.fillStyle = ng;
+        ctx.fillRect(0, 0, viewW, viewH);
+    }
+    /* 小地图(右上,轻量):区域色块 + 玩家白点 + 任务红点 */
+    {
+        const mw = Math.min(118, viewW * 0.3), mh = mw * WORLD_H / WORLD_W;
+        const mx = viewW - mw - 10, my = 262; /* 避开右侧按钮列 */
+        ctx.save();
+        ctx.globalAlpha = 0.92;
+        ctx.fillStyle = "rgba(46,74,28,0.85)"; rr(ctx, mx - 4, my - 4, mw + 8, mh + 8, 12); ctx.fill();
+        ctx.strokeStyle = "rgba(255,250,238,0.85)"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = "#63b04e"; rr(ctx, mx, my, mw, mh, 8); ctx.fill();
+        const sx = mw / WORLD_W, sy = mh / WORLD_H;
+        const zoneRect = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(mx + x * sx, my + y * sy, w * sx, h * sy); };
+        zoneRect(80, 80, 700, 600, "#e9c46a"); zoneRect(1100, 900, 800, 600, "#e0aa6a");
+        zoneRect(60, 1720, 1340, 820, "#b8a6dd"); zoneRect(2120, 1720, 800, 820, "#7fb6d9");
+        zoneRect(3180, 80, 1040, 600, g.lands.bakery ? "#ff8fab" : "#9c9076");
+        zoneRect(3180, 900, 1040, 600, g.lands.night ? "#7c5cbf" : "#9c9076");
+        zoneRect(3180, 1720, 1040, 820, g.lands.order ? "#5b8e7d" : "#9c9076");
+        if (task && g.taskIdx < TASKS.length - 1) {
+            ctx.fillStyle = "#e63946";
+            ctx.beginPath(); ctx.arc(mx + task.x * sx, my + task.y * sy, 4.6 + Math.sin(g.time * 5) * 1.2, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.8; ctx.stroke();
+        }
+        ctx.fillStyle = "#fff";
+        ctx.beginPath(); ctx.arc(mx + g.px * sx, my + g.py * sy, 4.2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#e63946"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.restore();
+    }
 }
 
 
@@ -3114,7 +3700,7 @@ var canvas = document.getElementById("cv");
 /* 不用 desynchronized:它绕过合成器同步,在部分安卓机上会撕裂/闪烁 */
 var ctx = canvas.getContext("2d", { alpha: false });
 var el = {};
-["hudCoins","hudBasket","hudHens","hudComm","hudSold","hudEmp","hudTask","hint","hintText",
+["hudCoins","hudBasket","hudHens","hudComm","hudSold","hudEmp","hudTask","hudEvent","hint","hintText",
  "btnMute","btnHelp","btnReset","helpOverlay","resetOverlay","btnHelpClose",
  "btnResetCancel","btnResetConfirm","joy","joyKnob","empOverlay","empHead","empList","btnEmpClose",
  "btnZoomIn","btnZoomOut","zoomTip"].forEach(function (id) { el[id] = document.getElementById(id); });
@@ -3313,7 +3899,7 @@ function renderEmpPanel() {
     var cost = trainCost(e);
     var roleBtns = EMP_ROLE_KEYS.map(function (k) {
       var r = EMP_ROLES[k];
-      var locked = k === "hatcher" && !g.hatchUnlocked;
+      var locked = (k === "hatcher" && !g.hatchUnlocked) || (k === "baker" && !g.lands.bakery) || (k === "orderer" && !g.lands.order);
       return "<button type=\"button\" data-emp=\"" + i + "\" data-role=\"" + k + "\"" +
         (e.role === k ? " class=\"on\"" : "") + (locked ? " disabled" : "") + ">" +
         r.icon + " " + r.name + (locked ? "🔒" : "") + "</button>";
@@ -3385,6 +3971,18 @@ function syncHud() {
   }
   var task = currentTask(game);
   setHud("task", el.hudTask, task ? task.text : "");
+  var evText = "";
+  if (game.lands.order && game.order)
+    evText = "📦 " + ITEM_NAMES[game.order.item] + " " + game.order.got + "/" + game.order.need + " · " + Math.ceil(game.order.tLeft) + "秒";
+  else if (game.lands.night && game.nightOn)
+    evText = "🌙 夜市开市 · 售价+50% · " + Math.ceil(game.nightT) + "秒";
+  else if (game.lands.night)
+    evText = "🏮 距夜市开市 " + Math.ceil(game.nightT) + "秒";
+  if (hudCache.ev !== evText) {
+    hudCache.ev = evText;
+    el.hudEvent.textContent = evText;
+    el.hudEvent.style.display = evText ? "" : "none";
+  }
   if (hudCache.hint !== game.hint) {
     hudCache.hint = game.hint;
     if (game.hint) { el.hintText.textContent = game.hint; el.hint.classList.add("show"); }
