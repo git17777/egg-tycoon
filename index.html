@@ -50,20 +50,34 @@
   .pill.sold { display: none; }
   @container (min-width: 640px) { .pill.sold { display: inline-block; } .pill { font-size: 15px; padding: 6px 14px; } }
 
+  /* 任务条:宽度固定预留右侧按钮列,高度随内容自适应。
+     标题行与说明行分两行;标题可换行、说明最多 2 行,任何窄屏都不挤压重叠 */
   .task {
     position: absolute; left: calc(8px + var(--safe-l)); top: calc(92px + var(--safe-t));
-    max-width: min(480px, calc(100% - 112px - var(--safe-l) - var(--safe-r))); background: linear-gradient(180deg, #fffaf0, #fff0d2);
+    width: min(460px, calc(100% - 116px - var(--safe-l) - var(--safe-r))); height: auto;
+    background: linear-gradient(180deg, #fffaf0, #fff0d2);
     border: 2.5px solid #a9744f; border-radius: 18px;
-    padding: 8px 14px 9px; box-shadow: 0 3px 0 rgba(110,69,23,.5), 0 8px 18px rgba(60,35,5,.3); pointer-events: none;
+    padding: 9px 12px 10px; box-shadow: 0 3px 0 rgba(110,69,23,.5), 0 8px 18px rgba(60,35,5,.3); pointer-events: none;
   }
-  .task .t-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .task .t-label { font-size: 12px; font-weight: 900; color: #d96c1e; letter-spacing: .02em; white-space: nowrap; }
-  .task .t-text { font-size: 15px; font-weight: 900; line-height: 1.35; color: #4a3319; }
+  .task .t-head { display: flex; align-items: center; gap: 8px; min-height: 30px; }
+  .task .t-label {
+    flex: 1 1 auto; min-width: 0; font-size: 13px; font-weight: 900; line-height: 1.35;
+    color: #d96c1e; white-space: normal; overflow-wrap: break-word;
+  }
+  .task .t-text {
+    margin-top: 3px; font-size: 15px; font-weight: 900; line-height: 1.45; color: #4a3319;
+    overflow-wrap: break-word; overflow: hidden;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+  }
+  /* 跳过按钮固定标题行右侧、宽度不被文字挤压,文字区自动预留它的宽度 */
   #btnSkipGuide {
-    pointer-events: auto; flex: none; min-height: 28px; padding: 3px 10px; border-radius: 999px;
+    pointer-events: auto; flex: 0 0 auto; margin-left: auto; white-space: nowrap;
+    min-height: 30px; padding: 4px 10px; border-radius: 999px;
     border: 1.5px solid #d8cbb0; background: rgba(255,255,255,.55); color: #8a6a35;
-    font-size: 12px; font-weight: 800; font-family: inherit; cursor: pointer;
+    font-size: 12.5px; font-weight: 800; line-height: 1.2; font-family: inherit; cursor: pointer;
   }
+  /* 顶部事件条(双倍/订单/夜市)长文案自动换行,不撑出屏幕 */
+  #hudEvent { white-space: normal; max-width: 100%; text-align: center; line-height: 1.3; overflow-wrap: break-word; }
   #btnSkipGuide:active { transform: translateY(1px); }
   .dialog p { font-size: 15px; line-height: 1.65; margin: 12px 0 0; }
   .dialog .secondary {
@@ -118,6 +132,8 @@
     display: flex; align-items: center; justify-content: center;
   }
   .side-btns button:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(110,69,23,.55); }
+  /* 齿轮⚙️设置 / 地图🗺️ 图标放大,一眼可见(帮助与声音已合并进⚙️设置,无单独按钮) */
+  #btnSettings, #btnMap { font-size: 23px; line-height: 1; }
   /* 小地图开关:展开时金色高亮,一眼看出开/关状态 */
   .side-btns button[aria-expanded="true"] { background: linear-gradient(180deg, #fff3b0, #ffd93d); border-color: #c98a06; }
   /* 视角缩放按钮：右下角竖排 */
@@ -150,10 +166,14 @@
   }
   @container (max-width: 420px) {
     .pill { font-size: 13px; padding: 5px 10px; }
-    .task { top: calc(88px + var(--safe-t)); }
-    .task .t-text { font-size: 14px; }
+    .task { top: calc(88px + var(--safe-t)); padding: 8px 10px 9px; }
+    .task .t-label { font-size: 13px; }
+    .task .t-text { font-size: 14.5px; line-height: 1.45; }
+    #btnSkipGuide { padding: 3px 8px; font-size: 12px; }
+    .hint span { font-size: 14px; padding: 8px 12px; border-radius: 16px; }
     .side-btns { top: calc(88px + var(--safe-t)); }
     .side-btns button { width: 42px; height: 42px; min-height: 42px; font-size: 18px; }
+    #btnSettings, #btnMap { font-size: 21px; }
     .side-btns button.pill-btn { width: auto; height: 42px; min-height: 42px; padding: 0 12px; font-size: 14.5px; }
     .zoom-btns { right: calc(12px + var(--safe-r)); }
     .zoom-btns button { width: 44px; height: 44px; min-height: 44px; font-size: 24px; }
@@ -170,8 +190,10 @@
     justify-content: center; padding: 0 calc(16px + var(--safe-r)) 0 calc(16px + var(--safe-l)); pointer-events: none;
   }
   .hint span {
-    background: linear-gradient(180deg, rgba(91,58,22,.94), rgba(70,42,14,.94)); color: #fff3d6; font-weight: 800; font-size: 15px;
-    padding: 8px 18px; border-radius: 999px; border: 2px solid rgba(255,217,61,.65);
+    max-width: min(560px, 100%); min-width: 0;
+    background: linear-gradient(180deg, rgba(91,58,22,.94), rgba(70,42,14,.94)); color: #fff3d6; font-weight: 800; font-size: 14.5px;
+    line-height: 1.45; overflow-wrap: break-word;
+    padding: 9px 16px; border-radius: 18px; border: 2px solid rgba(255,217,61,.65);
     box-shadow: 0 6px 16px rgba(60,35,5,.4); text-align: center;
   }
   .hint.show { display: flex; }
@@ -677,7 +699,7 @@ function teleportTo(g, zone) {
     g.transferT = Math.max(g.transferT || 0, 0.15); /* 落地不立刻触发脚下区域 */
     burst(g, g.px, g.py - 40, ["#ffd93d", "#7ae0d3", "#ffffff"], 26);
     floater(g, g.px, g.py - 110, `🌀 传送到${zone.name}`, "#7ae0d3");
-    flashHint(g, zone.locked ? `🌀 已传送到${zone.name}入口 · 🔒 未解锁能进不能用，需 ${zone.cost} 金币，站解锁牌解锁` : `🌀 已传送到${zone.name}入口`, zone.locked ? 2.6 : 1.8);
+    flashHint(g, zone.locked ? `🌀 已到${zone.name}入口 · 🔒 未解锁，需${zone.cost}🪙站解锁牌解锁` : `🌀 已传送到${zone.name}入口`, zone.locked ? 2.6 : 1.8);
     beep(g, 784, 0.12, "triangle", 0.07);
     setTimeout(() => beep(g, 1175, 0.16, "triangle", 0.07), 90);
     return true;
@@ -690,7 +712,9 @@ try { minimapOpen = localStorage.getItem("ji-dan-da-heng-minimap") === "1"; } ca
 let safeTopPx = 0, safeRightPx = 0;
 function minimapRect(viewW, viewH) {
     const mw = Math.round(Math.min(118, viewW * 0.3)), mh = Math.round(mw * WORLD_H / WORLD_W);
-    let my = 262 + safeTopPx;
+    /* 右侧按钮列共 4 个(升级/任务/⚙️/🗺️),底边约 280;小地图在其下方展开,
+       右上角✕关闭徽章不被🗺️按钮遮挡 */
+    let my = 290 + safeTopPx;
     if (viewH) my = Math.min(my, Math.max(120, viewH - mh - 26));
     return { mw, mh, mx: Math.round(viewW - mw - 10 - safeRightPx), my: Math.round(my) };
 }
@@ -709,22 +733,22 @@ const GUIDE_CORE_END = 8;
 const GUIDE_REWARD_COINS = 500, GUIDE_DOUBLE_SECS = 300;
 const TASKS = [
     { text: "去西北鸡舍收 5 个鸡蛋", reward: 15, x: 430, y: 570 },
-    { text: "背去中部煎蛋区煎鸡蛋", reward: 15, x: 1330, y: 1300 },
-    { text: "取煎蛋去东南商业区卖给顾客", reward: 15, x: 2400, y: 2050 },
+    { text: "背蛋去中部煎蛋区煎鸡蛋", reward: 15, x: 1330, y: 1300 },
+    { text: "取煎蛋去商业区卖给顾客", reward: 15, x: 2400, y: 2050 },
     { text: "去商业区收银台收钱", reward: 15, x: 2800, y: 2050 },
-    { text: "点右侧「⬆️升级」按钮升级背筐（50 金币）", reward: 20, x: 235, y: 2055 },
-    { text: "去东北孵化区南边解锁孵化区（100 金币）", reward: 30, x: 2570, y: 735 },
-    { text: "放生鸡蛋进孵化区，孵出小鸡", reward: 30, x: 2570, y: 620 },
-    { text: "点右侧「⬆️升级」按钮雇第一名员工（200 金币）", reward: 30, x: 915, y: 2385 },
-    { text: "点右侧「⬆️升级」按钮扩建商业区到早餐摊（200 金币）", reward: 50, x: 575, y: 2385 },
-    { text: "点顶部「员工」按钮，在面板里切换岗位/培训", reward: 20, x: 915, y: 2385 },
-    { text: "攒 600 金币，解锁北边地皮「扩建鸡舍」", reward: 80, x: 1500, y: 730 },
-    { text: "攒 3000 金币，去东边商业带解锁「烘焙坊」", reward: 150, x: 3120, y: 380 },
-    { text: "在烘焙坊把鸡蛋烤成蛋糕并卖掉（蛋糕 18 金币）", reward: 100, x: 3480, y: 650 },
-    { text: "攒 5000 金币，解锁东边「夜市小吃街」", reward: 200, x: 3120, y: 1200 },
-    { text: "攒 8000 金币，解锁东边「批发订单站」", reward: 300, x: 3120, y: 2100 },
-    { text: "完成一单批发订单，拿下大额奖励", reward: 200, x: 3700, y: 2300 },
-    { text: "自由经营：烘焙、夜市、批发订单，成为鸡蛋大亨！", reward: 0, x: 3700, y: 1380 },
+    { text: "点「⬆️升级」升背筐（50🪙）", reward: 20, x: 235, y: 2055 },
+    { text: "去东北解锁孵化区（100🪙）", reward: 30, x: 2570, y: 735 },
+    { text: "放生蛋进孵化区，孵出小鸡", reward: 30, x: 2570, y: 620 },
+    { text: "点「⬆️升级」雇员工（200🪙）", reward: 30, x: 915, y: 2385 },
+    { text: "点「⬆️升级」扩建商业（200🪙）", reward: 50, x: 575, y: 2385 },
+    { text: "点顶部「员工」选岗位/培训", reward: 20, x: 915, y: 2385 },
+    { text: "攒 600🪙解锁「扩建鸡舍」", reward: 80, x: 1500, y: 730 },
+    { text: "攒 3000🪙去东边解锁「烘焙坊」", reward: 150, x: 3120, y: 380 },
+    { text: "在烘焙坊烤蛋糕并卖掉（18🪙）", reward: 100, x: 3480, y: 650 },
+    { text: "攒 5000🪙解锁「夜市小吃街」", reward: 200, x: 3120, y: 1200 },
+    { text: "攒 8000🪙解锁「批发订单站」", reward: 300, x: 3120, y: 2100 },
+    { text: "完成一单批发订单拿大奖", reward: 200, x: 3700, y: 2300 },
+    { text: "自由经营，成为鸡蛋大亨！", reward: 0, x: 3700, y: 1380 },
 ];
 const CUSTOMER_COLORS = ["#ff8fab", "#6ec1e4", "#ffd166", "#95d5b2", "#c3a6ff", "#ffab7a", "#7ae0d3"];
 /* ================= 员工系统 ================= */
@@ -1293,19 +1317,19 @@ const RAW_KINDS = ["raw", "goldRaw"], FRIED_KINDS = ["fried", "perfect", "goldFr
 /* 赚钱子步骤:按手头货就近衔接 收蛋→煎蛋→取蛋→上柜台→收钱,不来回跑远路 */
 function earnStep(g) {
     if (g.moneyPile > 0)
-        return { text: `去商业区收银台收钱（钱堆 ${g.moneyPile} 金币）`, x: POS.cashier.x, y: POS.cashier.y };
+        return { text: `去收银台收钱（${g.moneyPile}🪙）`, x: POS.cashier.x, y: POS.cashier.y };
     const sellable = countItems(g.basket, FRIED_KINDS) + countItems(g.basket, CAKE_KINDS) +
         (g.commercialLvl >= 2 ? countItems(g.basket, RAW_KINDS) : 0);
     if (sellable > 0)
-        return { text: `背去东南商业区柜台卖掉（背筐 ${sellable} 个）`, x: POS.counter.x, y: POS.counter.y };
+        return { text: `背货去柜台卖掉（${sellable}个）`, x: POS.counter.x, y: POS.counter.y };
     if (countItems(g.counter, FRIED_KINDS) + countItems(g.counter, CAKE_KINDS) > 0)
-        return { text: "等顾客买走柜台的蛋，再去收银台收钱", x: POS.counter.x, y: POS.counter.y };
+        return { text: "等顾客买走柜台的货", x: POS.counter.x, y: POS.counter.y };
     if (g.tray.length)
-        return { text: "去煎蛋区东边出餐台取煎蛋", x: POS.tray.x, y: POS.tray.y };
+        return { text: "去出餐台取煎蛋", x: POS.tray.x, y: POS.tray.y };
     if (countItems(g.basket, RAW_KINDS) > 0)
-        return { text: "背去中部煎蛋区，站发光圈把蛋放进锅", x: POS.fryIn.x, y: POS.fryIn.y };
+        return { text: "背生蛋去煎蛋区下锅", x: POS.fryIn.x, y: POS.fryIn.y };
     if (g.pans.some((pan) => pan.item))
-        return { text: "等锅里的蛋煎好，去出餐台取", x: POS.tray.x, y: POS.tray.y };
+        return { text: "等蛋煎好，去出餐台取", x: POS.tray.x, y: POS.tray.y };
     return { text: "去西北鸡舍收鸡蛋", x: POS.coop.x, y: POS.coop.y };
 }
 /* 购买类步骤:金币够才指去牌子(站上自动支付);不够先指去卖蛋攒钱并写清差额,
@@ -1313,64 +1337,64 @@ function earnStep(g) {
 function buyStep(g, idx, padId, cost, label, x, y, ui) {
     const remain = cost - (g.paid[padId] ?? 0);
     if (g.coins >= remain)
-        return { idx, text: ui ? `${label}（金币 ${g.coins}/${remain}）` : `${label}（金币 ${g.coins}/${remain}，站牌上自动支付）`, reward: TASKS[idx].reward, x, y, ui: ui || "" };
+        return { idx, text: ui ? `${label}（${g.coins}/${remain}🪙）` : `${label}，站牌上支付（${g.coins}/${remain}🪙）`, reward: TASKS[idx].reward, x, y, ui: ui || "" };
     const earn = earnStep(g);
-    return { idx, text: `${label}还差 ${remain - g.coins} 金币：先${earn.text}卖蛋攒钱（金币 ${g.coins}/${remain}）`, reward: TASKS[idx].reward, x: earn.x, y: earn.y };
+    return { idx, text: `还差 ${remain - g.coins}🪙，先${earn.text}`, reward: TASKS[idx].reward, x: earn.x, y: earn.y };
 }
 function currentTask(g) {
     /* 批发订单/夜市进行中:临时目标优先,箭头指向交付区/夜市柜台 */
     if (g.lands.order && g.order && g.taskIdx >= 11)
-        return { idx: g.taskIdx, text: `📦 批发订单：交付${ITEM_NAMES[g.order.item]} ${g.order.got}/${g.order.need}（剩 ${Math.ceil(g.order.tLeft)} 秒，奖励 ${g.order.reward}🪙）`, reward: 0, x: POS.order.x, y: POS.order.y };
+        return { idx: g.taskIdx, text: `📦 订单：交付${ITEM_NAMES[g.order.item]} ${g.order.got}/${g.order.need}（剩${Math.ceil(g.order.tLeft)}秒，奖${g.order.reward}🪙）`, reward: 0, x: POS.order.x, y: POS.order.y };
     if (g.lands.night && g.nightOn && g.taskIdx >= 13)
-        return { idx: g.taskIdx, text: `🌙 夜市开市中！售价+50%，快上货卖（剩 ${Math.ceil(g.nightT)} 秒）`, reward: 0, x: POS.night.x, y: POS.night.y };
+        return { idx: g.taskIdx, text: `🌙 夜市开市！售价+50%，快上货（剩${Math.ceil(g.nightT)}秒）`, reward: 0, x: POS.night.x, y: POS.night.y };
     const idx = g.taskIdx, base = TASKS[idx] || TASKS[TASKS.length - 1];
     const mk = (text, x, y) => ({ idx, text, reward: base.reward, x, y });
     switch (idx) {
         case 0:
-            return mk(`去西北鸡舍收鸡蛋，站发光圈自动装筐（${Math.min(g.totalCollected, 5)}/5）`, POS.coop.x, POS.coop.y);
+            return mk(`去西北鸡舍收鸡蛋，站圈里装筐（${Math.min(g.totalCollected, 5)}/5）`, POS.coop.x, POS.coop.y);
         case 1: {
             const raw = countItems(g.basket, RAW_KINDS);
-            if (raw > 0) return mk(`背去中部煎蛋区，站发光圈把蛋放进锅（生蛋 ${raw} 个）`, POS.fryIn.x, POS.fryIn.y);
-            if (g.pans.some((pan) => pan.item)) return mk("煎蛋中…等锅煎好，煎蛋会自动送到出餐台", POS.tray.x, POS.tray.y);
-            return mk("去西北鸡舍再收鸡蛋，背来煎蛋区煎", POS.coop.x, POS.coop.y);
+            if (raw > 0) return mk(`背生蛋去煎蛋区，站圈里下锅（${raw}个）`, POS.fryIn.x, POS.fryIn.y);
+            if (g.pans.some((pan) => pan.item)) return mk("煎蛋中…煎好自动送到出餐台", POS.tray.x, POS.tray.y);
+            return mk("去西北鸡舍收蛋，背来煎蛋区", POS.coop.x, POS.coop.y);
         }
         case 2: {
             const fried = countItems(g.basket, FRIED_KINDS);
-            if (fried > 0) return mk(`去东南商业区，站柜台发光圈放上煎蛋卖给顾客（背筐 ${fried} 个）`, POS.counter.x, POS.counter.y);
-            if (g.tray.length) return mk("去煎蛋区东边出餐台取煎蛋，再背去商业区卖", POS.tray.x, POS.tray.y);
+            if (fried > 0) return mk(`去商业区，站柜台圈里上煎蛋（${fried}个）`, POS.counter.x, POS.counter.y);
+            if (g.tray.length) return mk("去出餐台取煎蛋，背去商业区卖", POS.tray.x, POS.tray.y);
             if (countItems(g.counter, FRIED_KINDS) > 0) return mk("等顾客买走柜台的煎蛋", POS.counter.x, POS.counter.y);
             const earn = earnStep(g);
             return mk(`先${earn.text}，再卖给顾客`, earn.x, earn.y);
         }
         case 3:
-            if (g.moneyPile > 0) return mk(`走到商业区收银台收钱（钱堆 ${g.moneyPile} 金币，已收 ${Math.min(g.totalMoneyCollected, 6)}/6）`, POS.cashier.x, POS.cashier.y);
-            if (countItems(g.counter, FRIED_KINDS) > 0) return mk("等顾客买走柜台的煎蛋，钱会进收银台钱堆", POS.counter.x, POS.counter.y);
-            { const earn = earnStep(g); return mk(`先${earn.text}卖出蛋，再来收钱`, earn.x, earn.y); }
-        case 4: return buyStep(g, idx, "basket", 50, "点右侧「⬆️升级」按钮升级背筐（容量 5→10）", 235, 2055, "upgrade");
-        case 5: return buyStep(g, idx, "hatchUnlock", 100, "去东北孵化区南边解锁牌解锁孵化区", POS.hatchPad.x, POS.hatchPad.y);
+            if (g.moneyPile > 0) return mk(`去收银台收钱（钱堆${g.moneyPile}🪙，已收${Math.min(g.totalMoneyCollected, 6)}/6）`, POS.cashier.x, POS.cashier.y);
+            if (countItems(g.counter, FRIED_KINDS) > 0) return mk("等顾客买走煎蛋，钱进收银台", POS.counter.x, POS.counter.y);
+            { const earn = earnStep(g); return mk(`先${earn.text}，再来收钱`, earn.x, earn.y); }
+        case 4: return buyStep(g, idx, "basket", 50, "点「⬆️升级」升背筐（容量5→10）", 235, 2055, "upgrade");
+        case 5: return buyStep(g, idx, "hatchUnlock", 100, "去东北解锁孵化区", POS.hatchPad.x, POS.hatchPad.y);
         case 6: {
             const raw = countItems(g.basket, RAW_KINDS);
             const active = g.incubators.filter((inc) => inc.active).length;
-            if (raw > 0) return mk(`把生鸡蛋放进孵化区孵小鸡（生蛋 ${raw} 个）`, POS.hatch.x, POS.hatch.y);
-            if (active > 0) return mk(`小鸡孵化中…等它破壳（孵化中 ${active} 个）`, POS.hatch.x, POS.hatch.y);
-            return mk("去西北鸡舍收生鸡蛋，背来孵化区孵小鸡", POS.coop.x, POS.coop.y);
+            if (raw > 0) return mk(`把生蛋放进孵化区孵小鸡（${raw}个）`, POS.hatch.x, POS.hatch.y);
+            if (active > 0) return mk(`小鸡孵化中…等破壳（${active}个）`, POS.hatch.x, POS.hatch.y);
+            return mk("去鸡舍收生蛋，背来孵化区", POS.coop.x, POS.coop.y);
         }
-        case 7: return buyStep(g, idx, "hire", 200, "点右侧「⬆️升级」按钮雇第一名员工", 915, 2385, "upgrade");
-        case 8: return buyStep(g, idx, "commercial", COMM_COSTS[2], "点右侧「⬆️升级」按钮扩建商业区到早餐摊（生鸡蛋也能卖）", 575, 2385, "upgrade");
-        case 9: return mk("点顶部「员工」按钮，给员工选岗位/培训升级", 915, 2385);
-        case 10: return buyStep(g, idx, "land:coop", 600, "解锁北边地皮「扩建鸡舍」（母鸡上限+6）", 1500, 730);
-        case 11: return buyStep(g, idx, "land:bakery", 3000, "去东边商业带解锁「烘焙坊」（鸡蛋烤蛋糕）", 3120, 380);
+        case 7: return buyStep(g, idx, "hire", 200, "点「⬆️升级」雇第一名员工", 915, 2385, "upgrade");
+        case 8: return buyStep(g, idx, "commercial", COMM_COSTS[2], "点「⬆️升级」扩建到早餐摊", 575, 2385, "upgrade");
+        case 9: return mk("点顶部「员工」，选岗位/培训", 915, 2385);
+        case 10: return buyStep(g, idx, "land:coop", 600, "解锁北边「扩建鸡舍」（母鸡+6）", 1500, 730);
+        case 11: return buyStep(g, idx, "land:bakery", 3000, "去东边解锁「烘焙坊」烤蛋糕", 3120, 380);
         case 12: {
             const cake = countItems(g.basket, CAKE_KINDS);
-            if (cake > 0) return mk(`背蛋糕去商业区柜台卖掉（蛋糕 ${cake} 个，18 金币/个）`, POS.counter.x, POS.counter.y);
-            if (g.cakeTray.length) return mk("去烘焙坊取蛋糕台取蛋糕，再背去柜台卖", POS.bakeTray.x, POS.bakeTray.y);
-            if (g.ovens.some((o) => o.item)) return mk("蛋糕烘烤中…等烤好去取蛋糕台取", POS.bakeTray.x, POS.bakeTray.y);
-            if (countItems(g.basket, RAW_KINDS) > 0) return mk("去烘焙坊把鸡蛋放进烤箱烤蛋糕（约 9 秒）", POS.bakeIn.x, POS.bakeIn.y);
-            return mk("去西北鸡舍收生鸡蛋，背来烘焙坊烤蛋糕", POS.coop.x, POS.coop.y);
+            if (cake > 0) return mk(`背蛋糕去柜台卖（${cake}个，18🪙/个）`, POS.counter.x, POS.counter.y);
+            if (g.cakeTray.length) return mk("去取蛋糕台取蛋糕，背去柜台", POS.bakeTray.x, POS.bakeTray.y);
+            if (g.ovens.some((o) => o.item)) return mk("蛋糕烘烤中…烤好去取", POS.bakeTray.x, POS.bakeTray.y);
+            if (countItems(g.basket, RAW_KINDS) > 0) return mk("去烘焙坊把蛋放进烤箱（约9秒）", POS.bakeIn.x, POS.bakeIn.y);
+            return mk("去鸡舍收生蛋，背来烘焙坊", POS.coop.x, POS.coop.y);
         }
-        case 13: return buyStep(g, idx, "land:night", 5000, "解锁东边「夜市小吃街」（夜市售价+50%）", 3120, 1200);
+        case 13: return buyStep(g, idx, "land:night", 5000, "解锁东边「夜市小吃街」（+50%）", 3120, 1200);
         case 14: return buyStep(g, idx, "land:order", 8000, "解锁东边「批发订单站」（大额订单）", 3120, 2100);
-        case 15: return mk("等批发订单出现，背货去订单站交付区自动交付", POS.order.x, POS.order.y);
+        case 15: return mk("等订单出现，背货去订单站交付", POS.order.x, POS.order.y);
         default: return mk(base.text, base.x, base.y);
     }
 }
@@ -1840,9 +1864,9 @@ function zoneHint(g, zone) {
         case "hatch": return g.basket.some((i) => i === "raw" || i === "goldRaw") ? "🥚 自动放入孵化器…" : "背生鸡蛋来这里孵小鸡";
         case "rawBox": {
             const hasRaw = g.basket.some((i) => i === "raw" || i === "goldRaw");
-            if (hasRaw && g.rawBuffer.length + (g.pendingRawBox || 0) >= RAWBOX_CAP) return `📦 暂存箱满了（${RAWBOX_CAP}/${RAWBOX_CAP}），蛋还在筐里，先煎蛋/卖掉腾位置`;
+            if (hasRaw && g.rawBuffer.length + (g.pendingRawBox || 0) >= RAWBOX_CAP) return `📦 暂存箱满了（${RAWBOX_CAP}/${RAWBOX_CAP}），先煎蛋/卖掉腾位置`;
             if (hasRaw) return "📦 自动把生鸡蛋放进暂存箱…";
-            return g.rawBuffer.length ? `📦 暂存箱里有 ${g.rawBuffer.length} 个蛋，站在煎蛋区/烘焙坊会自动取用` : "📦 背生鸡蛋来这里暂存，锅满时先存这里";
+            return g.rawBuffer.length ? `📦 暂存箱有 ${g.rawBuffer.length} 个蛋，煎蛋/烘焙时自动取用` : "📦 背生蛋来暂存，锅满先存这里";
         }
         case "fryIn": return g.basket.some((i) => i === "raw" || i === "goldRaw") ? "🍳 自动把蛋放进锅…" : g.rawBuffer.length ? "🍳 自动从暂存箱取蛋下锅…" : "背生鸡蛋来这里煎";
         case "tray": return full ? "🧺 筐满了！背去商业区卖" : g.tray.length ? "🍳 自动装煎蛋进筐…" : "煎蛋还没好，等一等…";
@@ -1859,8 +1883,8 @@ function zoneHint(g, zone) {
                 if (a) {
                     const remain = a.cost - (g.paid[a.padId] ?? 0);
                     return g.coins >= remain
-                        ? `🔒 ${a.name}未解锁，能进不能用 · 功能未启用，需 ${a.cost} 金币解锁（${a.effect}），站在解锁牌上自动解锁`
-                        : `🔒 ${a.name}未解锁，能进不能用 · 功能未启用，需 ${a.cost} 金币解锁（${a.effect}），还差 ${remain - g.coins} 金币，先去卖蛋赚钱`;
+                        ? `🔒 ${a.name}未解锁，需${a.cost}🪙（${a.effect}），站解锁牌解锁`
+                        : `🔒 ${a.name}未解锁，需${a.cost}🪙（${a.effect}），还差${remain - g.coins}🪙先卖蛋赚钱`;
                 }
             }
             if (zone.startsWith("pad:")) {
@@ -1873,8 +1897,8 @@ function zoneHint(g, zone) {
                         const name = pad.land ? landOf(pad.land).name : "孵化区";
                         const eff2 = pad.land ? `（${landOf(pad.land).effect}）` : "";
                         return g.coins >= cost - paid
-                            ? `🔒 ${name}未解锁 · 正在支付解锁费 ${cost} 金币${eff2}（还差 ${cost - paid}）`
-                            : `🔒 ${name}未解锁 · 解锁需 ${cost} 金币${eff2}，还差 ${cost - paid - g.coins} 金币，先去卖蛋赚钱`;
+                            ? `🔒 ${name}解锁中…付${cost}🪙${eff2}（还差${cost - paid}）`
+                            : `🔒 ${name}未解锁，需${cost}🪙${eff2}，还差${cost - paid - g.coins}🪙先卖蛋赚钱`;
                     }
                     return g.coins > 0 ? `🪙 正在支付 ${pad.label(g)}（还差 ${cost - paid}）` : `还差 ${cost - paid} 金币，先去卖蛋赚钱`;
                 }
@@ -4723,12 +4747,12 @@ function draw(ctx, g, viewW, viewH, dpr) {
         ctx.font = "900 11px " + FONT_STACK; ctx.textAlign = "center"; ctx.textBaseline = "middle";
         ctx.fillStyle = (g.teleportCd || 0) > 0 ? "rgba(255,240,200,0.55)" : "#ffe9a8";
         ctx.fillText((g.teleportCd || 0) > 0 ? `🌀 冷却 ${Math.ceil(g.teleportCd)}s` : "🌀 点区域传送", mx + mw / 2, my + mh + 11);
-        /* 关闭徽章:点右上角✕收起小地图(点击判定见 minimapHit) */
-        ctx.beginPath(); ctx.arc(mx + mw - 6, my + 6, 11, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(91,58,22,0.92)"; ctx.fill();
-        ctx.strokeStyle = "rgba(255,250,238,0.9)"; ctx.lineWidth = 1.8; ctx.stroke();
-        ctx.fillStyle = "#fff3d6"; ctx.font = "900 12px " + FONT_STACK;
-        ctx.fillText("✕", mx + mw - 6, my + 6.5);
+        /* 关闭徽章:右上角大✕收起小地图,深底白字清晰可见(点击判定见 minimapHit,同坐标) */
+        ctx.beginPath(); ctx.arc(mx + mw - 9, my + 9, 13, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(91,58,22,0.95)"; ctx.fill();
+        ctx.strokeStyle = "#fffaf0"; ctx.lineWidth = 2.2; ctx.stroke();
+        ctx.fillStyle = "#ffffff"; ctx.font = "900 15px " + FONT_STACK;
+        ctx.fillText("✕", mx + mw - 9, my + 9.5);
         ctx.textBaseline = "alphabetic";
         ctx.restore();
     }
@@ -4883,7 +4907,7 @@ function minimapHit(e) {
   var x = e.clientX - rect.left, y = e.clientY - rect.top;
   var mm = minimapRect(rect.width, rect.height);
   if (x < mm.mx - 6 || x > mm.mx + mm.mw + 6 || y < mm.my - 6 || y > mm.my + mm.mh + 20) return null;
-  var close = Math.hypot(x - (mm.mx + mm.mw - 6), y - (mm.my + 6)) < 17; /* 右上角✕关闭徽章 */
+  var close = Math.hypot(x - (mm.mx + mm.mw - 9), y - (mm.my + 9)) < 21; /* 右上角✕关闭徽章,点击区比徽章大一圈好点 */
   return { x: x, y: y, mm: mm, close: close };
 }
 canvas.addEventListener("dblclick", function (e) { e.preventDefault(); if (!minimapHit(e)) setZoom(1); });
@@ -5339,7 +5363,7 @@ el.btnGuideSecondary.addEventListener("click", function () {
   el.guideOverlay.classList.remove("show");
   if (guideMode === "skip") {
     game.guideSkipped = true; /* 跳过不发完成大奖,任务链照常推进 */
-    flashHint(game, "已跳过新手引导，自由经营吧！任务条和红箭头照常指路", 2.6);
+    flashHint(game, "已跳过引导，自由经营！红箭头照常指路", 2.6);
     saveNow(); syncHud();
   }
   guideMode = "";
@@ -5375,9 +5399,10 @@ function syncHud() {
   var task = currentTask(game);
   setHud("task", el.hudTask, task ? task.text : "");
   var inGuide = game.taskIdx <= GUIDE_CORE_END && !game.guideSkipped && !game.guideRewardClaimed;
+  var narrowHud = window.innerWidth < 380; /* 窄屏标题精简,保证一行放得下不挤压 */
   setHud("taskLabel", el.hudTaskLabel, inGuide
-    ? "🎯 新手引导 " + (game.taskIdx + 1) + "/" + (GUIDE_CORE_END + 1) + (task && task.ui ? " · 点右侧升级按钮" : " · 跟红色箭头走")
-    : "🎯 当前目标（跟红色箭头走）");
+    ? (narrowHud ? "🎯 引导 " : "🎯 新手引导 ") + (game.taskIdx + 1) + "/" + (GUIDE_CORE_END + 1) + (task && task.ui ? " · 点右侧升级" : " · 跟红箭头走")
+    : (narrowHud ? "🎯 当前目标 · 跟红箭头走" : "🎯 当前目标（跟红色箭头走）"));
   /* 引导购买步:红箭头指向升级按钮(面板打开时隐藏) */
   var guideToUpgrade = !!(task && task.ui === "upgrade" && !el.upgradeOverlay.classList.contains("show"));
   el.upgradeGuideArrow.classList.toggle("show", guideToUpgrade);
