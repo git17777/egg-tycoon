@@ -4444,10 +4444,12 @@ function treeSprite(variant) {
         c.beginPath(); c.moveTo(0, -98); c.lineTo(36, -132); c.stroke();
         const greens = variant === 1 ? ["#3e8e4f", "#57ab63", "#79c47e"] : ["#4c9a44", "#67b854", "#8fd07a"];
         const blobs = [[0, -168, 62], [-46, -132, 44], [46, -136, 46], [-22, -196, 42], [28, -198, 40], [0, -222, 36]];
+        c.globalAlpha = 0.88; /* 树冠略透,边缘小树也不糊成一团挡视线 */
         for (const [bx, by, r] of blobs) {
             c.fillStyle = linGrad(c, bx - r, by - r, bx + r, by + r, [[0, greens[2]], [0.55, greens[1]], [1, greens[0]]]);
             c.beginPath(); c.arc(bx, by, r, 0, Math.PI * 2); c.fill();
         }
+        c.globalAlpha = 1;
         c.fillStyle = "rgba(255,255,220,0.35)";
         for (const [bx, by, r] of [[-26, -196, 20], [18, -222, 15], [-52, -148, 13]]) { c.beginPath(); c.arc(bx, by, r, 0, Math.PI * 2); c.fill(); }
         if (variant === 0) {
@@ -4907,14 +4909,15 @@ function ensureStaticTile(g, tx, ty) {
     while (staticTiles.size > 24) staticTiles.delete(staticTiles.keys().next().value);
     return tile;
 }
-/* 装饰实体（树/灯/花丛），脚底 Y 决定深度 */
+/* 装饰实体（树/灯/花丛），脚底 Y 决定深度。
+   树只留地图边缘/角落少量小树(绘制时缩小),核心区/道路/建筑旁一律低矮花丛草垛,不挡视角 */
 const DECOR = [
-    { kind: "tree", v: 0, x: 598, y: 500 }, { kind: "tree", v: 1, x: 718, y: 500 },
-    { kind: "tree", v: 1, x: 1382, y: 500 }, { kind: "tree", v: 0, x: 1502, y: 500 },
-    { kind: "tree", v: 0, x: 598, y: 1074 }, { kind: "tree", v: 1, x: 718, y: 1074 },
-    { kind: "tree", v: 1, x: 1382, y: 1074 }, { kind: "tree", v: 0, x: 1502, y: 1074 },
-    { kind: "tree", v: 0, x: 91, y: 1166 }, { kind: "tree", v: 1, x: 2009, y: 1166 },
-    { kind: "tree", v: 1, x: 91, y: 598 }, { kind: "tree", v: 0, x: 2009, y: 598 },
+    { kind: "bush", v: 0, x: 598, y: 500 }, { kind: "bush", v: 1, x: 718, y: 500 },
+    { kind: "bush", v: 1, x: 1382, y: 500 }, { kind: "bush", v: 0, x: 1502, y: 500 },
+    { kind: "bush", v: 0, x: 598, y: 1074 }, { kind: "bush", v: 1, x: 718, y: 1074 },
+    { kind: "bush", v: 1, x: 1382, y: 1074 }, { kind: "bush", v: 0, x: 1502, y: 1074 },
+    { kind: "tree", v: 0, x: 91, y: 1166 }, { kind: "tree", v: 1, x: 2009, y: 1166, coreOnly: true },
+    { kind: "tree", v: 1, x: 91, y: 598 }, { kind: "tree", v: 0, x: 2009, y: 598, coreOnly: true },
     { kind: "lamp", x: 616, y: 514 }, { kind: "lamp", x: 700, y: 595 },
     { kind: "lamp", x: 1400, y: 514 }, { kind: "lamp", x: 1484, y: 595 },
     { kind: "lamp", x: 616, y: 1088 }, { kind: "lamp", x: 700, y: 1169 },
@@ -4924,11 +4927,11 @@ const DECOR = [
     { kind: "bush", v: 0, x: 574, y: 1169 }, { kind: "bush", v: 1, x: 742, y: 1088 },
     { kind: "bush", v: 1, x: 1358, y: 1169 }, { kind: "bush", v: 0, x: 1526, y: 1088 },
     { kind: "bush", v: 0, x: 294, y: 598 }, { kind: "bush", v: 1, x: 1799, y: 598 },
-    { kind: "tree", v: 1, x: 1540, y: 1743 }, { kind: "tree", v: 0, x: 1995, y: 1743 },
+    { kind: "bush", v: 1, x: 1540, y: 1743 }, { kind: "tree", v: 0, x: 1995, y: 1780 },
     { kind: "lamp", x: 91, y: 1743 }, { kind: "lamp", x: 938, y: 1743 },
     { kind: "bush", v: 1, x: 301, y: 1169 }, { kind: "bush", v: 0, x: 1050, y: 598 },
-    { kind: "tree", v: 0, x: 2184, y: 500 }, { kind: "tree", v: 1, x: 2996, y: 500 },
-    { kind: "tree", v: 1, x: 2184, y: 1074 }, { kind: "tree", v: 0, x: 2996, y: 1074 },
+    { kind: "bush", v: 0, x: 2184, y: 500 }, { kind: "bush", v: 1, x: 2996, y: 500 },
+    { kind: "bush", v: 1, x: 2184, y: 1074 }, { kind: "bush", v: 0, x: 2996, y: 1074 },
     { kind: "tree", v: 0, x: 2996, y: 598 }, { kind: "tree", v: 1, x: 2996, y: 1169 },
     { kind: "lamp", x: 2142, y: 514 }, { kind: "lamp", x: 2142, y: 1088 },
     { kind: "lamp", x: 2282, y: 1743 }, { kind: "lamp", x: 2898, y: 1743 },
@@ -4937,8 +4940,8 @@ const DECOR = [
     /* 核心期空地装饰(扩图后让位给地皮建筑):菜地稻草人/草垛、水塘边木桶、花田果树、麦田稻草人 */
     { kind: "scarecrow", x: 1050, y: 300, coreOnly: true }, { kind: "hay", x: 900, y: 420, coreOnly: true },
     { kind: "hay", x: 1210, y: 420, coreOnly: true }, { kind: "barrel", x: 130, y: 960, coreOnly: true },
-    { kind: "tree", v: 0, x: 480, y: 740, coreOnly: true }, { kind: "bush", v: 1, x: 470, y: 950, coreOnly: true },
-    { kind: "tree", v: 1, x: 1680, y: 760, coreOnly: true }, { kind: "tree", v: 0, x: 1920, y: 760, coreOnly: true },
+    { kind: "bush", v: 0, x: 480, y: 740, coreOnly: true }, { kind: "bush", v: 1, x: 470, y: 950, coreOnly: true },
+    { kind: "bush", v: 1, x: 1680, y: 760, coreOnly: true }, { kind: "hay", x: 1920, y: 760, coreOnly: true },
     { kind: "barrel", x: 1799, y: 960, coreOnly: true },
     { kind: "scarecrow", x: 500, y: 1420, coreOnly: true }, { kind: "hay", x: 180, y: 1560, coreOnly: true },
     { kind: "hay", x: 850, y: 1620, coreOnly: true }, { kind: "barrel", x: 700, y: 1300, coreOnly: true },
@@ -5150,7 +5153,7 @@ function draw(ctx, g, viewW, viewH, dpr) {
         shadow(POS.bakery.bldX, POS.bakery.bldY, 250); shadow(POS.night.bldX, POS.night.bldY, 280);
         shadow(POS.order.bldX, POS.order.bldY, 250);
     }
-    for (const d of DECOR) if ((exp ? !d.coreOnly : d.x < SMALL_W - 40)) shadow(d.x, d.y, d.kind === "tree" ? 72 : d.kind === "bush" || d.kind === "hay" ? 56 : 30);
+    for (const d of DECOR) if ((exp ? !d.coreOnly : d.x < SMALL_W - 40)) shadow(d.x, d.y, d.kind === "tree" ? 44 : d.kind === "bush" || d.kind === "hay" ? 56 : 30);
     for (const h of g.hensList) shadow(h.x, h.y + 16, 26);
     for (const c of g.chicks) shadow(c.x, c.y + 12, 17);
     for (const c of g.customers) shadow(c.x, c.y + 26, 27);
@@ -5296,11 +5299,22 @@ function draw(ctx, g, viewW, viewH, dpr) {
     }
     for (const d of DECOR) {
         if ((exp && d.coreOnly) || (!exp && d.x >= SMALL_W - 40) || !vis(d.x, d.y, 320)) continue;
-        add(d.y, () => drawBuilding(ctx,
-            d.kind === "tree" ? treeSprite(d.v) : d.kind === "lamp" ? lampSprite() :
-            d.kind === "hay" ? haySprite() : d.kind === "barrel" ? barrelSprite() :
-            d.kind === "scarecrow" ? scarecrowSprite() : bushSprite(d.v),
-            d.x, PY(d.y)));
+        /* 人物走到树/花丛后面时淡化它,人物始终看得见;越正后方越透,平滑过渡不闪跳 */
+        let decorAlpha = 1;
+        if (d.kind === "tree" || d.kind === "bush") {
+            const behind = d.y - g.py, side = Math.abs(g.px - d.x);
+            if (behind > 0 && behind < 210 && side < 100)
+                decorAlpha = 1 - 0.68 * clamp((1 - side / 100) * (1 - behind / 210) * 1.7, 0, 1);
+        }
+        add(d.y, () => {
+            if (decorAlpha < 1) { ctx.save(); ctx.globalAlpha = decorAlpha; }
+            drawBuilding(ctx,
+                d.kind === "tree" ? treeSprite(d.v) : d.kind === "lamp" ? lampSprite() :
+                d.kind === "hay" ? haySprite() : d.kind === "barrel" ? barrelSprite() :
+                d.kind === "scarecrow" ? scarecrowSprite() : bushSprite(d.v),
+                d.x, PY(d.y), d.kind === "tree" ? 0.62 : 1); /* 小树:200x260 精灵缩到约124x161 */
+            if (decorAlpha < 1) ctx.restore();
+        });
         if (g.nightOn && d.kind === "lamp") add(d.y + 1, () => {
             const gl = ctx.createRadialGradient(d.x, PY(d.y) - 172, 6, d.x, PY(d.y) - 172, 98);
             gl.addColorStop(0, "rgba(255,214,110,0.50)"); gl.addColorStop(1, "rgba(255,214,110,0)");
