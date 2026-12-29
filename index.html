@@ -257,15 +257,15 @@
     <div class="dialog">
       <h2>🥚 鸡蛋大亨怎么玩</h2>
       <ol>
-        <li><b>移动</b>：手机拖摇杆（或拖画面），电脑 WASD / 方向键。</li>
+        <li><b>移动</b>：手机拖摇杆（或拖画面），电脑 WASD / 方向键。全图没有栏杆和围墙，各区域之间、建筑前后都能自由穿过，只不能走出地图边界。</li>
         <li><b>视角缩放</b>：手机双指捏合、电脑滚轮，或点右下角「+ / −」按钮（可长按），在 40%–180% 之间缩放；双击画面恢复 100%。缩到最小能总览大半张大地图，放到最大看清细节。视角倍率会自动记住，下次打开恢复（重置游戏不会重置视角）。</li>
         <li><b>不用点按钮</b>：走进地面的发光圈就自动干活，走出来就停。</li>
         <li>🐔 鸡舍收蛋进背筐 → 🍳 煎蛋区放进锅、再去出餐台取煎蛋 → 🏪 商业区放上柜台卖给顾客 → 🪙 收银台收钱。</li>
         <li>🗺️ <b>大地图</b>：鸡舍在西北、孵化区在东北、煎蛋区在中部、商业区在东南，西南是独立的<b>升级区</b>——背筐、鞋子、鸡舍、煎蛋区、孵化区、商业扩建、招聘、培训各有一块牌子，彼此分开，站在哪块牌上就只买哪项，不会误触。</li>
-        <li>🏞️ <b>解锁地皮</b>：地图四周有 4 块围着栅栏的荒地，站在入口牌上付钱就能解锁：北边<b>扩建鸡舍</b>（600，母鸡上限+6、鸡窝+20）、东边<b>美食广场</b>（1000，顾客更多、售价+10%）、西边<b>员工宿舍</b>（1500，员工上限+2、工资-20%）、南边<b>金蛋牧场</b>（2500，孵化位+2、金母鸡和金鸡蛋更常见）。</li>
+        <li>🏞️ <b>解锁地皮</b>：地图四周有 4 块荒地地皮，没有围栏，可以直接走进去；踩进未解锁地皮会提示名称和解锁价格，站在入口解锁牌上、金币够时自动扣钱解锁，金币不够只提示不扣钱：北边<b>扩建鸡舍</b>（600，母鸡上限+6、鸡窝+20）、东边<b>美食广场</b>（1000，顾客更多、售价+10%）、西边<b>员工宿舍</b>（1500，员工上限+2、工资-20%）、南边<b>金蛋牧场</b>（2500，孵化位+2、金母鸡和金鸡蛋更常见）。</li>
         <li>👥 <b>雇佣员工</b>：站在西南升级区的招聘牌上花 200 金币雇第一名员工（之后每次 ×1.8，商业区扩建一级上限 +1，解锁员工宿舍再 +2，最多 8 名）。点顶部「员工」按钮打开面板，随时切换岗位、培训升级。</li>
         <li>岗位：🧺收蛋员搬蛋去煎蛋区、🍳煎蛋员守锅、🚶送餐员送煎蛋上柜台、🛎️售货员让顾客买更快更耐心、💰收银员自动收钱、🐣孵化员（解锁孵化区后）搬蛋孵化。员工每 60 秒领一次工资（5 金币 × 等级），金币不够会停工，攒够自动恢复。</li>
-        <li>花 100 金币解锁孵化区：生鸡蛋孵成小鸡长大下蛋，鸡群越滚越大；金母鸡还能下金鸡蛋，煎好卖 75 金币！</li>
+        <li>踩进未解锁的孵化区也会提示价格，站在解锁牌上花 100 金币解锁孵化区：生鸡蛋孵成小鸡长大下蛋，鸡群越滚越大；金母鸡还能下金鸡蛋，煎好卖 75 金币！</li>
         <li>生鸡蛋 2 金币、煎蛋 6 金币、完美煎蛋 15 金币。扩建到早餐摊后生鸡蛋也能直接卖。</li>
         <li>进度自动保存在这台设备的浏览器里，关掉页面下次打开接着玩。</li>
       </ol>
@@ -316,12 +316,12 @@ const POS = {
     gold:    { bldX: 1750, bldY: 1900 },
     spawn:   { x: 1500, y: 1580 },
 };
-/* 4 块可解锁地皮:未解锁时栅栏围住不可进入,站在入口牌(padX,padY)付钱解锁 */
+/* 4 块可解锁地皮:无围栏可自由踩入,踩上提示未解锁;站在解锁牌(padX,padY)上金币够时自动付钱解锁 */
 const LANDS = [
-    { key: "coop", name: "扩建鸡舍", cost: 600, effect: "母鸡上限+6 · 鸡窝+20", x: 1120, y: 100, w: 760, h: 560, padX: 1500, padY: 730, gate: "south" },
-    { key: "food", name: "美食广场", cost: 1000, effect: "顾客更多 · 售价+10%", x: 2240, y: 920, w: 660, h: 560, padX: 2140, padY: 1200, gate: "west" },
-    { key: "dorm", name: "员工宿舍", cost: 1500, effect: "员工上限+2 · 工资-20%", x: 100, y: 920, w: 660, h: 560, padX: 860, padY: 1200, gate: "east" },
-    { key: "gold", name: "金蛋牧场", cost: 2500, effect: "孵化位+2 · 金鸡更常见", x: 1520, y: 1740, w: 460, h: 460, padX: 1750, padY: 1640, gate: "north" },
+    { key: "coop", name: "扩建鸡舍", cost: 600, effect: "母鸡上限+6 · 鸡窝+20", x: 1120, y: 100, w: 760, h: 560, padX: 1500, padY: 730 },
+    { key: "food", name: "美食广场", cost: 1000, effect: "顾客更多 · 售价+10%", x: 2240, y: 920, w: 660, h: 560, padX: 2140, padY: 1200 },
+    { key: "dorm", name: "员工宿舍", cost: 1500, effect: "员工上限+2 · 工资-20%", x: 100, y: 920, w: 660, h: 560, padX: 860, padY: 1200 },
+    { key: "gold", name: "金蛋牧场", cost: 2500, effect: "孵化位+2 · 金鸡更常见", x: 1520, y: 1740, w: 460, h: 460, padX: 1750, padY: 1640 },
 ];
 const landOf = (key) => LANDS.find((l) => l.key === key);
 const BASKET_CAPS = [5, 10, 20, 35, 60, 100];
@@ -616,54 +616,23 @@ function addToBasket(g, item) {
     beep(g, 660 + Math.random() * 160, 0.07, "triangle", 0.05);
 }
 /* ================= 游戏逻辑 ================= */
-/* 只保留建筑本体的小范围碰撞(不能穿房子),区域之间无围墙隔断,跑动路线自由;
-   升级公告栏是牌子不挡路,不设碰撞 */
-const OBSTACLES = [
-    { x: 310, y: 236, w: 240, h: 84 }, // 鸡舍房子
-    { x: 1380, y: 236, w: 240, h: 84, land: "coop" }, // 二号鸡舍
-    { x: 2420, y: 236, w: 300, h: 84 }, // 孵化房(未解锁时同样不能穿)
-    { x: 1210, y: 1000, w: 400, h: 90 }, // 煎蛋灶台
-    { x: 2280, y: 1800, w: 380, h: 100 }, // 商业柜台建筑
-    { x: 2740, y: 1820, w: 150, h: 80 }, // 收银台(与店铺之间留可通行缺口)
-    { x: 270, y: 1070, w: 320, h: 110, land: "dorm" }, // 员工宿舍
-    { x: 2370, y: 1020, w: 400, h: 100, land: "food" }, // 美食广场柜台
-    { x: 1620, y: 1800, w: 260, h: 100, land: "gold" }, // 金蛋牧场谷仓
-];
-/* 未解锁地皮:栅栏内不可进入,把角色推出到最近的边外 */
-function landCollide(g, obj, r) {
-    for (const l of LANDS) {
-        if (g.lands[l.key]) continue;
-        if (obj.x > l.x - r && obj.x < l.x + l.w + r && obj.y > l.y - r && obj.y < l.y + l.h + r) {
-            const dl = obj.x - (l.x - r), dr = (l.x + l.w + r) - obj.x;
-            const dt2 = obj.y - (l.y - r), db = (l.y + l.h + r) - obj.y;
-            const m = Math.min(dl, dr, dt2, db);
-            if (m === dl) obj.x = l.x - r;
-            else if (m === dr) obj.x = l.x + l.w + r;
-            else if (m === dt2) obj.y = l.y - r;
-            else obj.y = l.y + l.h + r;
-        }
-    }
-}
-function obstacleCollide(g, obj, r) {
-    for (const o of OBSTACLES) {
-        if (o.land && !g.lands[o.land]) continue;
-        const nx = clamp(obj.x, o.x, o.x + o.w), ny = clamp(obj.y, o.y, o.y + o.h);
-        const d = dist(obj.x, obj.y, nx, ny);
-        if (d < r) {
-            if (d < 0.01) { obj.y = o.y + o.h + r; continue; }
-            obj.x = nx + (obj.x - nx) / d * r;
-            obj.y = ny + (obj.y - ny) / d * r;
-        }
-    }
-    landCollide(g, obj, r);
-}
+/* 全图无栏杆/围墙/建筑碰撞:人物和员工在地图内任意穿梭,建筑只保留视觉与深度遮挡,
+   未解锁地皮/区域也能正常踩进去,只保留地图边界不让走出世界 */
 function collide(g) {
     g.px = clamp(g.px, 45, WORLD_W - 45);
     g.py = clamp(g.py, 45, WORLD_H - 45);
-    const o = { x: g.px, y: g.py };
-    obstacleCollide(g, o, 24);
-    g.px = clamp(o.x, 45, WORLD_W - 45);
-    g.py = clamp(o.y, 45, WORLD_H - 45);
+}
+/* 玩家当前踩着的未解锁区域(地皮范围与地面荒地一致,即地皮矩形外扩 20;孵化区为东北荒地),
+   踩上只提示名称/价格,不阻挡、不扣钱;扣钱只发生在解锁牌上(见 autoTransfer) */
+function lockedAreaAt(g) {
+    for (const l of LANDS) {
+        if (g.lands[l.key]) continue;
+        if (g.px >= l.x - 20 && g.px <= l.x + l.w + 20 && g.py >= l.y - 20 && g.py <= l.y + l.h + 20)
+            return { key: l.key, name: l.name, cost: l.cost, effect: l.effect, padId: "land:" + l.key };
+    }
+    if (!g.hatchUnlocked && g.px >= 2220 && g.px <= 2920 && g.py >= 80 && g.py <= 680)
+        return { key: "hatch", name: "孵化区", cost: 100, effect: "孵小鸡长大下蛋", padId: "hatchUnlock" };
+    return null;
 }
 function taskDone(g) {
     switch (g.taskIdx) {
@@ -712,13 +681,9 @@ function update(g, dt, moveX, moveY) {
     if (g.moving) {
         const stepX = moveX / Math.max(1, mag) * speed * dt * Math.min(1, mag + 0.25);
         const stepY = moveY / Math.max(1, mag) * speed * dt * Math.min(1, mag + 0.25);
-        /* 子步移动:每步不超过 12px 并逐步碰撞,大帧步长/满级速度下也不穿建筑和地皮栅栏 */
-        const sub = Math.max(1, Math.ceil(Math.hypot(stepX, stepY) / 12));
-        for (let i = 0; i < sub; i++) {
-            g.px += stepX / sub;
-            g.py += stepY / sub;
-            collide(g);
-        }
+        g.px += stepX;
+        g.py += stepY;
+        collide(g); /* 只夹地图边界,建筑/区域不挡路 */
         if (Math.abs(moveX) > 0.15)
             g.face = moveX > 0 ? 1 : -1;
         /* 步频按实际移动距离推进(旧:215 速度时 11 rad/s),跑得越快摆臂摆腿越快,不打滑 */
@@ -978,6 +943,8 @@ function detectZone(g) {
     for (const pad of PADS)
         if ((padCost(g, pad) !== null || pad.id === "hire" || pad.id === "train") && dist(g.px, g.py, pad.x, pad.y) < (pad.land ? 72 : 58))
             return `pad:${pad.id}`;
+    const locked = lockedAreaAt(g);
+    if (locked) return `locked:${locked.key}`;
     return "";
 }
 function zoneHint(g, zone) {
@@ -992,14 +959,29 @@ function zoneHint(g, zone) {
         case "counter2": return g.basket.length ? "🏪 自动把蛋放上柜台…" : "柜台自动售卖中，顾客会自己买";
         case "cashier": return g.moneyPile > 0 ? "🪙 自动收钱中…" : "钱堆是空的，先卖点蛋吧";
         default: {
+            if (zone.startsWith("locked:")) {
+                const a = lockedAreaAt(g);
+                if (a) {
+                    const remain = a.cost - (g.paid[a.padId] ?? 0);
+                    return g.coins >= remain
+                        ? `🔒 ${a.name}未解锁 · 解锁需 ${a.cost} 金币（${a.effect}），金币够了，去解锁牌上站着自动解锁`
+                        : `🔒 ${a.name}未解锁 · 解锁需 ${a.cost} 金币（${a.effect}），还差 ${remain - g.coins} 金币`;
+                }
+            }
             if (zone.startsWith("pad:")) {
                 const pad = PADS.find((p) => p.id === zone.slice(4));
                 if (pad) {
                     if (padCost(g, pad) === null) return pad.label(g);
                     const cost = padCost(g, pad) ?? 0;
                     const paid = g.paid[pad.id] ?? 0;
-                    const eff = pad.land ? `（${landOf(pad.land).effect}）` : "";
-                    return g.coins > 0 ? `🪙 正在支付 ${pad.label(g)}${eff}（还差 ${cost - paid}）` : `还差 ${cost - paid} 金币，先去卖蛋赚钱${eff}`;
+                    if (pad.land || pad.id === "hatchUnlock") {
+                        const name = pad.land ? landOf(pad.land).name : "孵化区";
+                        const eff2 = pad.land ? `（${landOf(pad.land).effect}）` : "";
+                        return g.coins >= cost - paid
+                            ? `🔒 ${name}未解锁 · 正在支付解锁费 ${cost} 金币${eff2}（还差 ${cost - paid}）`
+                            : `🔒 ${name}未解锁 · 解锁需 ${cost} 金币${eff2}，还差 ${cost - paid - g.coins} 金币，先去卖蛋赚钱`;
+                    }
+                    return g.coins > 0 ? `🪙 正在支付 ${pad.label(g)}（还差 ${cost - paid}）` : `还差 ${cost - paid} 金币，先去卖蛋赚钱`;
                 }
             }
             return "";
@@ -1097,6 +1079,10 @@ function autoTransfer(g, zone) {
         if (remain <= 0) return;
         if (g.coins <= 0)
             return;
+        /* 解锁牌(地皮/孵化区):金币够付清才开始扣钱解锁,不够只提示不扣钱,
+           避免自由穿梭路过解锁牌时被分块扣走金币(旧存档已付部分保留,只需补齐剩余) */
+        if ((pad.land || pad.id === "hatchUnlock") && g.coins < remain)
+            return;
         /* 分块扣钱飞币 */
         const chunk = Math.min(remain, g.coins, Math.max(1, Math.ceil(cost / 12)));
         g.coins -= chunk;
@@ -1186,68 +1172,21 @@ function empOffset(g, e) {
     const idx = Math.max(0, same.indexOf(e));
     return [[0, 0], [-58, 28], [58, 28], [-58, -34], [58, -34], [0, 58]][idx % 6];
 }
-/* 去墙后优先走直线;直线会穿未解锁地皮/建筑本体时才经道路网(x=940/2060,y=790/1610)中转 */
-function empSegClear(g, x0, y0, x1, y1) {
-    const rects = [];
-    /* 边距小于员工半径:只拒绝真正穿入的直线,擦边时碰撞会滑着绕过,不必绕远路 */
-    for (const l of LANDS) if (!g.lands[l.key]) rects.push([l.x - 16, l.y - 16, l.x + l.w + 16, l.y + l.h + 16]);
-    for (const o of OBSTACLES) {
-        if (o.land && !g.lands[o.land]) continue;
-        rects.push([o.x - 6, o.y - 6, o.x + o.w + 6, o.y + o.h + 6]);
-    }
-    const n = Math.max(2, Math.ceil(dist(x0, y0, x1, y1) / 36));
-    for (let i = 1; i < n; i++) {
-        const x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n;
-        for (const r of rects) if (x > r[0] && x < r[2] && y > r[1] && y < r[3]) return false;
-    }
-    return true;
-}
+/* 无墙无栏杆:员工直奔目标走直线,不再绕道路网,只夹地图边界 */
 function empGo(g, e, tx, ty, dt) {
-    const key = Math.round(tx) + "," + Math.round(ty);
-    if (e.routeKey !== key) {
-        e.routeKey = key;
-        e.route = [];
-        if (dist(e.x, e.y, tx, ty) > 620 && !empSegClear(g, e.x, e.y, tx, ty)) {
-            const roadsX = [940, 2060], roadsY = [790, 1610];
-            const nearest = (x, y) => {
-                let best = null, bd = 1e9;
-                for (const rx of roadsX) for (const ry of roadsY) {
-                    const d = dist(x, y, rx, ry);
-                    if (d < bd) { bd = d; best = [rx, ry]; }
-                }
-                return best;
-            };
-            const a = nearest(e.x, e.y), b = nearest(tx, ty);
-            e.route.push(a);
-            if (a[0] !== b[0] && a[1] !== b[1]) e.route.push([b[0], a[1]]);
-            e.route.push(b);
-        }
-        e.route.push([tx, ty]);
-    }
     /* 员工基础移速 215→258(+20%),培训每级 +34(满级 394),大地图跑路线不拖沓 */
     const speed = 258 + (e.lvl - 1) * 34;
     e.moving = false;
-    while (e.route.length) {
-        const [wx, wy] = e.route[0];
-        const d = dist(e.x, e.y, wx, wy);
-        if (d < 16) { e.route.shift(); continue; }
-        const a = Math.atan2(wy - e.y, wx - e.x);
-        /* 步长钳制到目标距离防过冲打转;子步 ≤12px 逐步碰撞防穿墙/穿栅栏 */
-        const step = Math.min(speed * dt, d);
-        const sub = Math.max(1, Math.ceil(step / 12));
-        for (let i = 0; i < sub; i++) {
-            e.x += Math.cos(a) * step / sub;
-            e.y += Math.sin(a) * step / sub;
-            obstacleCollide(g, e, 22);
-        }
+    const d = dist(e.x, e.y, tx, ty);
+    if (d >= 16) {
+        const a = Math.atan2(ty - e.y, tx - e.x);
+        const step = Math.min(speed * dt, d); /* 步长钳制到目标距离防过冲打转 */
+        e.x += Math.cos(a) * step;
+        e.y += Math.sin(a) * step;
         if (Math.abs(Math.cos(a)) > 0.2) e.face = Math.cos(a) > 0 ? 1 : -1;
         e.phase += step * 11 / 215; /* 步频按实际移动距离推进,随速度同步不打滑 */
         e.moving = true;
-        break;
     }
-    e.x = clamp(e.x, 45, WORLD_W - 45);
-    e.y = clamp(e.y, 45, WORLD_H - 45);
-    obstacleCollide(g, e, 22);
     e.x = clamp(e.x, 45, WORLD_W - 45);
     e.y = clamp(e.y, 45, WORLD_H - 45);
     return dist(e.x, e.y, tx, ty) < 22;
@@ -2005,14 +1944,7 @@ function hatchLockedSprite() {
             poly(c, [[x - r, y + 8], [x - r * 0.4, y - r * 0.7], [x + r * 0.5, y - r * 0.5], [x + r, y + 8]], "#b5aa94", "rgba(100,88,66,0.55)", 2.4);
             poly(c, [[x - r * 0.4, y - r * 0.7], [x + r * 0.5, y - r * 0.5], [x + r * 0.1, y + 8], [x - r * 0.5, y + 8]], "#c6bba2");
         }
-        /* 木桩 + 绳 */
-        c.fillStyle = "#8b5e34";
-        for (const x of [-160, -54, 54, 160]) { c.fillRect(x - 5, -64, 10, 64); ell(c, x, -64, 6, 3.4, "#c98a4b"); }
-        c.strokeStyle = "#d9c39a"; c.lineWidth = 3.4;
-        for (const [x0, x1] of [[-160, -54], [-54, 54], [54, 160]]) {
-            c.beginPath(); c.moveTo(x0, -58); c.quadraticCurveTo((x0 + x1) / 2, -38, x1, -58); c.stroke();
-        }
-        /* 蓝图牌 */
+        /* 蓝图牌(无木桩绳栏,可自由走进来) */
         c.fillStyle = "#8b5e34"; c.fillRect(-6, -120, 12, 92);
         c.fillStyle = "#fdf6e3"; rr(c, -86, -196, 172, 84, 10); c.fill();
         c.strokeStyle = "#8b5e34"; c.lineWidth = 5; c.stroke();
@@ -2610,7 +2542,7 @@ function draw(ctx, g, viewW, viewH, dpr) {
     ctx.fillRect(0, 0, viewW, viewH);
     ctx.save();
     ctx.scale(scale, scale);
-    /* 相机平移吸附到设备像素网格:静止时采样相位恒定,地面网格/围栏/招牌不闪烁抖动 */
+    /* 相机平移吸附到设备像素网格:静止时采样相位恒定,地面网格/招牌不闪烁抖动 */
     const snap = 1 / (scale * (dpr || 1));
     ctx.translate(Math.round((-camX + vw / 2) / snap) * snap,
                   Math.round((-camY + vh / 2) / snap) * snap);
@@ -2752,49 +2684,7 @@ function draw(ctx, g, viewW, viewH, dpr) {
             d.kind === "tree" ? treeSprite(d.v) : d.kind === "lamp" ? lampSprite() : bushSprite(d.v),
             d.x, PY(d.y)));
     }
-    /* 围栏只保留必要的:地图外圈边界 + 未解锁地皮。低矮单横杆+稀疏桩,不做高墙感 */
-    const fencePost = (x, y) => {
-        ctx.fillStyle = linGrad(ctx, x - 4.5, PY(y) - 27, x + 4.5, PY(y), [[0, "#c98a4b"], [1, "#9c6630"]]);
-        rr(ctx, x - 4.5, PY(y) - 27, 9, 29, 4); ctx.fill();
-        ctx.strokeStyle = "rgba(90,55,15,0.5)"; ctx.lineWidth = 1.8; ctx.stroke();
-        ell(ctx, x, PY(y) - 27, 5.5, 3, "#e0aa6a");
-    };
-    const fenceRail = (x0, y0, x1, y1) => {
-        ctx.strokeStyle = "#a9744f"; ctx.lineWidth = 5; ctx.lineCap = "round";
-        ctx.beginPath(); ctx.moveTo(x0, PY(y0) - 19); ctx.lineTo(x1, PY(y1) - 19); ctx.stroke();
-        ctx.strokeStyle = "rgba(255,240,210,0.35)"; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(x0, PY(y0) - 21); ctx.lineTo(x1, PY(y1) - 21); ctx.stroke();
-    };
-    add(40, () => { fenceRail(30, 40, WORLD_W - 30, 40); for (let x = 30; x <= WORLD_W - 30; x += 120) if (vis(x, 40, 70)) fencePost(x, 40); });
-    add(2272, () => {
-        fenceRail(30, 2272, 2332, 2272); fenceRail(2468, 2272, WORLD_W - 30, 2272);
-        for (let x = 30; x <= WORLD_W - 30; x += 120) { if (x > 2332 && x < 2468) continue; if (vis(x, 2272, 70)) fencePost(x, 2272); }
-        ctx.fillStyle = "#8b5e34"; ctx.fillRect(2328, PY(2272) - 108, 12, 110); ctx.fillRect(2460, PY(2272) - 108, 12, 110);
-        signBoard(ctx, 2400, PY(2272) - 118, "欢迎光临", "#e07a2f", 22);
-    });
-    for (let y = 160; y < 2272; y += 120) {
-        const yy = y;
-        add(yy, () => { if (vis(34, yy, 80)) { fenceRail(34, yy - 120, 34, yy); fencePost(34, yy); } });
-        add(yy, () => { if (vis(WORLD_W - 34, yy, 80)) { fenceRail(WORLD_W - 34, yy - 120, WORLD_W - 34, yy); fencePost(WORLD_W - 34, yy); } });
-    }
-    /* 未解锁地皮栅栏:四边围住,入口侧留门洞(牌子在门外) */
-    for (const land of LANDS) {
-        if (g.lands[land.key]) continue;
-        const x0 = land.x, y0 = land.y, x1 = land.x + land.w, y1 = land.y + land.h;
-        const gateC = land.gate === "south" || land.gate === "north" ? land.padX : land.padY;
-        const seg = (ax, ay, bx, by, isGateSide) => {
-            if (!isGateSide) { fenceRail(ax, ay, bx, by); return; }
-            if (ay === by) { fenceRail(ax, ay, gateC - 78, ay); fenceRail(gateC + 78, ay, bx, by); }
-            else { fenceRail(ax, ay, ax, gateC - 78); fenceRail(ax, gateC + 78, bx, by); }
-        };
-        add(y0, () => { if (vis((x0 + x1) / 2, y0, land.w / 2 + 80)) { seg(x0, y0, x1, y0, land.gate === "north"); for (let x = x0; x <= x1; x += 120) { if (land.gate === "north" && Math.abs(x - gateC) < 78) continue; if (vis(x, y0, 70)) fencePost(x, y0); } } });
-        add(y1, () => { if (vis((x0 + x1) / 2, y1, land.w / 2 + 80)) { seg(x0, y1, x1, y1, land.gate === "south"); for (let x = x0; x <= x1; x += 120) { if (land.gate === "south" && Math.abs(x - gateC) < 78) continue; if (vis(x, y1, 70)) fencePost(x, y1); } } });
-        for (let y = y0 + 120; y < y1; y += 120) {
-            const yy = y;
-            add(yy, () => { if (vis(x0, yy, 80)) { if (!(land.gate === "west" && Math.abs(yy - gateC) < 84)) { fenceRail(x0, yy - 120, x0, yy); fencePost(x0, yy); } } });
-            add(yy, () => { if (vis(x1, yy, 80)) { if (!(land.gate === "east" && Math.abs(yy - gateC) < 84)) { fenceRail(x1, yy - 120, x1, yy); fencePost(x1, yy); } } });
-        }
-    }
+    /* 无栏杆/围墙绘制:地图边界与未解锁地皮都不画围栏,全图自由穿梭 */
     /* 鸡窝 + 蛋(两个鸡舍各一个,共享库存分半显示) */
     const drawNest = (nx, ny, items, total) => {
         if (!vis(nx, ny, 170)) return;
