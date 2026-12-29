@@ -77,6 +77,8 @@
     display: flex; align-items: center; justify-content: center;
   }
   .side-btns button:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(110,69,23,.55); }
+  /* 小地图开关:展开时金色高亮,一眼看出开/关状态 */
+  .side-btns button[aria-expanded="true"] { background: linear-gradient(180deg, #fff3b0, #ffd93d); border-color: #c98a06; }
   /* 视角缩放按钮：右下角竖排，与摇杆左右对称，不遮挡摇杆 */
   .zoom-btns {
     position: absolute; right: 14px; z-index: 5;
@@ -172,18 +174,6 @@
     box-shadow: 0 4px 0 #356b29, 0 10px 20px rgba(60,35,5,.3); text-shadow: 0 1px 2px rgba(0,0,0,.25);
   }
   .dialog .primary:active { transform: translateY(3px); box-shadow: 0 1px 0 #356b29; }
-  .dialog.center { max-width: 384px; text-align: center; }
-  .dialog .big { font-size: 38px; }
-  .dialog p { font-size: 15px; line-height: 1.6; }
-  .dialog .row { margin-top: 16px; display: flex; gap: 12px; }
-  .dialog .row button {
-    flex: 1; min-height: 50px; border: 2.5px solid #c9b896; border-radius: 17px; font-weight: 900;
-    font-size: 16px; cursor: pointer; font-family: inherit;
-    background: linear-gradient(180deg, #fffaf0, #f3e5c8); color: #5b3a16;
-    box-shadow: 0 3px 0 rgba(150,120,70,.6);
-  }
-  .dialog .row button.danger { background: linear-gradient(180deg, #ff7b7b, #e63946); border-color: #b92f35; color: #fff; box-shadow: 0 3px 0 #8e232a; }
-  .dialog .row button:active { transform: translateY(2px); box-shadow: none; }
   button.pill { font-family: inherit; cursor: pointer; pointer-events: auto; }
   button.pill:active { transform: translateY(2px); }
   .emp-dialog { max-width: 520px; }
@@ -240,7 +230,7 @@
   <div class="side-btns">
     <button type="button" id="btnMute" aria-label="静音">🔊</button>
     <button type="button" id="btnHelp" aria-label="玩法说明">❓</button>
-    <button type="button" id="btnReset" aria-label="重置游戏">↺</button>
+    <button type="button" id="btnMap" aria-label="打开小地图" aria-expanded="false">🗺️</button>
   </div>
 
   <div class="zoom-btns">
@@ -250,7 +240,7 @@
   </div>
 
   <div class="hint" id="hint"><span id="hintText"></span></div>
-  <div class="keys-hint">WASD / 方向键移动 · Shift 疾跑 · 点小地图传送 · 滚轮缩放</div>
+  <div class="keys-hint">WASD / 方向键移动 · Shift 疾跑 · 点🗺️展开小地图、点区域传送 · 滚轮缩放</div>
 
   <div id="joy" role="application" aria-label="虚拟摇杆"><div id="joyKnob">🧺</div></div>
 
@@ -258,20 +248,20 @@
     <div class="dialog">
       <h2>🥚 鸡蛋大亨怎么玩</h2>
       <ol>
-        <li><b>移动</b>：手机拖摇杆（或拖画面），电脑 WASD / 方向键。已解锁区域、建筑、桌椅、树木、招牌全部不挡路，可以任意直线穿行，板块之间是开阔草地和加宽的主路，不用只走小路；唯一拦路的只有<b>未解锁区域</b>——建筑和地面都已建好、正常显示，只是边界有一圈金色虚线光圈和花坛边，入口木牌写着区域名和解锁价格，人和员工暂时进不去，解锁后光圈消散才能进入。也不能走出地图边界。</li>
+        <li><b>移动</b>：手机拖摇杆（或拖画面），电脑 WASD / 方向键。整张地图<b>自由行走、没有任何屏蔽阻挡</b>：所有区域、建筑、桌椅、树木、招牌全部不挡路，可以任意直线穿行，不用只走小路。<b>未解锁区域也能直接走进去看</b>——建筑和地面都已建好、正常显示，边界有一圈金色虚线光圈和花坛边，入口木牌写着区域名和解锁价格；只是<b>能进不能用</b>，功能和加成要解锁后才启用。唯一限制是不能走出地图最外边界。</li>
         <li>🏃 <b>疾跑</b>：摇杆推到边缘（或拖画面推远）、电脑按住 Shift，速度 ×1.6，脚下扬尘带速度线，赶路不用慢慢走。</li>
-        <li>🗺️ <b>快速传送</b>：点右上角小地图上的已解锁区域，直接传送到该区域入口（2 秒冷却，光圈动画）；未解锁区域点小地图只会提示未解锁，不能传送进去。</li>
-        <li><b>视角缩放</b>：手机双指捏合、电脑滚轮，或点右下角「+ / −」按钮（可长按），在 40%–180% 之间缩放；双击画面恢复 100%。缩到最小能总览大半张大地图，放到最大看清细节。视角倍率会自动记住，下次打开恢复（重置游戏不会重置视角）。</li>
+        <li>🗺️ <b>小地图与快速传送</b>：小地图默认收起，只显示右侧的🗺️按钮，不遮挡画面；点🗺️展开小地图，再点一次按钮或点小地图右上角的✕收起，展开/收起状态会记住。展开时点小地图上的任意区域，直接传送到该区域入口（2 秒冷却，光圈动画）；未解锁区域也能传到入口进去看，只是功能仍未启用，解锁后才能用。</li>
+        <li><b>视角缩放</b>：手机双指捏合、电脑滚轮，或点右下角「+ / −」按钮（可长按），在 40%–180% 之间缩放；双击画面恢复 100%。缩到最小能总览大半张大地图，放到最大看清细节。视角倍率会自动记住，下次打开恢复。</li>
         <li><b>不用点按钮</b>：走进地面的发光圈就自动干活，走出来就停。</li>
         <li>🐔 鸡舍收蛋进背筐 → 🍳 煎蛋区放进锅、再去出餐台取煎蛋 → 🏪 商业区放上柜台卖给顾客 → 🪙 收银台收钱。</li>
         <li>📦 <b>暂存箱</b>（煎蛋区西北角）：锅满了、筐装不下时，把背筐里的生鸡蛋（金鸡蛋也可以）背进暂存箱的发光圈，自动存入暂存箱（上限 60 个，满了会提示、蛋不会丢）。之后站在煎蛋区或烘焙坊，会自动从暂存箱取蛋下锅/进烤箱；煎蛋员和批发订单也会从暂存箱取用。</li>
-        <li>🗺️ <b>大地图</b>：鸡舍在西北、孵化区在东北、煎蛋区在中部、商业区在东南，西南是独立的<b>升级区</b>，东边新开一条<b>商业带</b>（烘焙坊、夜市小吃街、批发订单站），主路相连、路牌指引，右上角小地图看全图位置——背筐、鞋子、鸡舍、煎蛋区、孵化区、商业扩建、招聘、培训各有一块牌子，牌与牌之间留足空地，站在哪块牌上就只买哪项，站在两块牌中间不会误触。</li>
-        <li>🏞️ <b>解锁地皮</b>：地图四周有 4 块地皮，建筑都已建好正常显示，未解锁时边界有金色光圈围着、不能进入；走到边界附近会提示名称和解锁价格，站在<b>边界外侧</b>的解锁牌上、金币够时自动扣钱解锁（解锁后光圈消散），金币不够只提示差额不扣钱：北边<b>扩建鸡舍</b>（600，母鸡上限+6、鸡窝+20）、东边<b>美食广场</b>（1000，顾客更多、售价+10%）、西边<b>员工宿舍</b>（1500，员工上限+2、工资-20%）、南边<b>金蛋牧场</b>（2500，孵化位+2、金母鸡和金鸡蛋更常见）。</li>
+        <li>🗺️ <b>大地图</b>：鸡舍在西北、孵化区在东北、煎蛋区在中部、商业区在东南，西南是独立的<b>升级区</b>，东边新开一条<b>商业带</b>（烘焙坊、夜市小吃街、批发订单站），主路相连、路牌指引，点右侧🗺️按钮展开小地图看全图位置——背筐、鞋子、鸡舍、煎蛋区、孵化区、商业扩建、招聘、培训各有一块牌子，牌与牌之间留足空地，站在哪块牌上就只买哪项，站在两块牌中间不会误触。</li>
+        <li>🏞️ <b>解锁地皮</b>：地图四周有 4 块地皮，建筑都已建好正常显示，未解锁时边界有金色光圈围着、<b>能进不能用</b>（功能和加成不生效）；走进去或走到附近会提示名称、解锁价格和差额，站在解锁牌上、金币够时自动扣钱解锁（解锁后光圈消散、功能启用），金币不够只提示差额不扣钱：北边<b>扩建鸡舍</b>（600，母鸡上限+6、鸡窝+20）、东边<b>美食广场</b>（1000，顾客更多、售价+10%）、西边<b>员工宿舍</b>（1500，员工上限+2、工资-20%）、南边<b>金蛋牧场</b>（2500，孵化位+2、金母鸡和金鸡蛋更常见）。</li>
         <li>👥 <b>雇佣员工</b>：站在西南升级区的招聘牌上花 200 金币雇第一名员工（之后每次 ×1.8，商业区扩建一级上限 +1，解锁员工宿舍再 +2，最多 8 名）。点顶部「员工」按钮打开面板，随时切换岗位、培训升级。</li>
         <li>岗位：🧺收蛋员搬蛋去煎蛋区、🍳煎蛋员守锅、🚶送餐员送煎蛋上柜台、🛎️售货员让顾客买更快更耐心、💰收银员自动收钱、🐣孵化员（解锁孵化区后）搬蛋孵化。员工每 60 秒领一次工资（5 金币 × 等级），金币不够会停工，攒够自动恢复。</li>
-        <li>东北孵化区未解锁时同样有金色光圈围着、不能进入（玻璃穹顶和孵化器都看得见），站在它南边边界外的解锁牌上花 100 金币解锁：生鸡蛋孵成小鸡长大下蛋，鸡群越滚越大；金母鸡还能下金鸡蛋，煎好卖 75 金币！</li>
+        <li>东北孵化区未解锁时同样有金色光圈围着、能进不能用（玻璃穹顶和孵化器都看得见，但不能孵化），站在它南边的解锁牌上花 100 金币解锁后才能孵：生鸡蛋孵成小鸡长大下蛋，鸡群越滚越大；金母鸡还能下金鸡蛋，煎好卖 75 金币！</li>
         <li>生鸡蛋 2 金币、煎蛋 6 金币、完美煎蛋 15 金币。扩建到早餐摊后生鸡蛋也能直接卖。</li>
-        <li>🎂 <b>东边商业带</b>（后期目标，未解锁时建筑正常显示、金色光圈围着不能进入，走到边界有提示，站边界外解锁牌够钱自动解锁）：<b>烘焙坊</b> 3000——生鸡蛋烤成蛋糕（约 9 秒），蛋糕卖 18 金币（煎蛋 3 倍），金蛋糕 150；走进烘焙区自动放蛋、去取蛋糕台取蛋糕、上柜台卖。<b>夜市小吃街</b> 5000——每 3 分钟开 60 秒夜市（傍晚色调、灯串亮起、顶部倒计时），夜市期间顾客明显增多、售价 +50%；平时夜市柜台也能正常卖煎蛋和蛋糕。<b>批发订单站</b> 8000——随机大额订单（生鸡蛋/煎蛋/蛋糕，限时 2 分钟），走进交付区自动交付背筐和库存里的货，完成有大额奖励+时间奖金，超时自动刷新不惩罚。</li>
+        <li>🎂 <b>东边商业带</b>（后期目标，未解锁时建筑正常显示、金色光圈围着，能进不能用，走进去有提示，站解锁牌够钱自动解锁、解锁后功能才启用）：<b>烘焙坊</b> 3000——生鸡蛋烤成蛋糕（约 9 秒），蛋糕卖 18 金币（煎蛋 3 倍），金蛋糕 150；走进烘焙区自动放蛋、去取蛋糕台取蛋糕、上柜台卖。<b>夜市小吃街</b> 5000——每 3 分钟开 60 秒夜市（傍晚色调、灯串亮起、顶部倒计时），夜市期间顾客明显增多、售价 +50%；平时夜市柜台也能正常卖煎蛋和蛋糕。<b>批发订单站</b> 8000——随机大额订单（生鸡蛋/煎蛋/蛋糕，限时 2 分钟），走进交付区自动交付背筐和库存里的货，完成有大额奖励+时间奖金，超时自动刷新不惩罚。</li>
         <li>👑 <b>VIP 顾客</b>偶尔出现（金色衣服+皇冠）：买得更多、优先买蛋糕等贵货，还额外给 50% 小费。新员工岗位：🎂烘焙员（搬蛋烤蛋糕、取蛋糕上架）、📦订单员（搬货去订单站交付），解锁对应地皮后在员工面板可选。</li>
         <li>进度自动保存在这台设备的浏览器里，关掉页面下次打开接着玩。</li>
       </ol>
@@ -288,17 +278,6 @@
     </div>
   </div>
 
-  <div class="overlay" id="resetOverlay" role="dialog" aria-label="确认重置游戏">
-    <div class="dialog center">
-      <div class="big">🐣</div>
-      <h2>重新开始？</h2>
-      <p>金币、母鸡、升级和扩建都会清零，回到路边小摊。</p>
-      <div class="row">
-        <button type="button" id="btnResetCancel">先不重置</button>
-        <button type="button" class="danger" id="btnResetConfirm">确认重置</button>
-      </div>
-    </div>
-  </div>
 </div>
 
 <script>
@@ -311,7 +290,7 @@ const POS = {
     coop:    { x: 430, y: 570, nestX: 430, nestY: 540, bldX: 430, bldY: 320 },
     coop2:   { x: 1500, y: 570, nestX: 1500, nestY: 540, bldX: 1500, bldY: 320 },
     hatch:   { x: 2570, y: 620, bldX: 2570, bldY: 320 },
-    hatchPad:{ x: 2570, y: 735 }, /* 孵化区解锁牌在南边界外侧(已解锁一侧),区内进不去 */
+    hatchPad:{ x: 2570, y: 735 }, /* 孵化区解锁牌在南边入口处;未解锁也能进区看,只是不能孵化 */
     fryIn:   { x: 1330, y: 1300 },
     tray:    { x: 1760, y: 1300, tableX: 1760, tableY: 1080 },
     rawBox:  { x: 1150, y: 1080 },
@@ -328,11 +307,12 @@ const POS = {
     night:   { x: 3700, y: 1380, eggX: 3700, eggY: 1210, bldX: 3700, bldY: 1180 },
     order:   { x: 3700, y: 2300, bldX: 3700, bldY: 2050 },
 };
-/* 7 块可解锁地皮:未解锁时建筑地面正常建模正常显示,只是禁入(金色光圈+花坛边,
-   人和员工都进不去);解锁牌(padX,padY)在边界外侧,站在牌上金币够时自动付钱解锁;
-   入口木牌(signX,signY)在边界内侧靠近入口处,写区域名+锁+价格 */
+/* 7 块可解锁地皮:未解锁时建筑地面正常建模正常显示,金色光圈+花坛边只是区分,
+   不屏蔽不挡路——人和员工都能自由进出,只是功能/加成未启用;
+   解锁牌(padX,padY)在入口处,站在牌上金币够时自动付钱解锁;
+   入口木牌(signX,signY)在入口附近,写区域名+锁+价格 */
 /* 板块占地收紧到建筑核心范围,板块之间留 300~460 宽的开阔草地/大道,
-   不再被一排排大板块挤得只能走窄缝;解锁牌仍在边界外侧的开阔处 */
+   不再被一排排大板块挤得只能走窄缝;解锁牌在入口的开阔处 */
 const LANDS = [
     { key: "coop", name: "扩建鸡舍", cost: 600, effect: "母鸡上限+6 · 鸡窝+20", x: 1180, y: 150, w: 640, h: 470, padX: 1500, padY: 730, signX: 1680, signY: 560 },
     { key: "food", name: "美食广场", cost: 1000, effect: "顾客更多 · 售价+10%", x: 2300, y: 960, w: 540, h: 440, padX: 2140, padY: 1200, signX: 2360, signY: 1200 },
@@ -344,12 +324,12 @@ const LANDS = [
 ];
 const RAWBOX_CAP = 60; /* 暂存箱容量:玩家存蛋与员工存蛋共用同一上限 */
 const landOf = (key) => LANDS.find((l) => l.key === key);
-/* ================= 未解锁禁入区 =================
-   8 个未解锁区域(7 块地皮 + 孵化区)统一成矩形禁入区,矩形与区域地面范围一致
-   (地皮矩形外扩 20)。人物/员工只能在已解锁区域活动:移动时按身体半径挡在边界外
-   并沿边界滑动;员工用可见性图绕开禁入区。已解锁区域之间仍自由穿梭,无其他墙。 */
-/* 身体碰撞半径只取脚下小圈(人物/员工精灵本身不挡路),贴边界也能顺畅滑行 */
-const PLAYER_R = 24, EMP_R = 20;
+/* ================= 未解锁区域(只区分,不屏蔽) =================
+   8 个未解锁区域(7 块地皮 + 孵化区)统一成矩形,只用于金色光圈/入口木牌/
+   小地图小锁的区分显示和走近/走进时的解锁提示。地图不加任何屏蔽阻挡:
+   人物和员工可以在整张地图任意行走、进入任何区域、穿过建筑和装饰,
+   员工抄近路直奔目标;未解锁区域的功能/加成不生效,员工也不在里面干活,
+   解锁后才启用。唯一限制是地图最外边界,不走出世界。 */
 const HATCH_ZONE = { key: "hatch", name: "孵化区", cost: 100, effect: "孵小鸡长大下蛋", x: 2280, y: 150, w: 580, h: 510, padId: "hatchUnlock", signX: 2340, signY: 600 };
 function lockedZones(g) {
     const zones = [];
@@ -359,15 +339,13 @@ function lockedZones(g) {
     if (!g.hatchUnlocked) zones.push(HATCH_ZONE);
     return zones;
 }
-function pointInLocked(g, x, y, r) {
-    return lockedZones(g).some((z) => x > z.x - r && x < z.x + z.w + r && y > z.y - r && y < z.y + z.h + r);
-}
 function lockedRectDist(x, y, z) {
     const dx = Math.max(z.x - x, 0, x - (z.x + z.w));
     const dy = Math.max(z.y - y, 0, y - (z.y + z.h));
     return Math.hypot(dx, dy);
 }
-/* 玩家靠近的未解锁区域(边界外 120 内):只提示名称/价格,不扣钱;扣钱只在解锁牌上 */
+/* 玩家走进或靠近的未解锁区域(区内或边界外 120 内):提示名称/价格/差额,不扣钱;
+   扣钱只在解锁牌上。能进不能用,提示不挡路 */
 function nearbyLockedArea(g) {
     let best = null, bestD = 120;
     for (const z of lockedZones(g)) {
@@ -376,103 +354,15 @@ function nearbyLockedArea(g) {
     }
     return best;
 }
-/* 把误入禁入区的对象(旧存档位置)移到最近的已解锁一侧,避免被困 */
-function ejectFromLocked(g, obj, xk, yk, r) {
-    if (!pointInLocked(g, obj[xk], obj[yk], r)) return;
-    let best = null, bestD = Infinity;
-    for (const z of lockedZones(g)) {
-        if (!(obj[xk] > z.x - r && obj[xk] < z.x + z.w + r && obj[yk] > z.y - r && obj[yk] < z.y + z.h + r)) continue;
-        const cands = [
-            { x: z.x - r - 2, y: obj[yk] }, { x: z.x + z.w + r + 2, y: obj[yk] },
-            { x: obj[xk], y: z.y - r - 2 }, { x: obj[xk], y: z.y + z.h + r + 2 },
-        ];
-        for (const c of cands) {
-            c.x = clamp(c.x, 36, WORLD_W - 36); c.y = clamp(c.y, 36, WORLD_H - 36);
-            if (pointInLocked(g, c.x, c.y, r)) continue;
-            /* 靠地图边缘的窄缝候选加罚,优先移到内侧开阔的已解锁区域 */
-            const edgePenalty = (c.x < 95 || c.x > WORLD_W - 95 || c.y < 95 || c.y > WORLD_H - 95) ? 260 : 0;
-            const d = dist(obj[xk], obj[yk], c.x, c.y) + edgePenalty;
-            if (d < bestD) { bestD = d; best = c; }
-        }
-    }
-    if (best) { obj[xk] = best.x; obj[yk] = best.y; }
-    else { obj[xk] = POS.spawn.x; obj[yk] = POS.spawn.y; }
-}
-/* 分轴移动 + 禁入区阻挡:撞到边界只取消该轴分量,沿边界滑动不卡死不弹飞 */
-function moveWithLocked(g, obj, xk, yk, dx, dy, r) {
-    obj[xk] += dx;
-    if (pointInLocked(g, obj[xk], obj[yk], r)) obj[xk] -= dx;
-    obj[yk] += dy;
-    if (pointInLocked(g, obj[xk], obj[yk], r)) obj[yk] -= dy;
-    obj[xk] = clamp(obj[xk], 36, WORLD_W - 36);
-    obj[yk] = clamp(obj[yk], 36, WORLD_H - 36);
-}
-/* 线段是否穿过禁入区内部(按身体半径扩张,略收 3px 允许贴角滑过) */
-function segHitsLocked(x1, y1, x2, y2, z, r) {
-    const minX = z.x - r + 3, maxX = z.x + z.w + r - 3, minY = z.y - r + 3, maxY = z.y + z.h + r - 3;
-    let t0 = 0, t1 = 1;
-    const dx = x2 - x1, dy = y2 - y1;
-    if (Math.abs(dx) < 1e-9) { if (x1 <= minX || x1 >= maxX) return false; }
-    else {
-        let ta = (minX - x1) / dx, tb = (maxX - x1) / dx;
-        if (ta > tb) { const t = ta; ta = tb; tb = t; }
-        t0 = Math.max(t0, ta); t1 = Math.min(t1, tb);
-        if (t0 >= t1) return false;
-    }
-    if (Math.abs(dy) < 1e-9) { if (y1 <= minY || y1 >= maxY) return false; }
-    else {
-        let ta = (minY - y1) / dy, tb = (maxY - y1) / dy;
-        if (ta > tb) { const t = ta; ta = tb; tb = t; }
-        t0 = Math.max(t0, ta); t1 = Math.min(t1, tb);
-        if (t0 >= t1) return false;
-    }
-    return t1 > 0 && t0 < 1;
-}
-/* 员工寻路:可见性图(起点/目标/各禁入区四角外扩点)+ Dijkstra,绕开未解锁区 */
-function findPath(g, sx, sy, tx, ty, r) {
-    const zones = lockedZones(g);
-    if (!zones.length) return [{ x: tx, y: ty }];
-    if (pointInLocked(g, tx, ty, r)) {
-        const tmp = { x: tx, y: ty };
-        ejectFromLocked(g, tmp, "x", "y", r);
-        tx = tmp.x; ty = tmp.y;
-    }
-    const clear = (ax, ay, bx, by) => !zones.some((z) => segHitsLocked(ax, ay, bx, by, z, r));
-    if (clear(sx, sy, tx, ty)) return [{ x: tx, y: ty }];
-    const nodes = [{ x: sx, y: sy }, { x: tx, y: ty }];
-    for (const z of zones) {
-        const m = r + 16;
-        for (const c of [
-            { x: z.x - m, y: z.y - m }, { x: z.x + z.w + m, y: z.y - m },
-            { x: z.x - m, y: z.y + z.h + m }, { x: z.x + z.w + m, y: z.y + z.h + m },
-        ]) {
-            c.x = clamp(c.x, 50, WORLD_W - 50); c.y = clamp(c.y, 50, WORLD_H - 50);
-            if (!pointInLocked(g, c.x, c.y, r)) nodes.push(c);
-        }
-    }
-    const n = nodes.length, distArr = new Array(n).fill(Infinity), prev = new Array(n).fill(-1), done = new Array(n).fill(false);
-    distArr[0] = 0;
-    for (let iter = 0; iter < n; iter++) {
-        let u = -1, best = Infinity;
-        for (let i = 0; i < n; i++) if (!done[i] && distArr[i] < best) { best = distArr[i]; u = i; }
-        if (u < 0 || u === 1) break;
-        done[u] = true;
-        for (let v = 0; v < n; v++) {
-            if (done[v] || v === u) continue;
-            if (!clear(nodes[u].x, nodes[u].y, nodes[v].x, nodes[v].y)) continue;
-            const nd = distArr[u] + dist(nodes[u].x, nodes[u].y, nodes[v].x, nodes[v].y);
-            if (nd < distArr[v]) { distArr[v] = nd; prev[v] = u; }
-        }
-    }
-    if (!Number.isFinite(distArr[1])) return [{ x: tx, y: ty }]; /* 无路时直奔,碰撞滑动兜底不进区 */
-    const path = [];
-    for (let cur = 1; cur > 0; cur = prev[cur]) path.unshift(nodes[cur]);
-    return path.length ? path : [{ x: tx, y: ty }];
+/* 自由移动:不查任何区域/建筑/装饰,只夹地图最外边界,不走出世界 */
+function moveFree(obj, xk, yk, dx, dy) {
+    obj[xk] = clamp(obj[xk] + dx, 36, WORLD_W - 36);
+    obj[yk] = clamp(obj[yk] + dy, 36, WORLD_H - 36);
 }
 
 /* ================= 快速传送(点小地图) =================
-   已解锁区域(基础四区 + 已解锁地皮/孵化区)可传送到入口;未解锁只提示不传送。
-   入口点都在已解锁一侧(地皮入口即边界外解锁牌位置),不破坏禁入规则 */
+   任意区域(基础四区 + 地皮/孵化区)都可传送到入口;未解锁区域传到入口
+   (解锁牌位置)进去看,功能仍未启用,解锁后才能用 */
 function teleportZones(g) {
     const zones = [
         { key: "coopBase", name: "鸡舍", x: 80, y: 80, w: 700, h: 600, tx: 430, ty: 700, locked: false },
@@ -487,12 +377,6 @@ function teleportZones(g) {
 }
 function flashHint(g, text, secs) { g.flashHint = text; g.flashHintT = secs || 2.4; }
 function teleportTo(g, zone) {
-    if (zone.locked) {
-        flashHint(g, `🔒 ${zone.name}未解锁，不能传送 · 需 ${zone.cost} 金币解锁，先走到边界外解锁牌解锁`);
-        floater(g, g.px, g.py - 96, "🔒 未解锁", "#ffab7a");
-        beep(g, 220, 0.12, "square", 0.04);
-        return false;
-    }
     if (dist(g.px, g.py, zone.tx, zone.ty) < 150) {
         flashHint(g, `📍 已经在${zone.name}附近啦`, 1.6);
         return false;
@@ -510,12 +394,15 @@ function teleportTo(g, zone) {
     g.transferT = Math.max(g.transferT || 0, 0.15); /* 落地不立刻触发脚下区域 */
     burst(g, g.px, g.py - 40, ["#ffd93d", "#7ae0d3", "#ffffff"], 26);
     floater(g, g.px, g.py - 110, `🌀 传送到${zone.name}`, "#7ae0d3");
-    flashHint(g, `🌀 已传送到${zone.name}入口`, 1.8);
+    flashHint(g, zone.locked ? `🌀 已传送到${zone.name}入口 · 🔒 未解锁能进不能用，需 ${zone.cost} 金币，站解锁牌解锁` : `🌀 已传送到${zone.name}入口`, zone.locked ? 2.6 : 1.8);
     beep(g, 784, 0.12, "triangle", 0.07);
     setTimeout(() => beep(g, 1175, 0.16, "triangle", 0.07), 90);
     return true;
 }
-/* 小地图几何:绘制与点击共用同一份,保证点哪是哪 */
+/* 小地图开关:默认收起只显示🗺️按钮,点按钮展开/收起,状态存本地设置记住 */
+let minimapOpen = false;
+try { minimapOpen = localStorage.getItem("ji-dan-da-heng-minimap") === "1"; } catch { /* 不可用时默认收起 */ }
+/* 小地图几何:绘制与点击共用同一份,保证点哪是哪;展开时在右侧按钮列下方,不挡摇杆和按钮 */
 function minimapRect(viewW) {
     const mw = Math.min(118, viewW * 0.3), mh = mw * WORLD_H / WORLD_W;
     return { mw, mh, mx: viewW - mw - 10, my: 262 };
@@ -578,7 +465,7 @@ function empPost(g, e) {
     const same = g.employees.filter((o) => o.role === e.role);
     const idx = Math.max(0, same.indexOf(e));
     const off = [[0, 0], [-58, 28], [58, 28], [-58, -34], [58, -34], [0, 58]][idx % 6];
-    /* 未解锁岗位的待命点在禁入区外侧,员工不进未解锁区 */
+    /* 未解锁岗位的待命点在区域入口外,员工不在未解锁区干活(穿行抄近路不受限) */
     const base = { collector: [430, 640], fryer: [1450, 1300], deliverer: [1760, 1340], seller: [2240, 2050], cashier: [2800, 2090],
         hatcher: g.hatchUnlocked ? [2570, 660] : [2570, 775],
         baker: g.lands.bakery ? [3700, 700] : [3050, 700],
@@ -699,9 +586,9 @@ function applySave(g, raw) {
         delete g.helperEgg; delete g.helperCash;
         delete g.cheat; delete g.infCoins; delete g.free; delete g.speed; /* 旧存档遗留开关字段:忽略并清理,下次存档不再写入 */
         syncEntities(g);
-        /* 旧存档若有人物/员工位置落在未解锁禁入区内,移到最近的已解锁一侧避免被困 */
-        ejectFromLocked(g, g, "px", "py", PLAYER_R);
-        for (const e of g.employees) { ejectFromLocked(g, e, "x", "y", EMP_R); e.route = []; e.routeKey = ""; }
+        /* 地图无屏蔽:人物/员工在任何区域都正常活动,只把坐标夹回世界边界内 */
+        g.px = clamp(g.px, 36, WORLD_W - 36); g.py = clamp(g.py, 36, WORLD_H - 36);
+        for (const e of g.employees) { e.x = clamp(e.x, 36, WORLD_W - 36); e.y = clamp(e.y, 36, WORLD_H - 36); e.route = []; e.routeKey = ""; }
     }
     catch { /* keep fresh */ }
 }
@@ -734,12 +621,12 @@ function celebrateUnlock(g, z, title, effect) {
         burst(g, fx, fy, ["#ffd93d", "#ff8fab", "#95d5b2", "#fff"], 16);
     floater(g, cx, cy - 150, title, "#ffd93d");
     floater(g, cx, cy - 108, effect, "#ffffff");
-    floater(g, cx, cy - 66, "🔓 已解锁,可以进去了!", "#95d5b2");
+    floater(g, cx, cy - 66, "🔓 已解锁,功能启用!", "#95d5b2");
 }
 function unlockHatch(g) {
     if (g.hatchUnlocked) return;
     g.hatchUnlocked = true;
-    celebrateUnlock(g, HATCH_ZONE, "孵化区 建成!", "孵小鸡长大下蛋");
+    celebrateUnlock(g, HATCH_ZONE, "孵化区 解锁!", "孵小鸡长大下蛋");
     syncEntities(g);
     beep(g, 784, 0.18, "triangle", 0.09);
     setTimeout(() => beep(g, 1047, 0.2, "triangle", 0.09), 130);
@@ -750,7 +637,7 @@ function unlockLand(g, key) {
     g.lands[key] = true;
     const l = landOf(key);
     const cx = l.x + l.w / 2, cy = l.y + l.h / 2;
-    celebrateUnlock(g, { x: l.x, y: l.y, w: l.w, h: l.h }, `${l.name} 建成!`, l.effect);
+    celebrateUnlock(g, { x: l.x, y: l.y, w: l.w, h: l.h }, `${l.name} 解锁!`, l.effect);
     if (key === "coop") {
         /* 一半母鸡搬去二号鸡舍 */
         g.hensList.forEach((h, i) => {
@@ -868,12 +755,11 @@ function addToBasket(g, item) {
     beep(g, 660 + Math.random() * 160, 0.07, "triangle", 0.05);
 }
 /* ================= 游戏逻辑 ================= */
-/* 已解锁区域之间自由穿梭、建筑不挡路;只有未解锁禁入区和地图边界挡人。
-   collide 做兜底:夹地图边界 + 若 somehow 在禁入区内则移出(正常移动走 moveWithLocked) */
+/* 全图自由行走、无任何屏蔽阻挡:区域/建筑/装饰都不挡路,未解锁区也能进。
+   collide 只做兜底:夹地图最外边界,不走出世界 */
 function collide(g) {
     g.px = clamp(g.px, 36, WORLD_W - 36);
     g.py = clamp(g.py, 36, WORLD_H - 36);
-    ejectFromLocked(g, g, "px", "py", PLAYER_R);
 }
 function taskDone(g) {
     switch (g.taskIdx) {
@@ -935,11 +821,11 @@ function update(g, dt, moveX, moveY, sprint) {
         const stepX = moveX / Math.max(1, mag) * speed * dt * Math.min(1, mag + 0.25);
         const stepY = moveY / Math.max(1, mag) * speed * dt * Math.min(1, mag + 0.25);
         const ox = g.px, oy = g.py;
-        moveWithLocked(g, g, "px", "py", stepX, stepY, PLAYER_R); /* 唯一阻挡:未解锁区边界(沿边滑动)+地图边界 */
+        moveFree(g, "px", "py", stepX, stepY); /* 全图自由行走,只夹地图最外边界 */
         if (Math.abs(moveX) > 0.15)
             g.face = moveX > 0 ? 1 : -1;
         g.moveDirX = moveX / mag; g.moveDirY = moveY / mag;
-        /* 步频按实际移动距离推进(被边界挡住时不原地踏步打滑,疾跑自动加快) */
+        /* 步频按实际移动距离推进(贴地图边界时不原地踏步打滑,疾跑自动加快) */
         g.walkPhase += Math.hypot(g.px - ox, g.py - oy) * 11 / 215;
         /* 疾跑尘土:脚后扬起小尘团,限量生成不堆粒子 */
         if (g.sprinting) {
@@ -1364,8 +1250,8 @@ function zoneHint(g, zone) {
                 if (a) {
                     const remain = a.cost - (g.paid[a.padId] ?? 0);
                     return g.coins >= remain
-                        ? `🔒 ${a.name}未解锁，不能进入 · 需 ${a.cost} 金币解锁（${a.effect}），站在边界外解锁牌上自动解锁`
-                        : `🔒 ${a.name}未解锁，不能进入 · 需 ${a.cost} 金币解锁（${a.effect}），还差 ${remain - g.coins} 金币，先去卖蛋赚钱`;
+                        ? `🔒 ${a.name}未解锁，能进不能用 · 功能未启用，需 ${a.cost} 金币解锁（${a.effect}），站在解锁牌上自动解锁`
+                        : `🔒 ${a.name}未解锁，能进不能用 · 功能未启用，需 ${a.cost} 金币解锁（${a.effect}），还差 ${remain - g.coins} 金币，先去卖蛋赚钱`;
                 }
             }
             if (zone.startsWith("pad:")) {
@@ -1571,7 +1457,7 @@ function autoTransfer(g, zone) {
                 g.paid[pad.id] = 0;
                 pad.apply(g);
                 burst(g, pad.x, pad.y - 30, ["#ffd93d", "#ff8fab", "#95d5b2", "#6ec1e4"], 30);
-                floater(g, pad.x, pad.y - 86, pad.land ? "地皮解锁!" : pad.id === "hatchUnlock" ? "孵化区建成!" : pad.id === "hire" ? "新员工入职!" : pad.id === "train" ? "培训完成!" : "升级成功!", "#ffd93d");
+                floater(g, pad.x, pad.y - 86, pad.land ? "地皮解锁!" : pad.id === "hatchUnlock" ? "孵化区解锁!" : pad.id === "hire" ? "新员工入职!" : pad.id === "train" ? "培训完成!" : "升级成功!", "#ffd93d");
                 beep(g, 880, 0.16, "triangle", 0.09);
                 setTimeout(() => beep(g, 1319, 0.2, "triangle", 0.09), 120);
                 checkTask(g);
@@ -1653,29 +1539,21 @@ function empOffset(g, e) {
     const idx = Math.max(0, same.indexOf(e));
     return [[0, 0], [-58, 28], [58, 28], [-58, -34], [58, -34], [0, 58]][idx % 6];
 }
-/* 员工移动:已解锁区内直奔目标;路线穿过未解锁禁入区时按 findPath 绕行,
-   移动本身也走 moveWithLocked 兜底,保证不进未解锁区、贴边界滑动不卡死 */
+/* 员工移动:全图无屏蔽,直线抄近路直奔目标,可穿过未解锁区/建筑/装饰,
+   只夹地图最外边界;但不在未解锁区干活(岗位与目标点都按解锁状态门控) */
 function empGo(g, e, tx, ty, dt) {
-    /* 员工基础移速 258→335(+30%),培训每级 +44(满级 511),路线直奔目标只绕未解锁区 */
+    /* 员工基础移速 335,培训每级 +44(满级 511) */
     const speed = 335 + (e.lvl - 1) * 44;
     e.moving = false;
-    const key = Math.round(tx) + "," + Math.round(ty) + "|" + lockedZones(g).map((z) => z.key).join(",");
-    if (e.routeKey !== key || !Array.isArray(e.route) || (!e.route.length && dist(e.x, e.y, tx, ty) >= 22)) {
-        e.route = findPath(g, e.x, e.y, tx, ty, EMP_R);
-        e.routeKey = key;
-    }
-    while (e.route.length > 1 && dist(e.x, e.y, e.route[0].x, e.route[0].y) < 20) e.route.shift();
-    const wp = e.route[0] || { x: tx, y: ty };
-    const d = dist(e.x, e.y, wp.x, wp.y);
+    const d = dist(e.x, e.y, tx, ty);
     if (d >= 8) {
-        const step = Math.min(speed * dt, d); /* 步长钳制到路点距离防过冲打转 */
+        const step = Math.min(speed * dt, d); /* 步长钳制到目标距离防过冲打转 */
         const ox = e.x, oy = e.y;
-        moveWithLocked(g, e, "x", "y", (wp.x - e.x) / d * step, (wp.y - e.y) / d * step, EMP_R);
+        moveFree(e, "x", "y", (tx - e.x) / d * step, (ty - e.y) / d * step);
         const moved = Math.hypot(e.x - ox, e.y - oy);
-        if (Math.abs(wp.x - ox) > 12) e.face = wp.x > ox ? 1 : -1;
+        if (Math.abs(tx - ox) > 12) e.face = tx > ox ? 1 : -1;
         e.phase += moved * 11 / 215; /* 步频按实际移动距离推进,随速度同步不打滑 */
         e.moving = moved > 0.4;
-        if (moved < step * 0.2 && d > 24) e.routeKey = ""; /* 被边界挡住则下一帧重新规划 */
     }
     return dist(e.x, e.y, tx, ty) < 22;
 }
@@ -3317,7 +3195,7 @@ const SIGNPOSTS = [
 /* ================= 视角缩放 =================
    camZoomTarget 是目标倍率，camZoom 每帧平滑跟随（见主循环），避免跳变。
    缩放只改 draw 里的相机比例：不重设画布、不改 DPR、不重建静态层，保住闪烁修复。
-   倍率单独存 localStorage，重置游戏不清视角。 */
+   倍率单独存 localStorage，下次打开恢复。 */
 const ZOOM_MIN = 0.4, ZOOM_MAX = 1.8, ZOOM_KEY = "ji-dan-da-heng-zoom";
 let camZoom = 1, camZoomTarget = 1;
 try {
@@ -3362,8 +3240,9 @@ function draw(ctx, g, viewW, viewH, dpr) {
             ctx.drawImage(tile, tx * TILE_W, PY(ty * TILE_H), TILE_W, TILE_H * SQUASH);
         }
     }
-    /* 未解锁区域:建筑地面正常建模正常色彩,仅以柔和金色虚线光圈 + 低矮花坛边区分,
-       入口木牌在实体层绘制;解锁后光圈在 unlockFx 里扩散消散 */
+    /* 未解锁区域:建筑地面正常建模正常色彩,仅以柔和金色虚线光圈 + 低矮花坛边区分
+       (光圈只是标记,不屏蔽不挡路,能自由进出),入口木牌在实体层绘制;
+       解锁后光圈在 unlockFx 里扩散消散 */
     for (const z of lockedZones(g)) {
         const cx = z.x + z.w / 2, cy = z.y + z.h / 2;
         if (!vis(cx, cy, Math.max(z.w, z.h) / 2 + 80)) continue;
@@ -3634,7 +3513,7 @@ function draw(ctx, g, viewW, viewH, dpr) {
             ell(ctx, d.x, PY(d.y) - 172, 98, 98, gl);
         });
     }
-    /* 未解锁区金色光圈/花坛边在地面层绘制(见上);已解锁区无墙无栏杆,自由穿梭 */
+    /* 未解锁区金色光圈/花坛边在地面层绘制(见上);全图无墙无栏杆无屏蔽,自由穿梭 */
     /* 鸡窝 + 蛋(两个鸡舍各一个,共享库存分半显示) */
     const drawNest = (nx, ny, items, total) => {
         if (!vis(nx, ny, 170)) return;
@@ -4171,8 +4050,8 @@ function draw(ctx, g, viewW, viewH, dpr) {
         ctx.fillStyle = ng;
         ctx.fillRect(0, 0, viewW, viewH);
     }
-    /* 小地图(右上,轻量):区域色块 + 玩家白点 + 任务红点 */
-    {
+    /* 小地图(右侧按钮列下方,轻量):默认收起不绘制不遮挡;展开时区域色块 + 玩家白点 + 任务红点 */
+    if (minimapOpen) {
         const { mw, mh, mx, my } = minimapRect(viewW); /* 避开右侧按钮列 */
         ctx.save();
         ctx.globalAlpha = 0.92;
@@ -4208,6 +4087,12 @@ function draw(ctx, g, viewW, viewH, dpr) {
         ctx.font = "900 10.5px 'PingFang SC',sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
         ctx.fillStyle = (g.teleportCd || 0) > 0 ? "rgba(255,240,200,0.55)" : "#ffe9a8";
         ctx.fillText((g.teleportCd || 0) > 0 ? `🌀 冷却 ${Math.ceil(g.teleportCd)}s` : "🌀 点区域传送", mx + mw / 2, my + mh + 11);
+        /* 关闭徽章:点右上角✕收起小地图(点击判定见 minimapHit) */
+        ctx.beginPath(); ctx.arc(mx + mw - 6, my + 6, 11, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(91,58,22,0.92)"; ctx.fill();
+        ctx.strokeStyle = "rgba(255,250,238,0.9)"; ctx.lineWidth = 1.8; ctx.stroke();
+        ctx.fillStyle = "#fff3d6"; ctx.font = "900 12px sans-serif";
+        ctx.fillText("✕", mx + mw - 6, my + 6.5);
         ctx.textBaseline = "alphabetic";
         ctx.restore();
     }
@@ -4231,8 +4116,8 @@ var canvas = document.getElementById("cv");
 var ctx = canvas.getContext("2d", { alpha: false });
 var el = {};
 ["hudCoins","hudBasket","hudHens","hudComm","hudSold","hudEmp","hudTask","hudEvent","hint","hintText",
- "btnMute","btnHelp","btnReset","helpOverlay","resetOverlay","btnHelpClose",
- "btnResetCancel","btnResetConfirm","joy","joyKnob","empOverlay","empHead","empList","btnEmpClose",
+ "btnMute","btnHelp","btnMap","helpOverlay","btnHelpClose",
+ "joy","joyKnob","empOverlay","empHead","empList","btnEmpClose",
  "btnZoomIn","btnZoomOut","zoomTip"].forEach(function (id) { el[id] = document.getElementById(id); });
 var gameEl = document.getElementById("game");
 
@@ -4345,11 +4230,13 @@ el.zoomTip.textContent = Math.round(camZoomTarget * 100) + "%";
 var lastTap = null;
 var minimapTap = null; /* 点小地图传送:按下记位置,抬起时确认为轻点才传送,不误触拖动 */
 function minimapHit(e) {
+  if (!minimapOpen) return null; /* 收起时不遮挡画面、不误触传送,拖动移动照常 */
   var rect = canvas.getBoundingClientRect();
   var x = e.clientX - rect.left, y = e.clientY - rect.top;
   var mm = minimapRect(rect.width);
   if (x < mm.mx - 6 || x > mm.mx + mm.mw + 6 || y < mm.my - 6 || y > mm.my + mm.mh + 20) return null;
-  return { x: x, y: y, mm: mm };
+  var close = Math.hypot(x - (mm.mx + mm.mw - 6), y - (mm.my + 6)) < 17; /* 右上角✕关闭徽章 */
+  return { x: x, y: y, mm: mm, close: close };
 }
 canvas.addEventListener("dblclick", function (e) { e.preventDefault(); if (!minimapHit(e)) setZoom(1); });
 canvas.addEventListener("pointerdown", function (e) {
@@ -4380,7 +4267,9 @@ function endDrag(e) {
     var stillTap = Math.hypot(e.clientX - tap.sx, e.clientY - tap.sy) < 14;
     if (e.type === "pointerup" && quickTap && stillTap && !pinch) {
       var hit = minimapHit(e);
-      if (hit) {
+      if (hit && hit.close) {
+        setMinimapOpen(false); /* 点✕收起,不传送 */
+      } else if (hit) {
         var wx = (hit.x - hit.mm.mx) / hit.mm.mw * WORLD_W;
         var wy = (hit.y - hit.mm.my) / hit.mm.mh * WORLD_H;
         var zone = teleportZones(game).find(function (z) { return wx >= z.x && wx <= z.x + z.w && wy >= z.y && wy <= z.y + z.h; });
@@ -4438,6 +4327,16 @@ el.btnMute.addEventListener("click", function () {
   ensureAudio(); game.muted = !game.muted; syncMuteBtn(); saveNow();
 });
 el.btnHelp.addEventListener("click", function () { el.helpOverlay.classList.add("show"); });
+/* 小地图开关按钮:点开/点关,状态记住;收起时清掉未完成的传送轻点 */
+function setMinimapOpen(open) {
+  minimapOpen = !!open;
+  try { localStorage.setItem("ji-dan-da-heng-minimap", minimapOpen ? "1" : "0"); } catch (e) { /* 忽略 */ }
+  el.btnMap.setAttribute("aria-expanded", minimapOpen ? "true" : "false");
+  el.btnMap.setAttribute("aria-label", minimapOpen ? "关闭小地图" : "打开小地图");
+  if (!minimapOpen) minimapTap = null;
+}
+el.btnMap.addEventListener("click", function () { ensureAudio(); setMinimapOpen(!minimapOpen); beep(game, minimapOpen ? 880 : 587, 0.08, "triangle", 0.05); });
+setMinimapOpen(minimapOpen); /* 按记住的状态初始化按钮高亮/aria */
 el.btnHelpClose.addEventListener("click", function () { el.helpOverlay.classList.remove("show"); ensureAudio(); });
 el.helpOverlay.addEventListener("click", function (e) { if (e.target === el.helpOverlay) el.helpOverlay.classList.remove("show"); });
 /* ---- 员工面板 ---- */
@@ -4500,14 +4399,6 @@ el.empList.addEventListener("click", function (ev) {
     }
   }
   saveNow(); renderEmpPanel();
-});
-el.btnReset.addEventListener("click", function () { el.resetOverlay.classList.add("show"); });
-el.btnResetCancel.addEventListener("click", function () { el.resetOverlay.classList.remove("show"); });
-el.btnResetConfirm.addEventListener("click", function () {
-  game = freshGame();
-  try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* 忽略 */ }
-  saveNow(); syncMuteBtn(); syncHud();
-  el.resetOverlay.classList.remove("show");
 });
 syncMuteBtn();
 
