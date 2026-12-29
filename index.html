@@ -336,6 +336,24 @@
   .emp-roles button.on { border-color: #5d9448; background: #dcebc6; box-shadow: 0 2px 0 rgba(70,140,60,.55); }
   .emp-roles button:disabled { opacity: .45; cursor: default; }
   .emp-empty { text-align: center; font-size: 15px; font-weight: 700; color: #8a6a35; padding: 18px 6px; line-height: 1.7; }
+  /* 随机福利广告弹窗:挥手员工 / 闪电移速,大图标 + 说明 + 模拟广告进度 */
+  .ad-dialog { max-width: 400px; text-align: center; }
+  .ad-dialog .settings-head { text-align: left; }
+  .ad-badge {
+    width: 92px; height: 92px; margin: 14px auto 4px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 48px; line-height: 1;
+    background: radial-gradient(circle at 35% 30%, #fff3b0, #f6c453 70%);
+    border: 3.5px solid #b57e1e; box-shadow: 0 4px 0 rgba(160,105,10,.55), 0 12px 24px rgba(60,35,5,.3);
+  }
+  .ad-dialog p { text-align: center; }
+  .ad-progress {
+    display: none; height: 16px; margin: 16px 2px 0; border-radius: 999px; overflow: hidden;
+    background: #eee4cd; border: 2.5px solid #d8cbb0;
+  }
+  .ad-progress.show { display: block; }
+  .ad-progress-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #f0b23e, #6aa84f); transition: width .05s linear; }
+  .ad-count { min-height: 24px; font-weight: 800; color: #8a6a35; }
+  .ad-dialog .primary:disabled, .ad-dialog .secondary:disabled { opacity: .55; cursor: default; }
   /* 设置面板:声音设置 + 玩法介绍都在齿轮⚙️里,整面板可滚动 */
   .dialog { touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
   .settings-dialog { max-width: 480px; }
@@ -1011,6 +1029,7 @@
         <li>生鸡蛋 2 金币、煎蛋 6 金币、完美煎蛋 15 金币。扩建到早餐摊后生鸡蛋也能直接卖。</li>
         <li><b>东边商业带</b>（盈利破万扩图后紧贴核心区出现；未解锁时金色光圈围着、能进不能用，站解锁牌够钱自动解锁）：<b>烘焙坊</b> 3000——生鸡蛋烤成蛋糕（约 9 秒），蛋糕卖 18 金币（煎蛋 3 倍），金蛋糕 150；走进烘焙区自动放蛋、去取蛋糕台取蛋糕、上柜台卖。<b>夜市小吃街</b> 5000——每 3 分钟开 60 秒夜市（傍晚色调、灯串亮起、顶部倒计时），夜市期间顾客明显增多、售价 +50%；平时夜市柜台也能正常卖煎蛋和蛋糕。<b>批发订单站</b> 8000——随机大额订单（生鸡蛋/煎蛋/蛋糕，限时 2 分钟），走进交付区自动交付背筐和库存里的货，完成有大额奖励+时间奖金，超时自动刷新不惩罚。</li>
         <li><b>VIP 顾客</b>偶尔出现（金色衣服+皇冠）：买得更多、优先买蛋糕等贵货，还额外给 50% 小费。扩图后新员工岗位：🎂烘焙员、📦订单员，解锁对应地皮后在员工面板可选；前期员工面板只显示核心岗位。</li>
+        <li><b>随机福利</b>：地图上会随机出现<b>挥手员工</b>（头顶气泡「体验员工」）和发光的<b>闪电标</b>，各停留约 45 秒。点挥手员工看广告，可免费体验一名随机岗位、随机等级（1–3 级）的员工 3 分钟——不占员工名额、不发工资，到期自动离开；点闪电标看广告，移速 +50% 体验 3 分钟，可与签到/转盘移速叠加。弹窗可以关掉不看，关掉后员工/闪电标还在地图上，消失前都能再点。</li>
         <li><b>每日签到</b>（首页入口，红点提示可签）：连续 7 天一轮，第 1-6 天金币/双倍收益/移速+30%，第 7 天大奖<b>节日农夫皮肤</b>；每天只能签 1 次（按本机日期记录防重复领），<b>断签重置回第 1 天、不补签</b>，领完一轮下一轮重新开始。</li>
         <li><b>金币转盘</b>（首页入口）：200 金币转 1 次，概率在转盘面板明示（谢谢参与 20%、金币 100/300/800、双倍收益、移速、皮肤碎片、随机皮肤 1%），奖品都是游戏内道具、无现金无实物，转动停格后发奖。</li>
         <li><b>皮肤</b>：默认农夫、金色大亨、厨师、太空人、节日农夫共 5 款，签到/转盘/碎片兑换（5 碎片换 1 款）获得；在首页皮肤衣柜或设置里换装，游戏里人物立刻变装，存档记住已拥有和当前皮肤。</li>
@@ -1037,6 +1056,21 @@
       <div class="emp-head" id="empHead"></div>
       <div class="emp-list" id="empList"></div>
       <button type="button" class="primary" id="btnEmpClose">关闭面板</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="adOverlay" role="dialog" aria-modal="true" aria-label="随机福利">
+    <div class="dialog ad-dialog">
+      <div class="settings-head">
+        <h2 id="adTitle">随机福利</h2>
+        <button type="button" class="settings-x" id="btnAdX" aria-label="关闭，不看广告">✕</button>
+      </div>
+      <div class="ad-badge" id="adBadge" aria-hidden="true">👋</div>
+      <p id="adBody"></p>
+      <div class="ad-progress" id="adProgress" aria-hidden="true"><div class="ad-progress-fill" id="adProgressFill"></div></div>
+      <p class="ad-count" id="adCount" role="status"></p>
+      <button type="button" class="primary" id="btnAdWatch">📺 看广告免费获得</button>
+      <button type="button" class="secondary" id="btnAdClose">先不看，关闭</button>
     </div>
   </div>
 
@@ -1761,7 +1795,9 @@ const EMP_CAPS = [0, 5, 8, 12, 18, 35]; /* 按等级 1-5 的背筐容量 */
 const empCap = (e) => EMP_CAPS[e.lvl] ?? 35;
 const empWage = (e, g) => Math.round(5 * e.lvl * (g && g.lands && g.lands.dorm ? 0.8 : 1)); /* 宿舍:工资-20% */
 const empMax = (g) => Math.min(8, 1 + g.commercialLvl + (g.lands && g.lands.dorm ? 2 : 0)); /* 宿舍:上限+2 */
-const hireCost = (g) => Math.round(200 * Math.pow(1.8, g.employees.length));
+const empCount = (g) => g.employees.filter((e) => !e.trial).length; /* 正式员工数:体验员工不占名额、不计招聘价 */
+const trialEmp = (g) => g.employees.find((e) => e.trial) || null;
+const hireCost = (g) => Math.round(200 * Math.pow(1.8, empCount(g)));
 const trainCost = (e) => e.lvl >= 5 ? null : Math.round(120 * Math.pow(1.8, e.lvl - 1));
 const roleBonus = (g, role) => g.employees.reduce((s, e) => s + (e.role === role && !e.unpaid && e.state === "work" ? e.lvl : 0), 0);
 function makeEmployee(g, role, lvl, x, y, entering) {
@@ -1781,6 +1817,148 @@ function empPost(g, e) {
         baker: g.lands.bakery ? [2200, 380] : mapExpanded(g) ? [2200, 416] : [620, 540],
         orderer: g.lands.order ? [2200, 1290] : mapExpanded(g) ? [2200, 1420] : [620, 540] }[e.role];
     return { x: base[0] + off[0], y: base[1] + off[1] };
+}
+/* ================= 随机福利:挥手员工 + 闪电移速 =================
+   地图上随机刷出(玩家附近一圈,避开建筑触发圈/升级牌,保证看得见、走得到),
+   各停留 45 秒、同时最多 1 个、消失/领取后 90~150 秒再刷。
+   点击弹看广告窗(页面外壳):网页版播 3 秒模拟广告后发放,微信版接激励视频。
+   体验员工临时加入干活 3 分钟,不占名额、不发工资、不进存档,到期归还背筐物品后离开;
+   闪电移速 +50% 持续 3 分钟,与签到/转盘移速 +30% 叠乘,剩余时间进存档。 */
+const EVENT_STAY = 45, EVENT_TRIAL = 180;
+function availableRoles(g) {
+    const roles = ["collector", "fryer", "deliverer", "seller", "cashier"];
+    if (g.hatchUnlocked) roles.push("hatcher");
+    if (g.lands && g.lands.bakery) roles.push("baker");
+    if (g.lands && g.lands.order) roles.push("orderer");
+    return roles;
+}
+function eventSpawnPos(g) {
+    const zones = [[POS.coop.x, POS.coop.y, 135], [POS.hatch.x, POS.hatch.y, 130], [POS.rawBox.x, POS.rawBox.y, 120],
+        [POS.fryIn.x, POS.fryIn.y, 125], [POS.tray.x, POS.tray.y, 125], [POS.counter.x, POS.counter.y, 140], [POS.cashier.x, POS.cashier.y, 130]];
+    if (mapExpanded(g)) zones.push([POS.coop2.x, POS.coop2.y, 135], [POS.counter2.x, POS.counter2.y, 135],
+        [POS.bakeIn.x, POS.bakeIn.y, 130], [POS.bakeTray.x, POS.bakeTray.y, 130], [POS.night.x, POS.night.y, 140], [POS.order.x, POS.order.y, 145]);
+    for (const pad of PADS) if (padVisible(g, pad)) zones.push([pad.x, pad.y, 100]);
+    const ok = (x, y) => dist(x, y, g.px, g.py) >= 260 &&
+        zones.every((z) => dist(x, y, z[0], z[1]) >= z[2]) &&
+        (!g.waveEmp || dist(x, y, g.waveEmp.x, g.waveEmp.y) >= 230) &&
+        (!g.bolt || dist(x, y, g.bolt.x, g.bolt.y) >= 230);
+    for (let i = 0; i < 70; i++) {
+        const a = rand(0, Math.PI * 2), r = rand(300, 640); /* 玩家附近一圈:看得见、45 秒内走得到、点得到 */
+        const x = clamp(g.px + Math.cos(a) * r, 95, worldW(g) - 95);
+        const y = clamp(g.py + Math.sin(a) * r, 115, worldH(g) - 95);
+        if (ok(x, y)) return { x, y };
+    }
+    for (let y = 140; y < worldH(g) - 80; y += 130)
+        for (let x = 120; x < worldW(g) - 80; x += 130)
+            if (ok(x, y)) return { x, y };
+    return { x: POS.spawn.x, y: POS.spawn.y + 190 };
+}
+function spawnWaveEmp(g) {
+    if (g.waveEmp) return null;
+    const roles = availableRoles(g);
+    const role = roles[Math.floor(Math.random() * roles.length)];
+    const lvl = 1 + Math.floor(Math.random() * 3); /* 随机等级 1~3 */
+    const pos = eventSpawnPos(g);
+    g.waveEmp = { x: pos.x, y: pos.y, role, lvl, name: EMP_NAMES[Math.floor(Math.random() * EMP_NAMES.length)],
+        face: pos.x >= g.px ? -1 : 1, phase: rand(0, 6), t: EVENT_STAY, claimed: false };
+    flashHint(g, `👋 ${g.waveEmp.name}（${EMP_ROLES[role].name} Lv.${lvl}）在地图上挥手，点他看广告免费体验 3 分钟！`, 4);
+    beep(g, 1175, 0.14, "triangle", 0.08);
+    setTimeout(() => beep(g, 1568, 0.16, "triangle", 0.08), 120);
+    return g.waveEmp;
+}
+function spawnBolt(g) {
+    if (g.bolt) return null;
+    const pos = eventSpawnPos(g);
+    g.bolt = { x: pos.x, y: pos.y, t: EVENT_STAY, claimed: false };
+    flashHint(g, "⚡ 地图上出现了闪电标，点它看广告得移速 +50% 体验 3 分钟！", 4);
+    beep(g, 1568, 0.12, "square", 0.05);
+    setTimeout(() => beep(g, 2093, 0.14, "square", 0.05), 100);
+    return g.bolt;
+}
+/* 发放体验员工:防重复领取(claimed + 立刻移除挥手事件),临时加入不占名额 */
+function claimWaveEmp(g) {
+    const w = g.waveEmp;
+    if (!w || w.claimed) return null;
+    w.claimed = true;
+    g.waveEmp = null;
+    g.waveT = rand(90, 150);
+    const e = makeEmployee(g, w.role, w.lvl, w.x, w.y, false);
+    e.name = w.name;
+    e.trial = true; e.trialT = EVENT_TRIAL;
+    e.bubble = "体验上岗，老板好！"; e.bubbleT = 2.8;
+    g.employees.push(e);
+    burst(g, e.x, e.y - 60, ["#f6c453", "#a8cfa0", "#ffffff"], 30);
+    floater(g, e.x, e.y - 130, `${e.name}·${EMP_ROLES[e.role].name} Lv.${e.lvl} 体验 3 分钟!`, "#f6c453");
+    flashHint(g, `体验员工 ${e.name} 上岗 3 分钟（不占名额、不发工资），顶部有倒计时`, 3.4);
+    beep(g, 1047, 0.16, "triangle", 0.09);
+    setTimeout(() => beep(g, 1568, 0.2, "triangle", 0.09), 130);
+    return e;
+}
+/* 发放闪电移速:防重复领取,已在加速时刷新为 3 分钟 */
+function claimBolt(g) {
+    const b = g.bolt;
+    if (!b || b.claimed) return false;
+    b.claimed = true;
+    g.bolt = null;
+    g.boltSpawnT = rand(90, 150);
+    g.boltT = Math.max(g.boltT || 0, EVENT_TRIAL);
+    burst(g, g.px, g.py - 60, ["#ffd93d", "#fff3b0", "#ffffff"], 30);
+    floater(g, g.px, g.py - 130, "⚡ 移速 +50% · 3 分钟!", "#ffd93d");
+    flashHint(g, "闪电移速 +50% 生效 3 分钟，顶部有倒计时", 3);
+    beep(g, 1319, 0.14, "square", 0.06);
+    setTimeout(() => beep(g, 1976, 0.18, "square", 0.06), 110);
+    return true;
+}
+function updateRandomEvents(g, dt) {
+    /* 闪电移速到期恢复(与签到/转盘移速分开计时、叠乘生效) */
+    if ((g.boltT || 0) > 0) {
+        g.boltT -= dt;
+        if (g.boltT <= 0) {
+            g.boltT = 0;
+            flashHint(g, "⚡ 闪电移速体验结束", 2.4);
+            floater(g, g.px, g.py - 104, "闪电移速结束", "#ffd93d");
+        }
+    }
+    /* 体验员工到期离开:先把背筐物品归还,在途物品没到手时稍等,不丢货 */
+    for (let i = g.employees.length - 1; i >= 0; i--) {
+        const e = g.employees[i];
+        if (!e.trial) continue;
+        e.trialT -= dt;
+        if (e.trialT <= 0 && !(e.pending > 0)) {
+            returnCarry(g, e);
+            g.employees.splice(i, 1);
+            burst(g, e.x, e.y - 50, ["#ffffff", "#f6c453"], 18);
+            floater(g, e.x, e.y - 120, `${e.name} 体验结束，离开啦`, "#ffffff");
+            flashHint(g, `体验员工 ${e.name} 的 3 分钟到了，已离开农场`, 2.8);
+            beep(g, 784, 0.14, "triangle", 0.07);
+        }
+    }
+    /* 广告弹窗打开/播放中:事件停留计时暂停,不会在看广告时消失;关窗后继续倒计时 */
+    if (g.adPopup) return;
+    if (g.waveEmp) {
+        g.waveEmp.t -= dt;
+        g.waveEmp.phase += dt;
+        g.waveEmp.face = g.px >= g.waveEmp.x ? 1 : -1; /* 朝着玩家挥手 */
+        if (g.waveEmp.t <= 0) {
+            floater(g, g.waveEmp.x, g.waveEmp.y - 120, "体验员工离开了…", "#ffffff");
+            g.waveEmp = null;
+            g.waveT = rand(90, 150);
+        }
+    } else {
+        g.waveT = (g.waveT ?? rand(90, 150)) - dt;
+        if (g.waveT <= 0) spawnWaveEmp(g);
+    }
+    if (g.bolt) {
+        g.bolt.t -= dt;
+        if (g.bolt.t <= 0) {
+            floater(g, g.bolt.x, g.bolt.y - 90, "闪电标消失了…", "#ffd93d");
+            g.bolt = null;
+            g.boltSpawnT = rand(90, 150);
+        }
+    } else {
+        g.boltSpawnT = (g.boltSpawnT ?? rand(90, 150)) - dt;
+        if (g.boltSpawnT <= 0) spawnBolt(g);
+    }
 }
 const cap = (g) => BASKET_CAPS[g.basketLvl] ?? 100;
 const nestCap = (g) => 10 + g.coopLvl * 8 + (g.lands && g.lands.coop ? 20 : 0) + (g.henBonus || 0) * 2;
@@ -1823,6 +2001,8 @@ function freshGame() {
         transferT: 0, customerT: 3, unlockFx: [], collectStreak: 0, time: 0, activeZone: "", hint: "", camX: POS.spawn.x, camY: POS.spawn.y, coinPop: 0,
         pendingBasket: 0, started: false, sprinting: false, moveDirX: 1, moveDirY: 0, dustT: 0,
         teleportCd: 0, teleportFx: [], flashHint: "", flashHintT: 0, pendingRawBox: 0, pendingTray: 0, autoFryT: 0,
+        /* 随机福利:首次较快刷出让玩家认识,之后每 90~150 秒一个;闪电移速剩余进存档 */
+        waveEmp: null, waveT: rand(22, 35), bolt: null, boltSpawnT: rand(48, 68), boltT: 0, adPopup: null,
     };
     syncEntities(g);
     return g;
@@ -1844,9 +2024,9 @@ function syncEntities(g) {
         g.ovens.push({ item: null, t: 0, dur: 9, reserved: false });
 }
 function serialize(g) {
-    const { coins, basketLvl, shoeLvl, coopLvl, hatchUnlocked, hatchLvl, fryLvl, commercialLvl, hens, goldenHens, henBonus, lands, taskIdx, guideSkipped, guideRewardClaimed, guideRewardPending, doubleT, totalCollected, totalFried, totalSold, totalMoneyCollected, totalHatched, muted, volume, basket, nest, tray, counter, moneyPile, paid, wageT, totalWages, rawBuffer, empPanelUsed, empSeq, totalCakes, totalOrders, cakeTray, order, orderT, nightOn, nightT, daily, achClaimed, totalEarned, mapExpanded, mapExpandPending, skin, skinsOwned, skinShards, signLast, signStreak, wheelSpins, speedT } = g;
-    const employees = g.employees.map((e) => ({ name: e.name, role: e.role, lvl: e.lvl, x: Math.round(e.x), y: Math.round(e.y), carry: e.carry, unpaid: e.unpaid }));
-    return JSON.stringify({ mapV2: 5, /* 5=无空地网格坐标(核心1280x960/大图2560x1480) */ guideV: 2, coins, basketLvl, shoeLvl, coopLvl, hatchUnlocked, hatchLvl, fryLvl, commercialLvl, hens, goldenHens, henBonus: henBonus || 0, lands, taskIdx, guideSkipped: !!guideSkipped, guideRewardClaimed: !!guideRewardClaimed, guideRewardPending: !!guideRewardPending, doubleT: Math.max(0, Math.round(doubleT || 0)), totalCollected, totalFried, totalSold, totalMoneyCollected, totalHatched, muted, volume: clamp(Number.isFinite(volume) ? volume : 0.9, 0, 1), basket, nest, tray, counter, moneyPile, paid, employees, wageT, totalWages, rawBuffer, empPanelUsed, empSeq, totalCakes: totalCakes || 0, totalOrders: totalOrders || 0, cakeTray: cakeTray || [], order: order || null, orderT: orderT ?? 5, nightOn: !!nightOn, nightT: nightT ?? 120, daily: daily || null, achClaimed: Array.isArray(achClaimed) ? achClaimed : [], totalEarned: totalEarned || 0, mapExpanded: !!mapExpanded, mapExpandPending: !!mapExpandPending, skin: PLAYER_SKINS[skin] ? skin : "farmer", skinsOwned: Array.isArray(skinsOwned) ? skinsOwned.filter((id) => PLAYER_SKINS[id]) : ["farmer"], skinShards: skinShards || 0, signLast: signLast || "", signStreak: signStreak || 0, wheelSpins: wheelSpins || 0, speedT: Math.max(0, Math.round(speedT || 0)) });
+    const { coins, basketLvl, shoeLvl, coopLvl, hatchUnlocked, hatchLvl, fryLvl, commercialLvl, hens, goldenHens, henBonus, lands, taskIdx, guideSkipped, guideRewardClaimed, guideRewardPending, doubleT, totalCollected, totalFried, totalSold, totalMoneyCollected, totalHatched, muted, volume, basket, nest, tray, counter, moneyPile, paid, wageT, totalWages, rawBuffer, empPanelUsed, empSeq, totalCakes, totalOrders, cakeTray, order, orderT, nightOn, nightT, daily, achClaimed, totalEarned, mapExpanded, mapExpandPending, skin, skinsOwned, skinShards, signLast, signStreak, wheelSpins, speedT, boltT } = g;
+    const employees = g.employees.filter((e) => !e.trial).map((e) => ({ name: e.name, role: e.role, lvl: e.lvl, x: Math.round(e.x), y: Math.round(e.y), carry: e.carry, unpaid: e.unpaid })); /* 体验员工不进存档,刷新不白嫖成正式工 */
+    return JSON.stringify({ mapV2: 5, /* 5=无空地网格坐标(核心1280x960/大图2560x1480) */ guideV: 2, coins, basketLvl, shoeLvl, coopLvl, hatchUnlocked, hatchLvl, fryLvl, commercialLvl, hens, goldenHens, henBonus: henBonus || 0, lands, taskIdx, guideSkipped: !!guideSkipped, guideRewardClaimed: !!guideRewardClaimed, guideRewardPending: !!guideRewardPending, doubleT: Math.max(0, Math.round(doubleT || 0)), totalCollected, totalFried, totalSold, totalMoneyCollected, totalHatched, muted, volume: clamp(Number.isFinite(volume) ? volume : 0.9, 0, 1), basket, nest, tray, counter, moneyPile, paid, employees, wageT, totalWages, rawBuffer, empPanelUsed, empSeq, totalCakes: totalCakes || 0, totalOrders: totalOrders || 0, cakeTray: cakeTray || [], order: order || null, orderT: orderT ?? 5, nightOn: !!nightOn, nightT: nightT ?? 120, daily: daily || null, achClaimed: Array.isArray(achClaimed) ? achClaimed : [], totalEarned: totalEarned || 0, mapExpanded: !!mapExpanded, mapExpandPending: !!mapExpandPending, skin: PLAYER_SKINS[skin] ? skin : "farmer", skinsOwned: Array.isArray(skinsOwned) ? skinsOwned.filter((id) => PLAYER_SKINS[id]) : ["farmer"], skinShards: skinShards || 0, signLast: signLast || "", signStreak: signStreak || 0, wheelSpins: wheelSpins || 0, speedT: Math.max(0, Math.round(speedT || 0)), boltT: Math.max(0, Math.round(boltT || 0)) });
 }
 function applySave(g, raw) {
     try {
@@ -1880,6 +2060,9 @@ function applySave(g, raw) {
         g.signStreak = Number.isFinite(g.signStreak) ? clamp(Math.floor(g.signStreak), 0, 7) : 0;
         g.wheelSpins = Number.isFinite(g.wheelSpins) ? Math.max(0, Math.floor(g.wheelSpins)) : 0;
         g.speedT = Number.isFinite(g.speedT) ? clamp(g.speedT, 0, 3600) : 0;
+        g.boltT = Number.isFinite(g.boltT) ? clamp(g.boltT, 0, EVENT_TRIAL) : 0;
+        g.waveEmp = null; g.bolt = null; g.adPopup = null; /* 地图事件不跨刷新保留,重新计时刷出 */
+        g.waveT = rand(22, 35); g.boltSpawnT = rand(48, 68);
         if (g.taskIdx === 10 && !LANDS.some((l) => g.lands[l.key])) { /* 旧存档自由任务 -> 地皮任务 */ }
         /* 旧版任务链 7=扩建商业、8=雇员工,新版互换:按已完成情况迁移 taskIdx,
            已雇员工的跳到扩建步,已扩建未雇的回到雇员工步,两步都完成的进进阶目标 */
@@ -1956,8 +2139,8 @@ const PADS = [
     { id: "fry", x: 1700, y: 1165, icon: "🍳", label: (g) => g.fryLvl >= 5 ? "煎蛋区已满级" : `煎蛋区 Lv.${g.fryLvl}/5 多一口锅·煎更快`, cost: (g) => g.fryLvl >= 5 ? null : Math.round(70 * Math.pow(1.8, g.fryLvl)), apply: (g) => { g.fryLvl++; syncEntities(g); } },
     { id: "hatchUp", x: 1420, y: 1270, icon: "🥚", label: (g) => !g.hatchUnlocked ? "先解锁孵化区" : g.hatchLvl >= 4 ? "孵化区已满级" : `孵化区 Lv.${g.hatchLvl}/4`, cost: (g) => !g.hatchUnlocked || g.hatchLvl >= 4 ? null : Math.round(80 * Math.pow(1.8, g.hatchLvl)), apply: (g) => { g.hatchLvl++; syncEntities(g); } },
     { id: "commercial", x: 1700, y: 1270, icon: "🏪", label: (g) => g.commercialLvl >= 5 ? "已是鸡蛋大亨" : `商业 Lv.${g.commercialLvl}/5→${COMM_NAMES[g.commercialLvl + 1]}`, cost: (g) => g.commercialLvl >= 5 ? null : (COMM_COSTS[g.commercialLvl + 1] ?? null), apply: (g) => { g.commercialLvl++; } },
-    { id: "hire", x: 1420, y: 1375, icon: "👥", label: (g) => g.employees.length >= empMax(g) ? "员工满了，扩建/建宿舍" : `招聘员工 ${g.employees.length}/${empMax(g)}`, cost: (g) => g.employees.length >= empMax(g) ? null : hireCost(g), apply: (g) => hireEmployee(g) },
-    { id: "train", x: 1700, y: 1375, icon: "🎓", label: (g) => { const t = trainTarget(g); return !g.employees.length ? "先雇员工再培训" : t ? `培训${t.name} Lv.${t.lvl}/5→${t.lvl + 1}` : "员工已满级"; }, cost: (g) => { const t = trainTarget(g); return t ? trainCost(t) : null; }, apply: (g) => { const t = trainTarget(g); if (t) levelUpEmployee(g, t); } },
+    { id: "hire", x: 1420, y: 1375, icon: "👥", label: (g) => empCount(g) >= empMax(g) ? "员工满了，扩建/建宿舍" : `招聘员工 ${empCount(g)}/${empMax(g)}`, cost: (g) => empCount(g) >= empMax(g) ? null : hireCost(g), apply: (g) => hireEmployee(g) },
+    { id: "train", x: 1700, y: 1375, icon: "🎓", label: (g) => { const t = trainTarget(g); return !empCount(g) ? "先雇员工再培训" : t ? `培训${t.name} Lv.${t.lvl}/5→${t.lvl + 1}` : "员工已满级"; }, cost: (g) => { const t = trainTarget(g); return t ? trainCost(t) : null; }, apply: (g) => { const t = trainTarget(g); if (t) levelUpEmployee(g, t); } },
     { id: "hatchUnlock", x: POS.hatchPad.x, y: POS.hatchPad.y, icon: "🔓", label: (g) => g.hatchUnlocked ? "" : "解锁孵化区", cost: (g) => g.hatchUnlocked ? null : 100, apply: (g) => unlockHatch(g) },
     ...LANDS.map((l) => ({
         id: "land:" + l.key, x: l.padX, y: l.padY, icon: "🏞️", land: l.key,
@@ -2013,15 +2196,15 @@ function upgradeInfo(g, pad) {
             else info.next = `<b>${COMM_NAMES[g.commercialLvl + 1]}</b> · 售价 <b>×${COMM_MULT[g.commercialLvl + 1]}</b> · 员工上限 <b>${Math.min(8, empMax(g) + 1)} 名</b>${g.commercialLvl === 1 ? " · 生鸡蛋也能卖" : ""}`;
             break;
         case "hire":
-            info.name = "招聘员工"; info.level = `${g.employees.length}/${empMax(g)} 名`;
-            info.cur = g.employees.length ? `已有 ${g.employees.length} 名员工在干活` : "还没有员工，自己一个人忙";
-            if (g.employees.length >= empMax(g)) locked(mapExpanded(g) ? "员工满了，扩建商业或解锁员工宿舍增加上限" : "员工满了，扩建商业增加上限（盈利破万开放大地图后还能建员工宿舍）");
+            info.name = "招聘员工"; info.level = `${empCount(g)}/${empMax(g)} 名`;
+            info.cur = empCount(g) ? `已有 ${empCount(g)} 名员工在干活` : "还没有员工，自己一个人忙";
+            if (empCount(g) >= empMax(g)) locked(mapExpanded(g) ? "员工满了，扩建商业或解锁员工宿舍增加上限" : "员工满了，扩建商业增加上限（盈利破万开放大地图后还能建员工宿舍）");
             else info.next = `<b>新员工入职</b>（自动安排岗位，顶部「员工」面板可切换）`;
             break;
         case "train": {
             const t = trainTarget(g);
             info.name = "培训员工";
-            if (!g.employees.length) { info.level = "无员工"; info.cur = "先招聘一名员工"; locked("先在上面招聘员工再培训"); }
+            if (!empCount(g)) { info.level = "无员工"; info.cur = "先招聘一名员工"; locked("先在上面招聘员工再培训"); }
             else if (!t) { info.level = "全员 Lv.5"; info.cur = "所有员工都已满级"; maxed(); }
             else {
                 info.level = `${t.name} Lv.${t.lvl}/5`;
@@ -2063,10 +2246,10 @@ const DAILY_POOL = [
     { id: "hatch", icon: "🐣", stat: "totalHatched", text: (t) => `孵出 ${t} 只小鸡`, target: () => 2, reward: () => 60, available: (g) => g.hatchUnlocked },
     { id: "cake", icon: "🎂", stat: "totalCakes", text: (t) => `烤 ${t} 个蛋糕`, target: (sc) => Math.max(2, Math.round(3 * sc)), reward: (t) => t * 20, available: (g) => !!g.lands.bakery },
     { id: "order", icon: "📦", stat: "totalOrders", text: () => "完成 1 单批发订单", target: () => 1, reward: () => 150, available: (g) => !!g.lands.order },
-    { id: "hire", icon: "👥", stat: "employees", text: () => "招聘 1 名新员工", target: () => 1, reward: () => 80, available: (g) => g.employees.length < empMax(g) },
+    { id: "hire", icon: "👥", stat: "employees", text: () => "招聘 1 名新员工", target: () => 1, reward: () => 80, available: (g) => empCount(g) < empMax(g) },
 ];
 const dailyDef = (id) => DAILY_POOL.find((d) => d.id === id);
-const statValue = (g, stat) => stat === "employees" ? g.employees.length : (g[stat] || 0);
+const statValue = (g, stat) => stat === "employees" ? empCount(g) : (g[stat] || 0);
 function todayStr() {
     const d = new Date();
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -2121,9 +2304,9 @@ const ACHIEVEMENTS = [
     { id: "coins10000", icon: "💰", name: "富甲一方", desc: "累计盈利 10000 金币，开放大地图", target: 10000, value: (g) => g.totalEarned || 0, reward: 500 },
     { id: "hens10", icon: "🐔", name: "鸡群壮大", desc: "母鸡达到 10 只", target: 10, value: (g) => g.hens, reward: 120 },
     { id: "hens25", icon: "🐓", name: "养鸡大户", desc: "母鸡达到 25 只", target: 25, value: (g) => g.hens, reward: 400 },
-    { id: "emp1", icon: "👥", name: "第一名员工", desc: "招聘 1 名员工", target: 1, value: (g) => g.employees.length, reward: 60 },
-    { id: "emp4", icon: "🧑‍🤝‍🧑", name: "团队成型", desc: "员工达到 4 名", target: 4, value: (g) => g.employees.length, reward: 250 },
-    { id: "emp8", icon: "🏆", name: "满编团队", desc: "员工达到 8 名", target: 8, value: (g) => g.employees.length, reward: 800 },
+    { id: "emp1", icon: "👥", name: "第一名员工", desc: "招聘 1 名员工", target: 1, value: (g) => empCount(g), reward: 60 },
+    { id: "emp4", icon: "🧑‍🤝‍🧑", name: "团队成型", desc: "员工达到 4 名", target: 4, value: (g) => empCount(g), reward: 250 },
+    { id: "emp8", icon: "🏆", name: "满编团队", desc: "员工达到 8 名", target: 8, value: (g) => empCount(g), reward: 800 },
     { id: "hatch", icon: "🐣", name: "孵化起步", desc: "解锁孵化区", target: 1, value: (g) => g.hatchUnlocked ? 1 : 0, reward: 50 },
     { id: "golden", icon: "🌟", name: "金母鸡", desc: "拥有一只金母鸡", target: 1, value: (g) => g.goldenHens, reward: 200 },
     { id: "lands1", icon: "🏞️", name: "开疆拓土", desc: "解锁任意一块地皮", target: 1, value: (g) => LANDS.filter((l) => g.lands[l.key]).length, reward: 100 },
@@ -2314,7 +2497,7 @@ function taskDone(g) {
         case 4: return g.basketLvl >= 1;
         case 5: return g.hatchUnlocked;
         case 6: return g.totalHatched >= 1;
-        case 7: return g.employees.length >= 1;
+        case 7: return empCount(g) >= 1; /* 体验员工不算完成雇员工引导 */
         case 8: return g.commercialLvl >= 2;
         case 9: return g.empPanelUsed;
         case 10: return mapExpanded(g) && LANDS.some((l) => g.lands[l.key]);
@@ -2462,7 +2645,7 @@ function update(g, dt, moveX, moveY, sprint) {
     const mag = Math.hypot(moveX, moveY);
     g.moving = mag > 0.12;
     g.sprinting = !!sprint && g.moving;
-    const speed = (260 + g.shoeLvl * 35) * (g.sprinting ? 1.6 : 1) * ((g.speedT || 0) > 0 ? 1.3 : 1); /* 签到/转盘移速+30% */
+    const speed = (260 + g.shoeLvl * 35) * (g.sprinting ? 1.6 : 1) * ((g.speedT || 0) > 0 ? 1.3 : 1) * ((g.boltT || 0) > 0 ? 1.5 : 1); /* 签到/转盘+30% 与闪电标+50% 叠乘 */
     if (g.moving) {
         const stepX = moveX / Math.max(1, mag) * speed * dt * Math.min(1, mag + 0.25);
         const stepY = moveY / Math.max(1, mag) * speed * dt * Math.min(1, mag + 0.25);
@@ -2762,6 +2945,8 @@ function update(g, dt, moveX, moveY, sprint) {
             if (c.y > worldH(g) - 15 || c.x > WORLD_W - 15) g.customers.splice(i, 1);
         }
     }
+    /* 随机福利:挥手员工/闪电标刷出消失、体验到期、闪电移速计时 */
+    updateRandomEvents(g, dt);
     /* 员工 */
     updateEmployees(g, dt);
     /* 自动交互：每 0.12 秒转移 1 个 */
@@ -3178,13 +3363,13 @@ function collectMoneyChunk(g, tx, ty, followPlayer) {
 function trainTarget(g) {
     let best = null;
     for (const e of g.employees)
-        if (e.lvl < 5 && (!best || e.lvl < best.lvl)) best = e;
+        if (!e.trial && e.lvl < 5 && (!best || e.lvl < best.lvl)) best = e; /* 体验员工不可培训 */
     return best;
 }
 function hireEmployee(g) {
-    if (g.employees.length >= empMax(g)) return null;
+    if (empCount(g) >= empMax(g)) return null;
     const suggest = ["collector", "deliverer", "cashier", "fryer", "seller", "hatcher", "baker", "orderer"];
-    let role = suggest[g.employees.length] ?? "collector";
+    let role = suggest[empCount(g)] ?? "collector";
     if (role === "hatcher" && !g.hatchUnlocked) role = "collector";
     if (role === "baker" && !g.lands.bakery) role = "collector";
     if (role === "orderer" && !g.lands.order) role = "deliverer";
@@ -3210,6 +3395,7 @@ function returnCarry(g, e) {
     }
 }
 function switchRole(g, e, role) {
+    if (e.trial) return; /* 体验员工岗位固定,不可切换 */
     if (!EMP_ROLES[role] || e.role === role) return;
     if (role === "hatcher" && !g.hatchUnlocked) return;
     if (role === "baker" && !g.lands.bakery) return;
@@ -3275,16 +3461,17 @@ function empLoadItem(g, e, source, sx, sy, want) {
     return true;
 }
 function updateEmployees(g, dt) {
-    /* 工资:每 60 秒发一次,不够则停工,攒够自动恢复,金币不为负 */
-    if (g.employees.length) {
+    /* 工资:每 60 秒发一次,不够则停工,攒够自动恢复,金币不为负;体验员工不发工资 */
+    const paidEmps = g.employees.filter((e) => !e.trial);
+    if (paidEmps.length) {
         g.wageT -= dt;
         if (g.wageT <= 0) {
-            const total = g.employees.reduce((s, e) => s + empWage(e, g), 0);
+            const total = paidEmps.reduce((s, e) => s + empWage(e, g), 0);
             if (g.coins >= total) {
                 g.coins -= total;
                 g.totalWages += total;
                 g.wageT = 60;
-                for (const e of g.employees) {
+                for (const e of paidEmps) {
                     const wasUnpaid = e.unpaid;
                     e.unpaid = false;
                     fly(g, "coin", g.px, g.py - 40, e.x, e.y - 44, () => floater(g, e.x, e.y - 92, `-工资 ${empWage(e, g)}`, "#f6c453"), undefined, empWage(e, g));
@@ -3293,7 +3480,7 @@ function updateEmployees(g, dt) {
                 beep(g, 1047, 0.12, "square", 0.04);
             } else {
                 g.wageT = 2;
-                for (const e of g.employees) {
+                for (const e of paidEmps) {
                     if (!e.unpaid) { e.unpaid = true; e.route = []; e.routeKey = ""; }
                     e.bubble = "没工资…"; e.bubbleT = 2.2;
                 }
@@ -5118,6 +5305,7 @@ function draw(ctx, g, viewW, viewH, dpr) {
     for (const c of g.chicks) shadow(c.x, c.y + 12, 17);
     for (const c of g.customers) shadow(c.x, c.y + 26, 27);
     for (const e of g.employees) shadow(e.x, e.y + 27, 28);
+    if (g.waveEmp) shadow(g.waveEmp.x, g.waveEmp.y + 27, 28);
     shadow(g.px, g.py + 28, 30);
     /* 任务指引:脚下光圈 + 红色箭头。画在地面层(实体之下),不遮挡人物和背筐;
        箭头按地面投影旋转,始终指向当前任务目标,随人物移动/目标变化实时转向 */
@@ -5605,7 +5793,7 @@ function draw(ctx, g, viewW, viewH, dpr) {
         ctx.fillStyle = "rgba(90,55,15,0.82)"; rr(ctx, POS.board.x - 118, PY(POS.board.y) - 17, 236, 34, 17); ctx.fill();
         miniIcon(ctx, "people", POS.board.x - 88, PY(POS.board.y), 28);
         ctx.fillStyle = "#ffe9a8"; ctx.font = "900 19px " + FONT_STACK; ctx.textBaseline = "middle";
-        ctx.fillText(`升级区 · 员工 ${g.employees.length}/${empMax(g)}`, POS.board.x + 16, PY(POS.board.y) + 1);
+        ctx.fillText(`升级区 · 员工 ${empCount(g)}/${empMax(g)}`, POS.board.x + 16, PY(POS.board.y) + 1);
         ctx.textBaseline = "alphabetic";
         ctx.restore();
     });
@@ -5645,6 +5833,88 @@ function draw(ctx, g, viewW, viewH, dpr) {
             }
         });
     });
+    /* 随机福利:挥手员工(金圈 + 挥手 + 气泡,点他看广告体验) */
+    if (g.waveEmp && vis(g.waveEmp.x, g.waveEmp.y, 260)) addLive(g.waveEmp.y + 28, () => {
+        const w = g.waveEmp, role = EMP_ROLES[w.role];
+        const pulse = 1 + Math.sin(g.time * 5) * 0.08;
+        ell(ctx, w.x, PY(w.y) + 26, 50 * pulse, 50 * pulse * SQUASH, "rgba(255,200,60,0.30)");
+        ctx.strokeStyle = "#f0b23e"; ctx.lineWidth = 4.5; ctx.setLineDash([13, 9]); ctx.lineDashOffset = -g.time * 26;
+        ctx.beginPath(); ctx.ellipse(w.x, PY(w.y) + 26, 50 * pulse, 50 * pulse * SQUASH, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        drawPerson(ctx, w.x, PY(w.y), {
+            shirt: role.color, face: w.face, phase: w.phase, moving: false,
+            hat: ROLE_HATS[w.role], hatColor: role.color, scale: 0.98,
+            apron: w.role === "fryer" || w.role === "seller" || w.role === "baker",
+            skin: SKINS[1],
+        });
+        /* 举高挥手:手臂左右摆 + 挥动弧线,一眼看出在招呼老板 */
+        const waveA = Math.sin(g.time * 9) * 0.45;
+        const shX = w.x + w.face * 14, shY = PY(w.y) - 20;
+        const handX = shX + w.face * (16 + Math.sin(g.time * 9) * 13), handY = shY - 44 + Math.cos(g.time * 9) * 5;
+        ctx.strokeStyle = role.color; ctx.lineWidth = 10; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(shX, shY); ctx.quadraticCurveTo(shX + w.face * 20, shY - 26, handX, handY); ctx.stroke();
+        ell(ctx, handX, handY, 7, 7, SKINS[1], "rgba(160,100,50,0.35)", 1.6);
+        ctx.strokeStyle = "rgba(240,178,62,0.85)"; ctx.lineWidth = 3.4;
+        for (const rr2 of [17, 26]) {
+            ctx.beginPath();
+            ctx.arc(handX, handY, rr2, w.face > 0 ? -1.15 + waveA * 0.4 : Math.PI - 0.55 + waveA * 0.4,
+                w.face > 0 ? -0.25 + waveA * 0.4 : Math.PI + 0.35 + waveA * 0.4);
+            ctx.stroke();
+        }
+        /* 头顶气泡:体验员工 + 岗位等级 + 剩余秒数 */
+        const remain = Math.max(0, Math.ceil(w.t));
+        const line1 = "👋 体验员工", line2 = `${w.name}·${role.name} Lv.${w.lvl} · 剩${remain}秒`;
+        ctx.font = fontPx(18);
+        const bw3 = Math.max(ctx.measureText(line1).width, ctx.measureText(line2).width) + 30 * textBoost;
+        const bh3 = 52 * textBoost, by3 = PY(w.y) - 96 - bh3 + Math.sin(g.time * 3.4) * 3;
+        const bx3 = clamp(w.x, viewL + bw3 / 2 + 6, viewR - bw3 / 2 - 6); /* 贴边时气泡夹回屏内不被切 */
+        ctx.fillStyle = "rgba(255,248,220,0.98)"; rr(ctx, bx3 - bw3 / 2, by3, bw3, bh3, 16 * textBoost); ctx.fill();
+        ctx.strokeStyle = remain <= 10 ? "#c94f42" : "#f0b23e"; ctx.lineWidth = 3.4; ctx.stroke();
+        poly(ctx, [[w.x - 8, by3 + bh3 - 1], [w.x + 8, by3 + bh3 - 1], [w.x, by3 + bh3 + 12]], "rgba(255,248,220,0.98)");
+        ctx.fillStyle = "#7a4a00"; ctx.textBaseline = "middle";
+        ctx.fillText(line1, bx3, by3 + 17 * textBoost);
+        ctx.font = fontPx(15); ctx.fillStyle = remain <= 10 ? "#c62828" : "#8a6a35";
+        ctx.fillText(line2, bx3, by3 + 39 * textBoost);
+        ctx.textBaseline = "alphabetic";
+    });
+    /* 随机福利:闪电标(发光浮动闪电 + 气泡,点它看广告得移速) */
+    if (g.bolt && vis(g.bolt.x, g.bolt.y, 240)) addLive(g.bolt.y + 20, () => {
+        const b = g.bolt;
+        const bob = Math.sin(g.time * 3.2) * 8;
+        const cy = PY(b.y) - 54 + bob;
+        const pulse = 1 + Math.sin(g.time * 5.5) * 0.09;
+        ell(ctx, b.x, PY(b.y) + 22, 44 * pulse, 44 * pulse * SQUASH, "rgba(255,217,61,0.28)");
+        ctx.strokeStyle = "#f0b23e"; ctx.lineWidth = 4; ctx.setLineDash([12, 9]); ctx.lineDashOffset = -g.time * 30;
+        ctx.beginPath(); ctx.ellipse(b.x, PY(b.y) + 22, 44 * pulse, 44 * pulse * SQUASH, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        ell(ctx, b.x, cy, 46 * pulse, 46 * pulse, "rgba(255,217,61,0.30)");
+        ell(ctx, b.x, cy, 34 * pulse, 34 * pulse, "rgba(255,243,176,0.55)");
+        const boltPts = [[10, -40], [-17, 5], [-3, 5], [-11, 42], [19, -10], [4, -10]]
+            .map((pt) => [b.x + pt[0] * pulse, cy + pt[1] * pulse]);
+        poly(ctx, boltPts, "#ffd93d", "#b57e1e", 3.4);
+        const innerPts = [[6, -26], [-8, 2], [0, 2], [-5, 27], [11, -6], [2, -6]]
+            .map((pt) => [b.x + pt[0] * pulse, cy + pt[1] * pulse]);
+        poly(ctx, innerPts, "#fff3b0");
+        for (let i = 0; i < 5; i++) {
+            const a = g.time * 2.2 + i * Math.PI * 2 / 5;
+            const sx3 = b.x + Math.cos(a) * 52, sy3 = cy + Math.sin(a) * 40;
+            ctx.globalAlpha = 0.5 + 0.5 * Math.abs(Math.sin(g.time * 4 + i * 1.9));
+            ell(ctx, sx3, sy3, 4.6, 4.6, "#ffe9a8");
+        }
+        ctx.globalAlpha = 1;
+        const remain = Math.max(0, Math.ceil(b.t));
+        const label = `⚡ 移速+50% · 剩${remain}秒`;
+        ctx.font = fontPx(17);
+        const bw4 = ctx.measureText(label).width + 28 * textBoost;
+        const bh4 = 36 * textBoost, by4 = cy - 96 + bob * 0.4;
+        const bx4 = clamp(b.x, viewL + bw4 / 2 + 6, viewR - bw4 / 2 - 6);
+        ctx.fillStyle = "rgba(255,248,220,0.98)"; rr(ctx, bx4 - bw4 / 2, by4, bw4, bh4, 15 * textBoost); ctx.fill();
+        ctx.strokeStyle = remain <= 10 ? "#c94f42" : "#f0b23e"; ctx.lineWidth = 3.2; ctx.stroke();
+        poly(ctx, [[b.x - 7, by4 + bh4 - 1], [b.x + 7, by4 + bh4 - 1], [b.x, by4 + bh4 + 11]], "rgba(255,248,220,0.98)");
+        ctx.fillStyle = remain <= 10 ? "#c62828" : "#7a4a00"; ctx.textBaseline = "middle";
+        ctx.fillText(label, bx4, by4 + 19 * textBoost);
+        ctx.textBaseline = "alphabetic";
+    });
     /* 员工 */
     for (const e of g.employees) {
         if (!vis(e.x, e.y, 230)) continue;
@@ -5658,17 +5928,20 @@ function draw(ctx, g, viewW, viewH, dpr) {
                 scale: 0.96, apron: e.role === "fryer" || e.role === "seller" || e.role === "baker",
                 skin: SKINS[e.id % SKINS.length],
             });
-            const stars = "★".repeat(e.lvl);
+            const trialSec = e.trial ? Math.ceil(Math.max(0, e.trialT || 0)) : 0;
+            const stars = e.trial
+                ? `⏳体验 ${Math.floor(trialSec / 60)}:${String(trialSec % 60).padStart(2, "0")}`
+                : "★".repeat(e.lvl);
             const label = `${e.name}·${role.name}`;
             ctx.font = fontPx(16);
             const lw = Math.max(ctx.measureText(label).width, ctx.measureText(stars).width) + 22 * textBoost;
             const lh = 42 * textBoost, ly = PY(e.y) - 66 - lh;
             ctx.fillStyle = e.unpaid ? "rgba(110,110,110,0.92)" : "rgba(255,250,238,0.96)";
             rr(ctx, e.x - lw / 2, ly, lw, lh, 13 * textBoost); ctx.fill();
-            ctx.strokeStyle = e.unpaid ? "#888" : role.color; ctx.lineWidth = 2.8; ctx.stroke();
+            ctx.strokeStyle = e.unpaid ? "#888" : e.trial ? "#f0b23e" : role.color; ctx.lineWidth = e.trial ? 3.6 : 2.8; ctx.stroke();
             ctx.fillStyle = e.unpaid ? "#fff" : "#5b3a16"; ctx.textBaseline = "middle";
             ctx.fillText(label, e.x, ly + 14 * textBoost);
-            ctx.fillStyle = "#d99a2b"; ctx.font = fontPx(14);
+            ctx.fillStyle = e.trial ? "#c77400" : "#d99a2b"; ctx.font = fontPx(14);
             ctx.fillText(stars, e.x, ly + 32 * textBoost);
             ctx.textBaseline = "alphabetic";
             if (e.unpaid) { ctx.fillStyle = "#7fa8b8"; ctx.font = fontPx(20); ctx.fillText("Z z", e.x + 36, PY(e.y) - 58); }
@@ -5868,6 +6141,16 @@ function draw(ctx, g, viewW, viewH, dpr) {
             ctx.beginPath(); ctx.arc(mx + task.x * sx, my + task.y * sy, 4.6 + Math.sin(g.time * 5) * 1.2, 0, Math.PI * 2); ctx.fill();
             ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.8; ctx.stroke();
         }
+        if (g.waveEmp) { /* 挥手员工:金点脉冲 */
+            ctx.fillStyle = "#f0b23e";
+            ctx.beginPath(); ctx.arc(mx + g.waveEmp.x * sx, my + g.waveEmp.y * sy, 5 + Math.sin(g.time * 5) * 1.4, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+        }
+        if (g.bolt) { /* 闪电标:亮黄点 */
+            ctx.fillStyle = "#ffd93d";
+            ctx.beginPath(); ctx.arc(mx + g.bolt.x * sx, my + g.bolt.y * sy, 5 + Math.sin(g.time * 5.5) * 1.4, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "#b57e1e"; ctx.lineWidth = 2; ctx.stroke();
+        }
         ctx.fillStyle = "#fff";
         ctx.beginPath(); ctx.arc(mx + g.px * sx, my + g.py * sy, 4.2, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = "#c94f42"; ctx.lineWidth = 2; ctx.stroke();
@@ -5923,7 +6206,8 @@ var el = {};
  "signOverlay","btnSignX","btnSignClose","btnSignClaim","signGrid","signCoins","signStatus","signToast",
  "wheelOverlay","btnWheelX","btnWheelClose","btnWheelSpin","wheelSvgWrap","wheelPrizes","wheelCoins","wheelToast",
  "skinOverlay","btnSkinX","btnSkinClose","skinGrid","skinShards","skinToast","btnShardExchange",
- "btnSettingsHome","btnSettingsSkin"].forEach(function (id) { el[id] = document.getElementById(id); });
+ "btnSettingsHome","btnSettingsSkin",
+ "adOverlay","adTitle","adBadge","adBody","adProgress","adProgressFill","adCount","btnAdWatch","btnAdClose","btnAdX"].forEach(function (id) { el[id] = document.getElementById(id); });
 var gameEl = document.getElementById("game");
 
 var keys = new Set();
@@ -6048,7 +6332,35 @@ function minimapHit(e) {
   var close = Math.hypot(x - (mm.mx + mm.mw - 9), y - (mm.my + 9)) < 21; /* 右上角✕关闭徽章,点击区比徽章大一圈好点 */
   return { x: x, y: y, mm: mm, close: close };
 }
-canvas.addEventListener("dblclick", function (e) { e.preventDefault(); if (!minimapHit(e)) setZoom(ZOOM_DEFAULT); });
+canvas.addEventListener("dblclick", function (e) { e.preventDefault(); if (!minimapHit(e) && !eventHit(e)) setZoom(ZOOM_DEFAULT); });
+/* 随机福利点击:世界坐标转屏幕坐标后按像素半径判定(手指好点,缩放无关) */
+function worldToScreen(wx, wy) {
+  var rect = canvas.getBoundingClientRect();
+  var scale = baseViewScale(rect.width, rect.height) * camZoom;
+  var vw = rect.width / scale, vh = rect.height / scale;
+  var clampCam = function (c, view, world) { return view >= world + 160 ? world / 2 : clamp(c, view / 2 - 80, world - view / 2 + 80); };
+  var camX = clampCam(game.camX, vw, worldW(game));
+  var camY = clampCam(PY(game.camY), vh, worldH(game) * SQUASH);
+  return { x: (wx - camX + vw / 2) * scale, y: (PY(wy) - camY + vh / 2) * scale };
+}
+function eventHit(e) {
+  if (homeOpen) return null;
+  var rect = canvas.getBoundingClientRect();
+  var x = e.clientX - rect.left, y = e.clientY - rect.top;
+  var best = null, bestD = 58; /* 点击半径 58px,含气泡区域 */
+  if (game.waveEmp) {
+    var wp = worldToScreen(game.waveEmp.x, game.waveEmp.y - 55);
+    var wd = Math.hypot(x - wp.x, y - wp.y);
+    if (wd < bestD) { bestD = wd; best = "wave"; }
+  }
+  if (game.bolt) {
+    var bp = worldToScreen(game.bolt.x, game.bolt.y - 60);
+    var bd = Math.hypot(x - bp.x, y - bp.y);
+    if (bd < bestD) { bestD = bd; best = "bolt"; }
+  }
+  return best;
+}
+var eventTap = null; /* 点挥手员工/闪电标:按下记位置,抬起确认为轻点才弹窗,不触发摇杆 */
 /* 浮动摇杆:画面任意空白处按下,透明圈以按下点为圆心出现;
    按钮/面板按下不进这里(目标不是画布),小地图区域走传送轻点,都不触发摇杆 */
 canvas.addEventListener("pointerdown", function (e) {
@@ -6058,6 +6370,12 @@ canvas.addEventListener("pointerdown", function (e) {
   var hit = minimapHit(e);
   if (hit) {
     minimapTap = { id: e.pointerId, sx: e.clientX, sy: e.clientY, t: performance.now() };
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* 忽略 */ }
+    return;
+  }
+  var evKind = eventHit(e);
+  if (evKind) {
+    eventTap = { id: e.pointerId, kind: evKind, sx: e.clientX, sy: e.clientY, t: performance.now() };
     try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* 忽略 */ }
     return;
   }
@@ -6072,7 +6390,7 @@ canvas.addEventListener("pointerdown", function (e) {
 });
 var JOY_MAX = 48; /* 内圈最大偏移(px):推到 48 即推满,幅度≥0.92 疾跑 */
 canvas.addEventListener("pointermove", function (e) {
-  if (!drag && e.pointerType === "mouse") canvas.style.cursor = minimapHit(e) ? "pointer" : "";
+  if (!drag && e.pointerType === "mouse") canvas.style.cursor = (minimapHit(e) || eventHit(e)) ? "pointer" : "";
   if (pinch || !drag || drag.id !== e.pointerId) return;
   var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
   var m = Math.hypot(dx, dy);
@@ -6090,6 +6408,13 @@ canvas.addEventListener("pointermove", function (e) {
   }
 });
 function endDrag(e) {
+  if (eventTap && eventTap.id === e.pointerId) {
+    var etap = eventTap; eventTap = null;
+    if (e.type === "pointerup" && performance.now() - etap.t < 600 &&
+        Math.hypot(e.clientX - etap.sx, e.clientY - etap.sy) < 16 && !pinch)
+      openAdPopup(etap.kind);
+    return;
+  }
   if (minimapTap && minimapTap.id === e.pointerId) {
     var tap = minimapTap; minimapTap = null;
     var quickTap = performance.now() - tap.t < 500;
@@ -6189,6 +6514,7 @@ window.addEventListener("keydown", function (e) {
   if (el.upgradeOverlay.classList.contains("show")) closePanel(el.upgradeOverlay, el.btnUpgrade);
   else if (el.taskOverlay.classList.contains("show")) closePanel(el.taskOverlay, el.btnTask);
   else if (el.settingsOverlay.classList.contains("show")) setSettingsOpen(false);
+  else if (el.adOverlay.classList.contains("show")) closeAdPopup();
   else if (el.empOverlay.classList.contains("show")) el.empOverlay.classList.remove("show");
   else if (el.signOverlay.classList.contains("show")) el.signOverlay.classList.remove("show");
   else if (el.skinOverlay.classList.contains("show")) el.skinOverlay.classList.remove("show");
@@ -6196,7 +6522,7 @@ window.addEventListener("keydown", function (e) {
 });
 /* ---- 面板通用:同时只开一个,打开不触发摇杆 ---- */
 function anyPanelOpen() {
-  return [el.settingsOverlay, el.upgradeOverlay, el.taskOverlay, el.empOverlay, el.guideOverlay, el.signOverlay, el.wheelOverlay, el.skinOverlay]
+  return [el.settingsOverlay, el.upgradeOverlay, el.taskOverlay, el.empOverlay, el.guideOverlay, el.signOverlay, el.wheelOverlay, el.skinOverlay, el.adOverlay]
     .some(function (o) { return o.classList.contains("show"); });
 }
 function syncPanelBtns() {
@@ -6205,7 +6531,8 @@ function syncPanelBtns() {
   el.btnSettings.setAttribute("aria-expanded", el.settingsOverlay.classList.contains("show") ? "true" : "false");
 }
 function closePanels(except) {
-  [el.settingsOverlay, el.upgradeOverlay, el.taskOverlay, el.empOverlay, el.signOverlay, el.wheelOverlay, el.skinOverlay].forEach(function (o) {
+  [el.settingsOverlay, el.upgradeOverlay, el.taskOverlay, el.empOverlay, el.signOverlay, el.wheelOverlay, el.skinOverlay, el.adOverlay].forEach(function (o) {
+    if (o === el.adOverlay && o !== except && !adBusy) { adKind = null; game.adPopup = null; } /* 被其他面板顶掉时事件保留可再点 */
     if (o !== except) o.classList.remove("show");
   });
   syncPanelBtns();
@@ -6374,7 +6701,7 @@ function renderTaskPanel() {
       "</div>";
   }).join("") + "</div>" +
     "<p class=\"settings-note\"><span class=\"nb\">累计已卖 " + game.totalSold + " 个</span> · <span class=\"nb\">累计盈利 " + (game.totalEarned || 0) + " 金币</span> · <span class=\"nb\">累计收钱 " + game.totalMoneyCollected +
-    " 金币</span> · <span class=\"nb\">母鸡 " + game.hens + " 只</span> · <span class=\"nb\">员工 " + game.employees.length + " 名</span></p>";
+    " 金币</span> · <span class=\"nb\">母鸡 " + game.hens + " 只</span> · <span class=\"nb\">员工 " + empCount(game) + " 名</span></p>";
   paintIcons(el.taskOverlay);
 }
 el.btnTask.addEventListener("click", function () {
@@ -6414,17 +6741,91 @@ function onClaimClick(kind) {
 }
 el.tabDaily.addEventListener("click", onClaimClick("daily"));
 el.tabAch.addEventListener("click", onClaimClick("ach"));
+/* ---- 随机福利广告弹窗:挥手员工 / 闪电移速 ----
+   网页版点「看广告」播 3 秒模拟广告进度后发放;微信同步版在此接激励视频,
+   看完回调里同样调用 claimWaveEmp/claimBolt 发放。关窗不看:事件保留在地图上可再点。 */
+var adKind = null, adBusy = false, adTimer = null;
+function openAdPopup(kind) {
+  if (homeOpen || adBusy) return;
+  var ev = kind === "wave" ? game.waveEmp : game.bolt;
+  if (!ev || ev.claimed) return;
+  adKind = kind;
+  game.adPopup = kind; /* 暂停事件停留计时,看广告/犹豫时不消失 */
+  if (kind === "wave") {
+    el.adTitle.textContent = "👋 体验员工";
+    el.adBadge.textContent = EMP_ROLES[ev.role].icon;
+    el.adBody.innerHTML = "<b>" + ev.name + " · " + EMP_ROLES[ev.role].name + " Lv." + ev.lvl + "</b> 在向你挥手！<br>" +
+      "看广告免费体验 <b>3 分钟</b>：立刻上岗干活，<b>不占员工名额、不发工资</b>，到期自动离开。";
+  } else {
+    el.adTitle.textContent = "⚡ 闪电移速";
+    el.adBadge.textContent = "⚡";
+    el.adBody.innerHTML = "看广告获得 <b>移速 +50% 体验 3 分钟</b>，跑图收蛋快人一步！<br>" +
+      "可与签到/转盘的移速 +30% 和疾跑叠加，到期自动恢复。";
+  }
+  el.adProgress.classList.remove("show");
+  el.adProgressFill.style.width = "0%";
+  el.adCount.textContent = "";
+  el.btnAdWatch.disabled = false;
+  el.btnAdWatch.textContent = "📺 看广告免费获得";
+  el.btnAdClose.disabled = false;
+  el.btnAdX.disabled = false;
+  closePanels(el.adOverlay);
+  stopMoveInput(); keys.clear();
+  el.adOverlay.classList.add("show");
+  beep(game, 988, 0.12, "triangle", 0.07);
+  el.btnAdWatch.focus();
+}
+function closeAdPopup() {
+  if (adBusy) return; /* 广告播放中不可关闭 */
+  el.adOverlay.classList.remove("show");
+  adKind = null;
+  game.adPopup = null; /* 事件保留,停留计时恢复,消失前可再点 */
+}
+el.btnAdClose.addEventListener("click", function () { ensureAudio(); closeAdPopup(); });
+el.btnAdX.addEventListener("click", function () { ensureAudio(); closeAdPopup(); });
+el.adOverlay.addEventListener("click", function (e) { if (e.target === el.adOverlay) closeAdPopup(); });
+el.btnAdWatch.addEventListener("click", function () {
+  ensureAudio();
+  if (adBusy || !adKind) return;
+  var ev = adKind === "wave" ? game.waveEmp : game.bolt;
+  if (!ev || ev.claimed) { closeAdPopup(); return; } /* 防重复领取 */
+  adBusy = true;
+  el.btnAdWatch.disabled = true;
+  el.btnAdWatch.textContent = "📺 广告播放中…";
+  el.btnAdClose.disabled = true;
+  el.btnAdX.disabled = true;
+  el.adProgress.classList.add("show");
+  var started = performance.now(), dur = 3000; /* 网页版模拟广告 3 秒 */
+  var tick = function () {
+    var k = Math.min(1, (performance.now() - started) / dur);
+    el.adProgressFill.style.width = Math.round(k * 100) + "%";
+    el.adCount.textContent = "广告播放中… 还剩 " + Math.max(0, (dur - (performance.now() - started)) / 1000).toFixed(1) + " 秒，看完自动发放";
+    if (k < 1) { adTimer = setTimeout(tick, 50); return; }
+    adTimer = null;
+    adBusy = false;
+    var kind = adKind;
+    el.adOverlay.classList.remove("show");
+    adKind = null;
+    game.adPopup = null;
+    var got = kind === "wave" ? !!claimWaveEmp(game) : claimBolt(game);
+    if (!got) flashHint(game, "福利已经离开啦，等下一次随机出现", 2.6);
+    saveNow(); syncHud();
+  };
+  tick();
+});
+
 /* ---- 员工面板 ---- */
 function renderEmpPanel() {
   var g = game;
-  var totalWage = g.employees.reduce(function (s, e) { return s + empWage(e, g); }, 0);
+  var totalWage = g.employees.filter(function (e) { return !e.trial; })
+    .reduce(function (s, e) { return s + empWage(e, g); }, 0);
   el.empHead.innerHTML =
-    "<span>员工 " + g.employees.length + "/" + empMax(g) + " 名</span>" +
-    (g.employees.length
+    "<span>员工 " + empCount(g) + "/" + empMax(g) + " 名" + (trialEmp(g) ? "（+1 体验中）" : "") + "</span>" +
+    (empCount(g)
       ? "<span>下次发工资 <b id=\"empWageCd\">" + Math.ceil(g.wageT) + "</b> 秒（共 " + totalWage + " 金币）</span>"
       : "<span>点底部「升级」按钮雇第一名员工（200 金币）</span>") +
     "<span>累计工资支出 " + g.totalWages + " 金币</span>" +
-    (g.employees.length >= empMax(g)
+    (empCount(g) >= empMax(g)
       ? "<span>" + (mapExpanded(g) ? "员工满了，扩建商业区/解锁员工宿舍可增加上限" : "员工满了，扩建商业区可增加上限") + "</span>"
       : "<span>下一名招聘价 " + hireCost(g) + " 金币</span>");
   if (!g.employees.length) {
@@ -6442,6 +6843,15 @@ function renderEmpPanel() {
         (e.role === k ? " class=\"on\"" : "") + (locked ? " disabled" : "") + ">" +
         iconCanvas(ROLE_ICONS[k] || "people") + r.name + (locked ? iconCanvas("lock") : "") + "</button>";
     }).join("");
+    if (e.trial) {
+      var tSec = Math.ceil(Math.max(0, e.trialT || 0));
+      return "<div class=\"emp-card\"><div class=\"emp-top\">" +
+        "<div class=\"emp-avatar\" style=\"background:" + role.color + "\">" + iconCanvas(ROLE_ICONS[e.role] || "people") + "</div>" +
+        "<div class=\"emp-info\"><div class=\"emp-name\">" + e.name + " " + "★".repeat(e.lvl) + " · 体验中</div>" +
+        "<div class=\"emp-meta\">" + role.name + " Lv." + e.lvl + " · 剩余 " + Math.floor(tSec / 60) + ":" + String(tSec % 60).padStart(2, "0") +
+        " · 不占名额、不发工资</div></div>" +
+        "<button type=\"button\" class=\"emp-up\" disabled>体验中</button></div></div>";
+    }
     return "<div class=\"emp-card\"><div class=\"emp-top\">" +
       "<div class=\"emp-avatar\" style=\"background:" + role.color + "\">" + iconCanvas(ROLE_ICONS[e.role] || "people") + "</div>" +
       "<div class=\"emp-info\"><div class=\"emp-name\">" + e.name + " " + "★".repeat(e.lvl) + (e.unpaid ? " · 停工中" : "") + "</div>" +
@@ -6469,7 +6879,7 @@ el.empList.addEventListener("click", function (ev) {
     if (emp) switchRole(game, emp, btn.dataset.role);
   } else if (btn.dataset.up !== undefined) {
     var e2 = game.employees[Number(btn.dataset.up)];
-    var cost = e2 ? trainCost(e2) : null;
+    var cost = e2 && !e2.trial ? trainCost(e2) : null;
     if (e2 && cost !== null && game.coins >= cost) {
       game.coins -= cost;
       fly(game, "coin", game.px, game.py - 40, e2.x, e2.y - 44, function () {}, undefined, cost);
@@ -6780,7 +7190,7 @@ function syncHud() {
   var expandText = mapExpanded(game) ? "大地图已开放"
     : "扩图 " + Math.min(game.totalEarned || 0, EXPAND_TARGET) + "/" + EXPAND_TARGET;
   setHud("expand", el.hudExpandVal, expandText);
-  setHud("emp", el.empCount, game.employees.length + "/" + empMax(game)); /* 顶部员工按钮人数徽标 */
+  setHud("emp", el.empCount, empCount(game) + "/" + empMax(game) + (trialEmp(game) ? "+体验" : "")); /* 顶部员工按钮人数徽标,体验不占名额 */
   if (el.empOverlay.classList.contains("show")) {
     var cd = document.getElementById("empWageCd");
     if (cd) cd.textContent = Math.ceil(game.wageT);
@@ -6809,13 +7219,13 @@ function syncHud() {
       !el.settingsOverlay.classList.contains("show") && !el.empOverlay.classList.contains("show") &&
       !el.upgradeOverlay.classList.contains("show") && !el.taskOverlay.classList.contains("show") &&
       !el.signOverlay.classList.contains("show") && !el.wheelOverlay.classList.contains("show") &&
-      !el.skinOverlay.classList.contains("show"))
+      !el.skinOverlay.classList.contains("show") && !el.adOverlay.classList.contains("show"))
     showGuideReward();
   else if (!homeOpen && game.mapExpandPending && !el.guideOverlay.classList.contains("show") &&
       !el.settingsOverlay.classList.contains("show") && !el.empOverlay.classList.contains("show") &&
       !el.upgradeOverlay.classList.contains("show") && !el.taskOverlay.classList.contains("show") &&
       !el.signOverlay.classList.contains("show") && !el.wheelOverlay.classList.contains("show") &&
-      !el.skinOverlay.classList.contains("show"))
+      !el.skinOverlay.classList.contains("show") && !el.adOverlay.classList.contains("show"))
     showExpandReward();
   var evParts = [];
   if (game.doubleT > 0) {
@@ -6825,6 +7235,16 @@ function syncHud() {
   if ((game.speedT || 0) > 0) {
     var ss = Math.ceil(game.speedT);
     evParts.push("移速+30% " + Math.floor(ss / 60) + ":" + String(ss % 60).padStart(2, "0"));
+  }
+  if ((game.boltT || 0) > 0) {
+    var bs = Math.ceil(game.boltT);
+    evParts.push("⚡移速+50% " + Math.floor(bs / 60) + ":" + String(bs % 60).padStart(2, "0"));
+  }
+  var trialNow = trialEmp(game);
+  if (trialNow) {
+    var ts2 = Math.ceil(Math.max(0, trialNow.trialT || 0));
+    evParts.push("👋体验员工 " + trialNow.name + "·" + EMP_ROLES[trialNow.role].name + " " +
+      Math.floor(ts2 / 60) + ":" + String(ts2 % 60).padStart(2, "0"));
   }
   if (game.lands.order && game.order)
     evParts.push("订单 " + ITEM_NAMES[game.order.item] + " " + game.order.got + "/" + game.order.need + " · " + Math.ceil(game.order.tLeft) + "秒");
