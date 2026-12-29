@@ -675,6 +675,108 @@
   .wheel-wrap svg{filter:drop-shadow(0 6px 10px rgba(60,35,5,.3))}
   #upgradeGuideArrow .ui-icon{width:30px;height:30px;display:block}
   .hint span{border:2.5px solid #d9a441;box-shadow:0 4px 0 rgba(60,35,5,.45)}
+
+  /* ===== 首页精修:统一间距系统 + 卡片化进度 + 图标底衬入口 =====
+     全部纵向间距由 flex gap 统一控制(≥14px),任何文案不压按钮、不贴边;
+     进度拆成独立小卡整行排布,扩图数字永不被右侧裁切 */
+  .home-screen{padding:calc(16px + var(--safe-t)) calc(16px + var(--safe-r)) calc(26px + var(--safe-b)) calc(16px + var(--safe-l))}
+  .home-inner{display:flex;flex-direction:column;gap:14px}
+  .home-scene,.home-progress,.home-start,.home-entries{margin-top:0}
+  .home-logo{margin-top:0}
+  .home-progress{flex-direction:column;align-items:stretch;gap:12px;padding:14px 16px 16px}
+  .hp-head{display:flex;align-items:center;gap:12px;min-width:0}
+  .hp-avatar{
+    flex:none;width:58px;height:58px;border-radius:50%;overflow:hidden;
+    background:#eef5df;border:2.5px solid #d9bd8a;
+    display:flex;align-items:flex-end;justify-content:center;
+  }
+  .home-progress .hp-avatar canvas{width:46px;height:56px}
+  .hp-head-text{flex:1;min-width:0}
+  .home-progress .hp-title{font-size:17px;line-height:1.35}
+  .hp-hint{margin-top:2px;font-size:13px;font-weight:800;color:#8a6a35;line-height:1.5;overflow-wrap:break-word}
+  .hp-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .hp-chip{
+    display:flex;align-items:center;gap:7px;min-width:0;
+    background:#fffaf0;border:2px solid #e8d5ac;border-radius:13px;padding:8px 11px;
+    font-size:14px;font-weight:900;color:#5b3a16;line-height:1.35;
+  }
+  .hp-chip .ui-icon{width:21px;height:21px;flex:none}
+  .hp-chip span{min-width:0;overflow-wrap:break-word}
+  .hp-chip.wide{grid-column:1/-1;flex-direction:column;align-items:stretch;gap:7px;padding:9px 11px 11px}
+  .hp-chip .hp-wide-row{display:flex;align-items:center;gap:7px;min-width:0}
+  .hp-chip .hp-wide-row b{margin-left:auto;font-size:14px;color:#c96a1e;white-space:nowrap}
+  .hp-bar{height:9px;border-radius:999px;background:#f0e2c4;border:1.5px solid #e3d0a8;overflow:hidden}
+  .hp-bar i{display:block;height:100%;border-radius:999px;background:#6aa84f}
+  .home-start{
+    min-height:66px;border-radius:20px;font-size:25px;gap:12px;
+    box-shadow:0 5px 0 #8a5a14,0 14px 28px rgba(46,74,28,.32),inset 0 2px 0 rgba(255,255,255,.45);
+  }
+  .home-start:active{transform:translateY(3px);box-shadow:0 2px 0 #8a5a14,inset 0 2px 0 rgba(255,255,255,.45)}
+  .start-badge{
+    flex:none;width:42px;height:42px;border-radius:50%;
+    background:#fff6e0;border:2.5px solid rgba(138,90,20,.55);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .home-start .start-badge .ui-icon{width:26px;height:26px}
+  .home-entries{gap:12px;grid-auto-rows:1fr}
+  .home-entry{
+    min-height:118px;height:100%;padding:13px 4px 11px;gap:5px;justify-content:flex-start;
+    border:2.5px solid var(--wood-d);border-radius:19px;
+    box-shadow:0 4px 0 rgba(124,79,42,.85),0 10px 20px rgba(46,74,28,.22);
+  }
+  .home-entry:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(124,79,42,.85)}
+  .he-badge{
+    flex:none;width:52px;height:52px;border-radius:16px;
+    border:2px solid rgba(124,79,42,.32);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .he-badge.b-sign{background:#fbe3d8}
+  .he-badge.b-wheel{background:#fceecb}
+  .he-badge.b-skin{background:#e2efd6}
+  .he-badge.b-gear{background:#e7e3f0}
+  .home-entry .he-badge .he-icon{width:38px;height:38px;display:block}
+  .home-entry .he-label{font-size:15px;line-height:1.3;text-align:center}
+  .home-entry .he-sub{font-size:12px;line-height:1.35;text-align:center;white-space:nowrap}
+  .red-dot{top:8px;right:8px;min-width:22px;height:22px;line-height:17px}
+  .home-note{
+    margin:0;padding:12px 16px;border-radius:16px;
+    background:rgba(255,246,224,.94);border:2px solid rgba(124,79,42,.45);
+    box-shadow:0 3px 0 rgba(110,69,23,.35);
+    font-size:13.5px;color:#4a5d2a;line-height:1.7;
+  }
+  @media (max-width:480px){
+    .home-logo .logo-egg{width:62px;height:62px}
+    .home-logo .logo-egg .ui-icon{width:40px;height:40px}
+    .home-logo h1{font-size:44px;margin-top:4px}
+    .home-logo p{font-size:14px}
+    .home-scene svg{height:124px}
+    .home-progress{gap:10px;padding:12px 14px 14px}
+    .hp-chip{padding:7px 10px}
+    .hp-chip.wide{padding:8px 10px 9px;gap:6px}
+    .home-entry{min-height:112px}
+    .home-entry .he-sub{font-size:11.5px}
+    .he-badge{width:50px;height:50px}
+  }
+  @media (max-width:380px){
+    .home-screen{padding-left:calc(12px + var(--safe-l));padding-right:calc(12px + var(--safe-r))}
+    .home-inner{gap:12px}
+    .home-progress{padding:12px 13px 14px}
+    .hp-avatar{width:52px;height:52px}
+    .home-progress .hp-avatar canvas{width:42px;height:51px}
+    .home-progress .hp-title{font-size:16px}
+    .hp-chip{font-size:13.5px;padding:7px 9px;gap:6px}
+    .hp-chip .ui-icon{width:19px;height:19px}
+    .home-start{min-height:62px;font-size:23px}
+    .start-badge{width:38px;height:38px}
+    .home-entries{gap:12px}
+    .home-entry{min-height:110px;padding:11px 2px 10px;border-radius:17px}
+    .he-badge{width:47px;height:47px;border-radius:14px}
+    .home-entry .he-badge .he-icon{width:34px;height:34px}
+    .home-entry .he-label{font-size:14px}
+    .home-entry .he-sub{font-size:11.5px}
+    .red-dot{top:7px;right:7px}
+    .home-note{font-size:13px;padding:11px 13px}
+  }
 </style>
 </head>
 <body>
@@ -847,7 +949,7 @@
         <p>收鸡蛋 · 煎鸡蛋 · 卖遍全城</p>
       </div>
       <div class="home-scene" aria-hidden="true">
-        <svg viewBox="0 0 560 250" role="img" aria-label="农场插画">
+        <svg viewBox="0 0 560 250" preserveAspectRatio="xMidYMid slice" role="img" aria-label="农场插画">
           <rect width="560" height="250" fill="#bfe9f7"/>
           <g stroke="#d99a2b" stroke-width="5" stroke-linecap="round"><path d="M486 2 v10 M442 46 h10 M530 46 h-10 M455 15 l7 7 M517 15 l-7 7"/></g><circle cx="486" cy="46" r="29" fill="#f6c453" stroke="#b57e1e" stroke-width="3.5"/>
           
@@ -912,29 +1014,32 @@
         </svg>
       </div>
       <div class="home-progress">
-        <canvas id="homePlayer" width="124" height="152" aria-hidden="true"></canvas>
-        <div class="hp-main">
-          <div class="hp-title" id="homeProgressTitle">新农场开张！</div>
-          <div class="hp-sub" id="homeProgressSub">从收第一筐鸡蛋开始，累计盈利破万开放大地图。</div>
+        <div class="hp-head">
+          <span class="hp-avatar" aria-hidden="true"><canvas id="homePlayer" width="124" height="152" aria-hidden="true"></canvas></span>
+          <div class="hp-head-text">
+            <div class="hp-title" id="homeProgressTitle">新农场开张！</div>
+            <div class="hp-hint" id="homeProgressHint">从收第一筐鸡蛋开始经营农场</div>
+          </div>
         </div>
+        <div class="hp-stats" id="homeProgressSub"></div>
       </div>
-      <button type="button" class="home-start" id="btnStartGame"><canvas class="ui-icon " data-icon="play" width="72" height="72" aria-hidden="true"></canvas><span id="startLabel">开始游戏</span></button>
+      <button type="button" class="home-start" id="btnStartGame"><span class="start-badge" aria-hidden="true"><canvas class="ui-icon " data-icon="play" width="72" height="72" aria-hidden="true"></canvas></span><span id="startLabel">开始游戏</span></button>
       <div class="home-entries">
         <button type="button" class="home-entry" id="btnHomeSign" aria-label="打开每日签到">
-          <canvas class="ui-icon he-icon" data-icon="calendar" width="72" height="72" aria-hidden="true"></canvas><span class="he-label">每日签到</span>
+          <span class="he-badge b-sign" aria-hidden="true"><canvas class="ui-icon he-icon" data-icon="calendar" width="72" height="72" aria-hidden="true"></canvas></span><span class="he-label">每日签到</span>
           <span class="he-sub" id="homeSignSub">7天领皮肤</span>
           <span class="red-dot" id="signDot" aria-hidden="true">!</span>
         </button>
         <button type="button" class="home-entry" id="btnHomeWheel" aria-label="打开金币转盘">
-          <canvas class="ui-icon he-icon" data-icon="wheel" width="72" height="72" aria-hidden="true"></canvas><span class="he-label">金币转盘</span>
+          <span class="he-badge b-wheel" aria-hidden="true"><canvas class="ui-icon he-icon" data-icon="wheel" width="72" height="72" aria-hidden="true"></canvas></span><span class="he-label">金币转盘</span>
           <span class="he-sub">200金币/次</span>
         </button>
         <button type="button" class="home-entry" id="btnHomeSkin" aria-label="打开皮肤衣柜">
-          <canvas class="ui-icon he-icon" data-icon="shirt" width="72" height="72" aria-hidden="true"></canvas><span class="he-label">皮肤衣柜</span>
+          <span class="he-badge b-skin" aria-hidden="true"><canvas class="ui-icon he-icon" data-icon="shirt" width="72" height="72" aria-hidden="true"></canvas></span><span class="he-label">皮肤衣柜</span>
           <span class="he-sub" id="homeSkinSub">默认农夫</span>
         </button>
         <button type="button" class="home-entry" id="btnHomeSettings" aria-label="打开设置">
-          <canvas class="ui-icon he-icon" data-icon="gear" width="72" height="72" aria-hidden="true"></canvas><span class="he-label">设置</span>
+          <span class="he-badge b-gear" aria-hidden="true"><canvas class="ui-icon he-icon" data-icon="gear" width="72" height="72" aria-hidden="true"></canvas></span><span class="he-label">设置</span>
           <span class="he-sub">声音·玩法</span>
         </button>
       </div>
@@ -5644,7 +5749,7 @@ var el = {};
  "guideOverlay","guideTitle","guideBody","btnGuidePrimary","btnGuideSecondary",
  "joy","joyKnob","empOverlay","empHead","empList","btnEmpClose",
  "btnZoomIn","btnZoomOut","zoomTip","empCount",
- "btnHome","hudExpand","homeScreen","btnStartGame","startLabel","homeProgressTitle","homeProgressSub","homePlayer","homeNote","hudCoinsVal","hudBasketVal","hudHensVal","hudCommVal","hudSoldVal","hudExpandVal","wheelSpinLabel",
+ "btnHome","hudExpand","homeScreen","btnStartGame","startLabel","homeProgressTitle","homeProgressSub","homeProgressHint","homePlayer","homeNote","hudCoinsVal","hudBasketVal","hudHensVal","hudCommVal","hudSoldVal","hudExpandVal","wheelSpinLabel",
  "btnHomeSign","homeSignSub","signDot","btnHomeWheel","btnHomeSkin","homeSkinSub","btnHomeSettings",
  "signOverlay","btnSignX","btnSignClose","btnSignClaim","signGrid","signCoins","signStatus","signToast",
  "wheelOverlay","btnWheelX","btnWheelClose","btnWheelSpin","wheelSvgWrap","wheelPrizes","wheelCoins","wheelToast",
@@ -6227,11 +6332,18 @@ function renderHome() {
   var g = game;
   var started = g.totalSold > 0 || g.coins > 0 || g.taskIdx > 0 || (g.totalEarned || 0) > 0;
   el.homeProgressTitle.textContent = started ? "继续你的农场进度" : "新农场开张！";
-  el.homeProgressSub.textContent = started
-    ? g.coins + " 金币 · " + (COMM_NAMES[g.commercialLvl] || "") + " Lv." + g.commercialLvl +
-      (mapExpanded(g) ? " · 大地图已开放" : " · 扩图 " + Math.min(g.totalEarned || 0, EXPAND_TARGET) + "/" + EXPAND_TARGET) +
-      " · " + skinOf(g).name
-    : "从收第一筐鸡蛋开始，累计盈利破万开放大地图。当前皮肤：" + skinOf(g).name;
+  el.homeProgressHint.textContent = started ? "点下方按钮，回到农场继续经营" : "从收第一筐鸡蛋开始经营农场";
+  /* 进度拆成独立小卡:金币/商业等级/皮肤各占一格,扩图整行带进度条,数字永不被裁切或挤压 */
+  var earned = Math.min(g.totalEarned || 0, EXPAND_TARGET);
+  var expandPct = mapExpanded(g) ? 100 : Math.round(earned / EXPAND_TARGET * 100);
+  el.homeProgressSub.innerHTML =
+    '<div class="hp-chip">' + iconCanvas("coin") + "<span>" + g.coins + " 金币</span></div>" +
+    '<div class="hp-chip">' + iconCanvas("shop") + "<span>" + (COMM_NAMES[g.commercialLvl] || "") + " Lv." + g.commercialLvl + "</span></div>" +
+    '<div class="hp-chip wide"><div class="hp-wide-row">' + iconCanvas("map") +
+      "<span>" + (mapExpanded(g) ? "大地图已开放" : "扩图进度") + "</span><b>" +
+      (mapExpanded(g) ? "已开放" : earned + "/" + EXPAND_TARGET) + "</b></div>" +
+      '<div class="hp-bar" aria-hidden="true"><i style="width:' + expandPct + '%"></i></div></div>';
+  paintIcons(el.homeProgressSub);
   el.startLabel.textContent = started ? "继续游戏" : "开始游戏";
   var signable = canSignin(g);
   el.signDot.classList.toggle("show", signable);
