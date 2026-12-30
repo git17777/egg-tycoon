@@ -374,6 +374,47 @@
   .ad-progress-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #f0b23e, #6aa84f); transition: width .05s linear; }
   .ad-count { min-height: 24px; font-weight: 800; color: #8a6a35; }
   .ad-dialog .primary:disabled, .ad-dialog .secondary:disabled { opacity: .55; cursor: default; }
+  /* 随机商人投资弹窗:线索列表 + 四档投资按钮,全投红色警告 */
+  .merchant-dialog { max-width: 430px; }
+  .merchant-head { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+  .merchant-avatar {
+    width: 58px; height: 58px; flex: none; border-radius: 50%; font-size: 30px;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 35% 30%, #e6dbff, #b79ced 72%);
+    border: 3px solid #8a5fd0; box-shadow: 0 3px 0 rgba(90,55,160,.5), 0 10px 20px rgba(60,35,5,.28);
+  }
+  .merchant-name { font-size: 19px; font-weight: 900; color: #4a3319; line-height: 1.35; }
+  .merchant-proj { font-size: 14.5px; font-weight: 800; color: #6a4a9a; line-height: 1.5; }
+  .merchant-pitch { margin: 10px 0 0; font-size: 15px; font-weight: 800; color: #5b3a16; line-height: 1.6; }
+  .merchant-promise {
+    margin-top: 10px; padding: 9px 12px; border-radius: 14px; text-align: center;
+    background: #fff3b0; border: 2.5px solid #f0b23e; color: #7a4a00;
+    font-size: 16.5px; font-weight: 900; line-height: 1.45;
+  }
+  .merchant-clues { margin: 12px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
+  .merchant-clues li {
+    display: flex; gap: 8px; align-items: flex-start; padding: 8px 11px; border-radius: 13px;
+    background: #fffaf0; border: 2px solid #e3d0a8; font-size: 14.5px; font-weight: 700;
+    color: #5b3a16; line-height: 1.55;
+  }
+  .merchant-clues .clue-cat { flex: none; font-weight: 900; color: #8a5fd0; }
+  .merchant-meta { margin-top: 11px; font-size: 14px; font-weight: 800; color: #8a6a35; line-height: 1.6; text-align: center; }
+  .merchant-meta b { color: #c62828; }
+  .merchant-tiers { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 12px; }
+  .merchant-tiers button {
+    min-height: 56px; border-radius: 16px; cursor: pointer; font-family: inherit;
+    border: 2.5px solid #b57e1e; background: #f0b23e; color: #7a4a00;
+    font-size: 16px; font-weight: 900; line-height: 1.35; padding: 7px 8px;
+    box-shadow: 0 4px 0 rgba(160,105,10,.65);
+  }
+  .merchant-tiers button small { display: block; font-size: 13px; font-weight: 800; opacity: .85; }
+  .merchant-tiers button:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(160,105,10,.65); }
+  .merchant-tiers button:disabled { opacity: .5; cursor: default; }
+  .merchant-tiers button.allin { border-color: #8e2323; background: #c94f42; color: #fff; box-shadow: 0 4px 0 #7e1f16; }
+  .merchant-tiers button.allin:active { box-shadow: 0 1px 0 #7e1f16; }
+  .merchant-result-amount { font-size: 30px; font-weight: 900; text-align: center; margin-top: 8px; line-height: 1.3; }
+  .merchant-result-amount.win { color: #3c7a30; }
+  .merchant-result-amount.lose { color: #c62828; }
   /* 设置面板:声音设置 + 玩法介绍都在齿轮⚙️里,整面板可滚动 */
   .dialog { touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
   .settings-dialog { max-width: 480px; }
@@ -1059,6 +1100,7 @@
         <li><b>东边商业带</b>（盈利破万扩图后紧贴核心区出现；未解锁时金色光圈围着、能进不能用，站解锁牌够钱自动解锁）：<b>烘焙坊</b> 3000——生鸡蛋烤成蛋糕（约 9 秒），蛋糕卖 18 金币（煎蛋 3 倍），金蛋糕 150；走进烘焙区自动放蛋、去取蛋糕台取蛋糕、上柜台卖。<b>夜市小吃街</b> 5000——每 3 分钟开 60 秒夜市（傍晚色调、灯串亮起、顶部倒计时），夜市期间顾客明显增多、售价 +50%；平时夜市柜台也能正常卖煎蛋和蛋糕。<b>批发订单站</b> 8000——随机大额订单（生鸡蛋/煎蛋/蛋糕，限时 2 分钟），走进交付区自动交付背筐和库存里的货，完成有大额奖励+时间奖金，超时自动刷新不惩罚。</li>
         <li><b>VIP 顾客</b>偶尔出现（金色衣服+皇冠）：买得更多、优先买蛋糕等贵货，还额外给 50% 小费。扩图后新员工岗位：🎂烘焙员、📦订单员，解锁对应地皮后在员工面板可选；前期员工面板只显示核心岗位。</li>
         <li><b>随机福利</b>：地图上会随机出现<b>挥手员工</b>（头顶气泡「体验员工」）和发光的<b>闪电标</b>，各停留约 45 秒。点挥手员工看广告，可免费体验一名随机岗位、随机等级（1–3 级）的员工 3 分钟——不占员工名额、不发工资，到期自动离开；点闪电标看广告，移速 +50% 体验 3 分钟，可与签到/转盘移速叠加。弹窗可以关掉不看，关掉后员工/闪电标还在地图上，消失前都能再点。</li>
+        <li><b>随机商人投资（高难度）</b>：累计盈利满 3000 或商业 Lv.4 后，地图上每 2–4 分钟刷一个西装商人，停留 45 秒（弹窗里犹豫也算时间）。点他看名字、项目、回报承诺和 4 条线索（营业执照/催促程度/项目细节/证件一致性）——<b>线索似真似假，骗子带假证、真商人也可能含糊，单看一条必翻车</b>。投资分小投 10%/中投 30%/大投 60%/<b>全投 100%</b>（按当前余额）或拒绝，20–40 秒后出结果：<b>失败投资额全部亏损，全投失败余额直接清零，没有保底</b>；骗子还可能在等待期提前跑路。连赢之后骗子会装得更像真的。投资总账在任务面板「仓库」页，成就有倾家荡产/东山再起/火眼金睛。后期研发烧钱、商人博弈，钱永远不够花——投之前想清楚。</li>
         <li><b>每日签到</b>（首页入口，红点提示可签）：连续 7 天一轮，第 1-6 天金币/双倍收益/移速+30%，第 7 天大奖<b>节日农夫皮肤</b>；每天只能签 1 次（按本机日期记录防重复领），<b>断签重置回第 1 天、不补签</b>，领完一轮下一轮重新开始。</li>
         <li><b>金币转盘</b>（首页入口）：200 金币转 1 次，概率在转盘面板明示（谢谢参与 20%、金币 100/300/800、双倍收益、移速、皮肤碎片、随机皮肤 1%），奖品都是游戏内道具、无现金无实物，转动停格后发奖。</li>
         <li><b>皮肤</b>：默认农夫、金色富翁、厨师、太空人、节日农夫共 5 款，签到/转盘/碎片兑换（5 碎片换 1 款）获得；在首页皮肤衣柜或设置里换装，游戏里人物立刻变装，存档记住已拥有和当前皮肤。</li>
@@ -1100,6 +1142,44 @@
       <p class="ad-count" id="adCount" role="status"></p>
       <button type="button" class="primary" id="btnAdWatch">📺 看广告免费获得</button>
       <button type="button" class="secondary" id="btnAdClose">先不看，关闭</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="merchantOverlay" role="dialog" aria-modal="true" aria-label="随机商人投资">
+    <div class="dialog merchant-dialog">
+      <div class="settings-head">
+        <h2>💼 随机商人</h2>
+        <button type="button" class="settings-x" id="btnMerchantX" aria-label="关闭，先不决定">✕</button>
+      </div>
+      <div class="merchant-head">
+        <div class="merchant-avatar" aria-hidden="true">🎩</div>
+        <div>
+          <div class="merchant-name" id="merchantName">商人</div>
+          <div class="merchant-proj" id="merchantProj">项目</div>
+        </div>
+      </div>
+      <p class="merchant-pitch" id="merchantPitch"></p>
+      <div class="merchant-promise" id="merchantPromise"></div>
+      <ul class="merchant-clues" id="merchantClues"></ul>
+      <p class="merchant-meta" id="merchantMeta"></p>
+      <div class="merchant-tiers" id="merchantTiers">
+        <button type="button" data-invest="0.1">小投 10%<small></small></button>
+        <button type="button" data-invest="0.3">中投 30%<small></small></button>
+        <button type="button" data-invest="0.6">大投 60%<small></small></button>
+        <button type="button" data-invest="1" class="allin">⚠️ 全投 100%<small></small></button>
+      </div>
+      <button type="button" class="secondary" id="btnMerchantReject" style="margin-top:10px;width:100%">拒绝这笔生意</button>
+      <button type="button" class="secondary" id="btnMerchantClose" style="margin-top:8px;width:100%">再想想（商人还在地图上等）</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="merchantResultOverlay" role="dialog" aria-modal="true" aria-label="投资结果">
+    <div class="dialog merchant-dialog" style="text-align:center">
+      <h2 id="merchantResultTitle">投资结果</h2>
+      <div class="ad-badge" id="merchantResultBadge" aria-hidden="true">💼</div>
+      <div class="merchant-result-amount" id="merchantResultAmount"></div>
+      <p id="merchantResultBody" style="font-size:15.5px;font-weight:700;color:#5b3a16;line-height:1.65"></p>
+      <button type="button" class="primary" id="btnMerchantResultClose">知道了，继续经营</button>
     </div>
   </div>
 
@@ -1902,7 +1982,8 @@ function eventSpawnPos(g) {
     const ok = (x, y) => dist(x, y, g.px, g.py) >= 260 &&
         zones.every((z) => dist(x, y, z[0], z[1]) >= z[2]) &&
         (!g.waveEmp || dist(x, y, g.waveEmp.x, g.waveEmp.y) >= 230) &&
-        (!g.bolt || dist(x, y, g.bolt.x, g.bolt.y) >= 230);
+        (!g.bolt || dist(x, y, g.bolt.x, g.bolt.y) >= 230) &&
+        (!g.merchant || dist(x, y, g.merchant.x, g.merchant.y) >= 230);
     for (let i = 0; i < 70; i++) {
         const a = rand(0, Math.PI * 2), r = rand(300, 640); /* 玩家附近一圈:看得见、45 秒内走得到、点得到 */
         const x = clamp(g.px + Math.cos(a) * r, 95, worldW(g) - 95);
@@ -2021,6 +2102,221 @@ function updateRandomEvents(g, dt) {
         if (g.boltSpawnT <= 0) spawnBolt(g);
     }
 }
+
+/* ================= 随机商人投资(后期高难度) =================
+   累计盈利满 3000 或商业 Lv.4 后解锁:商人每 2~4 分钟刷在地图上停留 45 秒
+   (弹窗里决策也算时间,过期走人),气泡「谈笔生意?」点击弹窗看名字/项目/
+   回报承诺/4 条线索。隐藏类型:骗子 60%(必全亏)/高风险 25%(70% 全亏,
+   30% 赚 2~4 倍)/真商人 15%(40% 全亏,60% 赚 30%~80%)。线索似真似假:
+   骗子带假营业执照、真商人也可能含糊,单看一条必翻车;连赢后骗子线索更逼真。
+   投资档位小投 10%/中投 30%/大投 60%/全投 100%/拒绝,无防挫败:
+   全投失败余额清零。投资后 20~40 秒出结果,骗子等待期可能提前跑路。
+   总账进任务面板仓库页,成就:倾家荡产/东山再起/火眼金睛。 */
+const MERCHANT_STAY = 45;
+const MERCHANT_NAMES = ["王老板", "李经理", "张总", "刘姐", "陈董", "赵老板", "孙经理", "周总", "吴姐", "郑总", "钱老板", "冯经理"];
+const MERCHANT_PROJECTS = ["扩建冷链车队", "新品推广", "连锁加盟", "海外订单", "饲料期货", "蛋品深加工厂", "夜市摊位承包", "直播带货坑位", "养殖场扩建", "冷库租赁", "蛋品出口渠道", "预制菜供应链"];
+const MERCHANT_PITCHES = ["机会就这一次，错过别后悔！", "我这项目，闭着眼睛都赚钱。", "老板一看就是做大生意的人。", "钱放着也是放着，不如让它生钱。", "我跑了三家，就你家最有实力。", "合同都拟好了，就差你点头。", "上个月投我的那位，已经换车了。", "稳赚不赔，我拿人格担保。"];
+/* 线索池:每类一条,good=看着靠谱/bad=看着可疑,真假与类型只是概率相关 */
+const MERCHANT_CLUES = [
+    { cat: "营业执照",
+      good: ["出示了营业执照，经营范围对得上", "营业执照原件在手，年检章齐全"],
+      bad: ["营业执照只给看照片，放大就糊", "说证件在车里，死活不肯去拿"] },
+    { cat: "催促程度",
+      good: ["不催你，说可以慢慢考虑、查清楚再定", "愿意等你打电话核实，不急这一时"],
+      bad: ["一直催：名额就剩一个，现在不定就没了", "倒计时压你：三分钟内打款才有这个价"] },
+    { cat: "项目细节",
+      good: ["项目说得很具体：成本、周期、回款节点都列了", "拿得出预算表，哪笔钱花在哪说得清"],
+      bad: ["项目说得含含糊糊，只谈回报不谈怎么做", "问到细节就打哈哈，翻来覆去就那几句"] },
+    { cat: "证件一致性",
+      good: ["名片、证件、合同上的名字都对得上", "公司名和他自报的完全一致"],
+      bad: ["名片上的名字和证件对不上，他解释是曾用名", "合同甲方是另一家公司，问就说是关联公司"] },
+];
+const MERCHANT_SUITS = ["#3b3f5c", "#5c3b4a", "#2f4f4f", "#4a3b5c", "#5c4a2f"];
+function ensureMerchantStats(g) {
+    if (!g.merchantStats || typeof g.merchantStats !== "object") g.merchantStats = {};
+    const st = g.merchantStats;
+    for (const k of ["count", "invested", "returned", "profit", "wins", "losses", "rejects", "scamRejected", "winStreak", "bestStreak", "wiped"])
+        if (!Number.isFinite(st[k])) st[k] = 0;
+    st.comeback = !!st.comeback; st.needComeback = !!st.needComeback;
+    return st;
+}
+const merchantUnlocked = (g) => (g.totalEarned || 0) >= 3000 || g.commercialLvl >= 4;
+function merchantClueGoodP(g, type) {
+    if (type === "real") return 0.78;
+    if (type === "risk") return 0.5;
+    const streak = ensureMerchantStats(g).winStreak; /* 连赢后骗子更逼真,专坑膨胀玩家 */
+    return Math.min(0.62, 0.32 + (streak >= 2 ? 0.2 : streak >= 1 ? 0.08 : 0));
+}
+function spawnMerchant(g) {
+    if (g.merchant || g.merchantDeal) return null;
+    const roll = Math.random();
+    const type = roll < 0.6 ? "scam" : roll < 0.85 ? "risk" : "real";
+    const name = MERCHANT_NAMES[Math.floor(Math.random() * MERCHANT_NAMES.length)];
+    const project = MERCHANT_PROJECTS[Math.floor(Math.random() * MERCHANT_PROJECTS.length)];
+    let promise;
+    if (type === "real") promise = Math.random() < 0.25 ? "承诺赚 80%~120%" : `承诺赚 ${30 + Math.floor(rand(0, 5)) * 10}%~80%`;
+    else if (type === "risk") promise = Math.random() < 0.3 ? "承诺赚 1~2 倍" : "承诺赚 2~4 倍";
+    else promise = Math.random() < 0.3 ? "承诺赚 50%~100%，稳得很" : `承诺赚 ${3 + Math.floor(rand(0, 6))} 倍，稳赚不赔`;
+    const pGood = merchantClueGoodP(g, type);
+    const clues = MERCHANT_CLUES.map((c) => {
+        const good = Math.random() < pGood;
+        const pool = good ? c.good : c.bad;
+        return { cat: c.cat, good, text: pool[Math.floor(Math.random() * pool.length)] };
+    });
+    /* 线索永远有好有坏:全好/全坏都翻一条,逼玩家综合判断 */
+    if (clues.every((c) => c.good) || clues.every((c) => !c.good)) {
+        const i = Math.floor(Math.random() * clues.length);
+        const src = MERCHANT_CLUES[i];
+        clues[i].good = !clues[i].good;
+        const pool = clues[i].good ? src.good : src.bad;
+        clues[i].text = pool[Math.floor(Math.random() * pool.length)];
+    }
+    const pos = eventSpawnPos(g);
+    g.merchant = { x: pos.x, y: pos.y, name, project, type, promise, clues,
+        pitch: MERCHANT_PITCHES[Math.floor(Math.random() * MERCHANT_PITCHES.length)],
+        suit: MERCHANT_SUITS[Math.floor(Math.random() * MERCHANT_SUITS.length)],
+        face: pos.x >= g.px ? -1 : 1, phase: rand(0, 6), t: MERCHANT_STAY, state: "offer", vx: 0, vy: 0, leaveT: 0 };
+    flashHint(g, `💼 ${name} 来谈「${project}」，${promise}。点他看线索再决定，45 秒后走人！`, 4.5);
+    beep(g, 880, 0.13, "triangle", 0.08);
+    setTimeout(() => beep(g, 1108, 0.15, "triangle", 0.08), 130);
+    return g.merchant;
+}
+function merchantLeave(g, fast) {
+    const m = g.merchant;
+    if (!m) return;
+    m.state = "leaving";
+    const a = Math.atan2(m.y - g.py, m.x - g.px) + rand(-0.5, 0.5);
+    const sp = fast ? 360 : 175;
+    m.vx = Math.cos(a) * sp; m.vy = Math.sin(a) * sp;
+    m.leaveT = fast ? 1.6 : 2.4;
+    m.face = m.vx >= 0 ? 1 : -1;
+    g.merchantT = rand(120, 240); /* 下一个商人 2~4 分钟后 */
+}
+function rejectMerchant(g) {
+    const m = g.merchant;
+    if (!m || m.state !== "offer") return false;
+    const st = ensureMerchantStats(g);
+    st.rejects++;
+    if (m.type === "scam") st.scamRejected++;
+    floater(g, m.x, m.y - 120, "拒绝了这笔生意", "#ffffff");
+    flashHint(g, `你拒绝了${m.name}的「${m.project}」，他悻悻地走了`, 2.6);
+    beep(g, 587, 0.12, "triangle", 0.07);
+    merchantLeave(g, false);
+    return true;
+}
+/* 投资:frac 为余额比例(0.1/0.3/0.6/1),金额当场扣掉,20~40 秒后结算 */
+function investMerchant(g, frac) {
+    const m = g.merchant;
+    if (!m || m.state !== "offer" || g.merchantDeal) return null;
+    const amount = frac >= 1 ? g.coins : Math.floor(g.coins * frac);
+    if (!(amount > 0)) return null;
+    g.coins -= amount;
+    const st = ensureMerchantStats(g);
+    st.count++; st.invested += amount;
+    const wait = rand(20, 40);
+    g.merchantDeal = { name: m.name, project: m.project, type: m.type, amount, frac,
+        tLeft: wait, tMax: wait, fleeAt: m.type === "scam" && Math.random() < 0.55 ? wait * rand(0.3, 0.65) : -1 };
+    m.state = "waiting"; m.t = 0;
+    floater(g, m.x, m.y - 130, `投资 ${amount} 金币`, "#f6c453");
+    flashHint(g, `已投 ${amount} 金币给${m.name}的「${m.project}」，${Math.ceil(wait)} 秒后出结果…`, 3.4);
+    beep(g, 740, 0.14, "triangle", 0.08);
+    setTimeout(() => beep(g, 988, 0.16, "triangle", 0.08), 120);
+    return g.merchantDeal;
+}
+const MERCHANT_FAIL_REASONS = {
+    scam: ["电话打不通，公司地址是假的——这是个骗子", "人去楼空，合同上的章是伪造的", "他卷款跑路了，项目从头到尾都是编的"],
+    risk: ["项目黄了：货砸在手里，投资打了水漂", "市场突变，合作方撤资，项目直接停摆", "成本失控，项目做到一半资金链断了"],
+    real: ["项目是真的，可惜经营不善，亏光了", "天灾人祸，货损严重，本金没保住", "回款方赖账，拖到最后成了坏账"],
+};
+const MERCHANT_WIN_REASONS = {
+    risk: ["项目爆了！高风险高回报，这次赌对了", "风口踩准了，利润翻着倍回来"],
+    real: ["项目稳稳落地，回款准时到账", "经营得当，分红比承诺的还实在"],
+};
+function resolveMerchantDeal(g, fled) {
+    const d = g.merchantDeal;
+    if (!d) return null;
+    g.merchantDeal = null;
+    const st = ensureMerchantStats(g);
+    let success = false, profitRate = 0;
+    if (!fled && d.type === "risk" && Math.random() < 0.3) { success = true; profitRate = rand(2, 4); }
+    else if (!fled && d.type === "real" && Math.random() < 0.6) { success = true; profitRate = rand(0.3, 0.8); }
+    let payout = 0, wipedExtra = 0;
+    if (success) {
+        const profit = Math.round(d.amount * profitRate);
+        payout = d.amount + profit;
+        g.coins += d.amount; /* 本金返还不算盈利 */
+        addCoins(g, profit);
+        st.returned += payout; st.profit += profit; st.wins++;
+        st.winStreak++; st.bestStreak = Math.max(st.bestStreak, st.winStreak);
+        burst(g, g.px, g.py - 70, ["#f6c453", "#a8cfa0", "#ffffff"], 40);
+        floater(g, g.px, g.py - 140, `投资大赚 +${profit} 金币!`, "#f6c453");
+        beep(g, 1047, 0.16, "triangle", 0.09);
+        setTimeout(() => beep(g, 1319, 0.18, "triangle", 0.09), 130);
+        setTimeout(() => beep(g, 1568, 0.22, "triangle", 0.09), 260);
+    } else {
+        st.losses++; st.profit -= d.amount; st.winStreak = 0;
+        if (d.frac >= 1) { /* 全投失败:余额清零,无防挫败 */
+            wipedExtra = g.coins;
+            st.profit -= wipedExtra;
+            g.coins = 0;
+            st.wiped++; st.needComeback = true;
+        }
+        floater(g, g.px, g.py - 140, `投资全亏 -${d.amount} 金币`, "#c94f42");
+        beep(g, 392, 0.2, "sawtooth", 0.06);
+        setTimeout(() => beep(g, 262, 0.28, "sawtooth", 0.06), 170);
+    }
+    const reasons = success ? MERCHANT_WIN_REASONS[d.type] : MERCHANT_FAIL_REASONS[d.type];
+    const result = { name: d.name, project: d.project, type: d.type, amount: d.amount, frac: d.frac,
+        success, payout, profit: payout - d.amount, fled: !!fled, wipedExtra,
+        reason: fled ? "他趁你不注意提前跑路了，钱一分没剩" : reasons[Math.floor(Math.random() * reasons.length)] };
+    g.merchantResult = result; /* 页面外壳读它弹结果窗 */
+    flashHint(g, success ? `💼 投资成功：${d.name}回款 ${payout} 金币，净赚 ${result.profit}！`
+        : `💼 投资失败：${d.amount} 金币全亏${d.frac >= 1 ? "，余额清零！" : ""}`, 4.5);
+    if (g.merchant && g.merchant.state === "waiting") merchantLeave(g, d.type === "scam");
+    else g.merchantT = rand(120, 240);
+    return result;
+}
+function updateMerchant(g, dt) {
+    const st = ensureMerchantStats(g);
+    if (st.needComeback && g.coins >= 3000) {
+        st.needComeback = false; st.comeback = true;
+        floater(g, g.px, g.py - 150, "东山再起！余额重新攒到 3000", "#a8cfa0");
+        flashHint(g, "🌅 东山再起：清零之后余额重新攒到 3000 金币！", 4);
+    }
+    const m = g.merchant;
+    if (m) {
+        m.phase += dt * (m.state === "leaving" ? 2.4 : 1);
+        if (m.state === "offer") {
+            m.face = g.px >= m.x ? 1 : -1;
+            m.t -= dt; /* 弹窗决策也算时间,过期走人 */
+            if (m.t <= 0) {
+                floater(g, m.x, m.y - 120, `${m.name} 等不及，走了…`, "#ffffff");
+                flashHint(g, `${m.name}等了 45 秒没等到答复，走了`, 2.6);
+                merchantLeave(g, false);
+            }
+        } else if (m.state === "leaving") {
+            m.x += m.vx * dt; m.y += m.vy * dt;
+            m.leaveT -= dt;
+            if (m.leaveT <= 0 || m.x < -60 || m.x > worldW(g) + 60 || m.y < -60 || m.y > worldH(g) + 60) g.merchant = null;
+        } else if (m.state === "waiting") {
+            m.face = g.px >= m.x ? 1 : -1;
+        }
+    }
+    if (g.merchantDeal) {
+        const d = g.merchantDeal;
+        d.tLeft -= dt;
+        if (d.fleeAt > 0 && d.tLeft <= d.fleeAt) {
+            if (g.merchant) {
+                floater(g, g.merchant.x, g.merchant.y - 140, "商人跑路了!!!", "#c94f42");
+                burst(g, g.merchant.x, g.merchant.y - 50, ["#c94f42", "#ffffff"], 18);
+            }
+            resolveMerchantDeal(g, true);
+        } else if (d.tLeft <= 0) resolveMerchantDeal(g, false);
+    } else if (!g.merchant && merchantUnlocked(g)) {
+        g.merchantT = (g.merchantT ?? rand(40, 80)) - dt;
+        if (g.merchantT <= 0) spawnMerchant(g);
+    }
+}
 const cap = (g) => BASKET_CAPS[g.basketLvl] ?? 100;
 const nestCap = (g) => 10 + g.coopLvl * 8 + (g.lands && g.lands.coop ? 20 : 0) + (g.henBonus || 0) * 2;
 const henCap = (g) => 3 + g.coopLvl * 2 + (g.lands && g.lands.coop ? 6 : 0) + (g.henBonus || 0); /* henBonus:旧存档额外母鸡同步抬高上限,已得进度不回收 */
@@ -2067,6 +2363,8 @@ function freshGame() {
         teleportCd: 0, teleportFx: [], flashHint: "", flashHintT: 0, pendingRawBox: 0, pendingTray: 0, autoFryT: 0,
         /* 随机福利:首次较快刷出让玩家认识,之后每 90~150 秒一个;闪电移速剩余进存档 */
         waveEmp: null, waveT: rand(22, 35), bolt: null, boltSpawnT: rand(48, 68), boltT: 0, adPopup: null,
+        /* 随机商人:解锁后首次 40~80 秒刷出,之后每 2~4 分钟;总账/在途投资进存档 */
+        merchant: null, merchantT: rand(40, 80), merchantDeal: null, merchantResult: null, merchantStats: null,
     };
     syncEntities(g);
     return g;
@@ -2091,14 +2389,16 @@ function syncEntities(g) {
     while (g.kitchen.length < KITCHEN_SLOTS) g.kitchen.push(null);
 }
 function serialize(g) {
-    const { coins, basketLvl, shoeLvl, coopLvl, hatchUnlocked, hatchLvl, fryLvl, commercialLvl, hens, goldenHens, henBonus, lands, taskIdx, guideSkipped, guideRewardClaimed, guideRewardPending, doubleT, totalCollected, totalFried, totalSold, totalMoneyCollected, totalHatched, muted, volume, basket, nest, tray, counter, moneyPile, paid, wageT, totalWages, rawBuffer, empPanelUsed, empSeq, totalCakes, totalOrders, cakeTray, order, orderT, nightOn, nightT, daily, achClaimed, totalEarned, mapExpanded, mapExpandPending, skin, skinsOwned, skinShards, signLast, signStreak, wheelSpins, speedT, boltT, research, dishTray, kitchen, totalDishesMade, totalDishSold, dishStats, researchDoneFlash } = g;
+    const { coins, basketLvl, shoeLvl, coopLvl, hatchUnlocked, hatchLvl, fryLvl, commercialLvl, hens, goldenHens, henBonus, lands, taskIdx, guideSkipped, guideRewardClaimed, guideRewardPending, doubleT, totalCollected, totalFried, totalSold, totalMoneyCollected, totalHatched, muted, volume, basket, nest, tray, counter, moneyPile, paid, wageT, totalWages, rawBuffer, empPanelUsed, empSeq, totalCakes, totalOrders, cakeTray, order, orderT, nightOn, nightT, daily, achClaimed, totalEarned, mapExpanded, mapExpandPending, skin, skinsOwned, skinShards, signLast, signStreak, wheelSpins, speedT, boltT, research, dishTray, kitchen, totalDishesMade, totalDishSold, dishStats, researchDoneFlash, merchantStats, merchantDeal } = g;
     const employees = g.employees.filter((e) => !e.trial).map((e) => ({ name: e.name, role: e.role, lvl: e.lvl, x: Math.round(e.x), y: Math.round(e.y), carry: e.carry, unpaid: e.unpaid })); /* 体验员工不进存档,刷新不白嫖成正式工 */
     return JSON.stringify({ mapV2: 5, /* 5=无空地网格坐标(核心1280x960/大图2560x1480) */ guideV: 2, coins, basketLvl, shoeLvl, coopLvl, hatchUnlocked, hatchLvl, fryLvl, commercialLvl, hens, goldenHens, henBonus: henBonus || 0, lands, taskIdx, guideSkipped: !!guideSkipped, guideRewardClaimed: !!guideRewardClaimed, guideRewardPending: !!guideRewardPending, doubleT: Math.max(0, Math.round(doubleT || 0)), totalCollected, totalFried, totalSold, totalMoneyCollected, totalHatched, muted, volume: clamp(Number.isFinite(volume) ? volume : 0.9, 0, 1), basket, nest, tray, counter, moneyPile, paid, employees, wageT, totalWages, rawBuffer, empPanelUsed, empSeq, totalCakes: totalCakes || 0, totalOrders: totalOrders || 0, cakeTray: cakeTray || [], order: order || null, orderT: orderT ?? 5, nightOn: !!nightOn, nightT: nightT ?? 120, daily: daily || null, achClaimed: Array.isArray(achClaimed) ? achClaimed : [], totalEarned: totalEarned || 0, mapExpanded: !!mapExpanded, mapExpandPending: !!mapExpandPending, skin: PLAYER_SKINS[skin] ? skin : "farmer", skinsOwned: Array.isArray(skinsOwned) ? skinsOwned.filter((id) => PLAYER_SKINS[id]) : ["farmer"], skinShards: skinShards || 0, signLast: signLast || "", signStreak: signStreak || 0, wheelSpins: wheelSpins || 0, speedT: Math.max(0, Math.round(speedT || 0)), boltT: Math.max(0, Math.round(boltT || 0)),
         research: research && Array.isArray(research.unlocked) ? { unlocked: research.unlocked.filter((id) => RECIPE_MAP[id]), active: research.active && RECIPE_MAP[research.active.id] ? { id: research.active.id, tLeft: Math.max(0, Math.round(research.active.tLeft || 0)), tMax: research.active.tMax || RECIPE_MAP[research.active.id].researchTime } : null } : { unlocked: [], active: null },
         dishTray: Array.isArray(dishTray) ? dishTray.filter(isDish).slice(0, DISH_CAP) : [],
         kitchen: Array.isArray(kitchen) ? kitchen.slice(0, KITCHEN_SLOTS).map((k) => k && RECIPE_MAP[k.id] ? { id: k.id, t: Math.max(0, k.t || 0), dur: Math.max(1, k.dur || RECIPE_MAP[k.id].time) } : null) : [null, null, null],
         totalDishesMade: totalDishesMade || 0, totalDishSold: totalDishSold || 0,
-        dishStats: dishStats && typeof dishStats === "object" ? dishStats : {}, researchDoneFlash: researchDoneFlash || "" });
+        dishStats: dishStats && typeof dishStats === "object" ? dishStats : {}, researchDoneFlash: researchDoneFlash || "",
+        merchantStats: merchantStats && typeof merchantStats === "object" ? merchantStats : null,
+        merchantDeal: merchantDeal && merchantDeal.amount > 0 ? { name: merchantDeal.name, project: merchantDeal.project, type: merchantDeal.type, amount: merchantDeal.amount, frac: merchantDeal.frac, tLeft: Math.max(1, Math.round(merchantDeal.tLeft || 20)), tMax: merchantDeal.tMax || 30, fleeAt: merchantDeal.fleeAt || -1 } : null });
 }
 function applySave(g, raw) {
     try {
@@ -2152,6 +2452,13 @@ function applySave(g, raw) {
         g.boltT = Number.isFinite(g.boltT) ? clamp(g.boltT, 0, EVENT_TRIAL) : 0;
         g.waveEmp = null; g.bolt = null; g.adPopup = null; /* 地图事件不跨刷新保留,重新计时刷出 */
         g.waveT = rand(22, 35); g.boltSpawnT = rand(48, 68);
+        /* 商人字段(旧存档兼容:默认无投资记录;在途投资跨刷新保留,商人回出生点旁等结果) */
+        ensureMerchantStats(g);
+        g.merchant = null; g.merchantResult = null; g.merchantT = rand(40, 80);
+        const md = g.merchantDeal;
+        g.merchantDeal = md && typeof md === "object" && md.amount > 0 && ["scam", "risk", "real"].includes(md.type)
+            ? { name: String(md.name || "商人"), project: String(md.project || "项目"), type: md.type, amount: Math.floor(md.amount), frac: clamp(Number(md.frac) || 0.1, 0.01, 1), tLeft: clamp(Number(md.tLeft) || 20, 1, 60), tMax: clamp(Number(md.tMax) || 30, 1, 60), fleeAt: Number.isFinite(md.fleeAt) ? md.fleeAt : -1 } : null;
+        if (g.merchantDeal) g.merchant = { x: POS.spawn.x + 200, y: POS.spawn.y + 60, name: g.merchantDeal.name, project: g.merchantDeal.project, type: g.merchantDeal.type, promise: "", clues: [], pitch: "", suit: MERCHANT_SUITS[0], face: -1, phase: 0, t: 0, state: "waiting", vx: 0, vy: 0, leaveT: 0 };
         if (g.taskIdx === 10 && !LANDS.some((l) => g.lands[l.key])) { /* 旧存档自由任务 -> 地皮任务 */ }
         /* 旧版任务链 7=扩建商业、8=雇员工,新版互换:按已完成情况迁移 taskIdx,
            已雇员工的跳到扩建步,已扩建未雇的回到雇员工步,两步都完成的进进阶目标 */
@@ -2533,6 +2840,9 @@ const ACHIEVEMENTS = [
     { id: "dishes50", icon: "🍽️", name: "厨房开火", desc: "累计做出 50 份新品", target: 50, value: (g) => g.totalDishesMade || 0, reward: 600 },
     { id: "dishSold100", icon: "🧾", name: "新品大卖", desc: "累计卖出 100 份新品", target: 100, value: (g) => g.totalDishSold || 0, reward: 1000 },
     { id: "feast1", icon: "👑", name: "富翁全蛋宴", desc: "卖出 1 份富翁全蛋宴", target: 1, value: (g) => (g.dishStats && g.dishStats.feast && g.dishStats.feast.sold) || 0, reward: 1500 },
+    { id: "wipe1", icon: "💸", name: "倾家荡产", desc: "全投商人失败，余额清零", target: 1, value: (g) => ensureMerchantStats(g).wiped, reward: 500 },
+    { id: "comeback1", icon: "🌅", name: "东山再起", desc: "清零后余额重新攒到 3000", target: 1, value: (g) => ensureMerchantStats(g).comeback ? 1 : 0, reward: 1500 },
+    { id: "sharpEye", icon: "🔍", name: "火眼金睛", desc: "拒绝 3 个骗子商人", target: 3, value: (g) => ensureMerchantStats(g).scamRejected, reward: 1000 },
 ];
 function claimAchievement(g, id) {
     const a = ACHIEVEMENTS.find((x) => x.id === id);
@@ -3216,6 +3526,7 @@ function update(g, dt, moveX, moveY, sprint) {
     }
     /* 随机福利:挥手员工/闪电标刷出消失、体验到期、闪电移速计时 */
     updateRandomEvents(g, dt);
+    updateMerchant(g, dt); /* 随机商人刷出/停留/投资结算 */
     /* 员工 */
     updateEmployees(g, dt);
     /* 自动交互：每 0.12 秒转移 1 个 */
@@ -5645,6 +5956,7 @@ function draw(ctx, g, viewW, viewH, dpr) {
     for (const c of g.customers) shadow(c.x, c.y + 26, 27);
     for (const e of g.employees) shadow(e.x, e.y + 27, 28);
     if (g.waveEmp) shadow(g.waveEmp.x, g.waveEmp.y + 27, 28);
+    if (g.merchant) shadow(g.merchant.x, g.merchant.y + 27, 28);
     shadow(g.px, g.py + 28, 30);
     /* 任务指引:脚下光圈 + 红色箭头。画在地面层(实体之下),不遮挡人物和背筐;
        箭头按地面投影旋转,始终指向当前任务目标,随人物移动/目标变化实时转向 */
@@ -6316,6 +6628,52 @@ function draw(ctx, g, viewW, viewH, dpr) {
         ctx.fillText(label, bx4, by4 + 19 * textBoost);
         ctx.textBaseline = "alphabetic";
     });
+    /* 随机商人:西装礼帽公文包 + 紫圈 + 气泡(谈生意/等结果/跑路) */
+    if (g.merchant && vis(g.merchant.x, g.merchant.y, 280)) addLive(g.merchant.y + 28, () => {
+        const m = g.merchant;
+        const leaving = m.state === "leaving";
+        const pulse = 1 + Math.sin(g.time * 5) * 0.08;
+        if (!leaving) {
+            ell(ctx, m.x, PY(m.y) + 26, 52 * pulse, 52 * pulse * SQUASH, "rgba(150,110,220,0.26)");
+            ctx.strokeStyle = "#8a5fd0"; ctx.lineWidth = 4.5; ctx.setLineDash([13, 9]); ctx.lineDashOffset = -g.time * 26;
+            ctx.beginPath(); ctx.ellipse(m.x, PY(m.y) + 26, 52 * pulse, 52 * pulse * SQUASH, 0, 0, Math.PI * 2); ctx.stroke();
+            ctx.setLineDash([]);
+        }
+        drawPerson(ctx, m.x, PY(m.y), {
+            shirt: m.suit, face: m.face, phase: m.phase, moving: leaving,
+            hat: "top", hatColor: m.suit, scale: 1.0, pants: "#2b2f45", shoes: "#1d1d26",
+            skin: SKINS[2],
+        });
+        /* 墨镜 + 公文包:一眼是来谈生意的 */
+        const hy2 = PY(m.y) - 45 - (leaving ? Math.abs(Math.sin(m.phase)) * 4.5 : Math.sin(m.phase * 0.35) * 1.3);
+        ell(ctx, m.x - 7, hy2, 7.5, 5.5, "#22222e"); ell(ctx, m.x + 8, hy2, 7.5, 5.5, "#22222e");
+        ctx.strokeStyle = "#22222e"; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(m.x - 1, hy2 - 1); ctx.lineTo(m.x + 2, hy2 - 1); ctx.stroke();
+        const bx2 = m.x - m.face * 34, by2 = PY(m.y) + 2;
+        ctx.strokeStyle = "#6e4517"; ctx.lineWidth = 4; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(bx2 - 9, by2 - 12); ctx.quadraticCurveTo(bx2, by2 - 24, bx2 + 9, by2 - 12); ctx.stroke();
+        ctx.fillStyle = "#8a5a2b"; rr(ctx, bx2 - 21, by2 - 13, 42, 32, 7); ctx.fill();
+        ctx.strokeStyle = "#5e3c17"; ctx.lineWidth = 2.6; ctx.stroke();
+        ctx.fillStyle = "#f6c453"; rr(ctx, bx2 - 6, by2 - 2, 12, 9, 3); ctx.fill();
+        ctx.strokeStyle = "rgba(94,60,23,0.7)"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(bx2 - 21, by2 + 3); ctx.lineTo(bx2 + 21, by2 + 3); ctx.stroke();
+        if (leaving) return;
+        const remain = m.state === "offer" ? Math.max(0, Math.ceil(m.t)) : Math.max(0, Math.ceil(g.merchantDeal ? g.merchantDeal.tLeft : 0));
+        const line1 = m.state === "offer" ? "💼 谈笔生意？" : "⏳ 项目进行中…";
+        const line2 = m.state === "offer" ? `${m.name}·${m.project} · 剩${remain}秒` : `${m.name} · ${remain}秒后出结果`;
+        ctx.font = fontPx(18);
+        const bw5 = Math.max(ctx.measureText(line1).width, ctx.measureText(line2).width) + 30 * textBoost;
+        const bh5 = 52 * textBoost, by5 = PY(m.y) - 118 - bh5 + Math.sin(g.time * 3.4) * 3;
+        const bx5 = clamp(m.x, viewL + bw5 / 2 + 6, viewR - bw5 / 2 - 6);
+        ctx.fillStyle = "rgba(246,240,255,0.98)"; rr(ctx, bx5 - bw5 / 2, by5, bw5, bh5, 16 * textBoost); ctx.fill();
+        ctx.strokeStyle = m.state === "offer" && remain <= 10 ? "#c94f42" : "#8a5fd0"; ctx.lineWidth = 3.4; ctx.stroke();
+        poly(ctx, [[m.x - 8, by5 + bh5 - 1], [m.x + 8, by5 + bh5 - 1], [m.x, by5 + bh5 + 12]], "rgba(246,240,255,0.98)");
+        ctx.fillStyle = "#4a2a7a"; ctx.textBaseline = "middle";
+        ctx.fillText(line1, bx5, by5 + 17 * textBoost);
+        ctx.font = fontPx(15); ctx.fillStyle = m.state === "offer" && remain <= 10 ? "#c62828" : "#6a4a9a";
+        ctx.fillText(line2, bx5, by5 + 39 * textBoost);
+        ctx.textBaseline = "alphabetic";
+    });
     /* 员工 */
     for (const e of g.employees) {
         if (!vis(e.x, e.y, 230)) continue;
@@ -6552,6 +6910,11 @@ function draw(ctx, g, viewW, viewH, dpr) {
             ctx.beginPath(); ctx.arc(mx + g.bolt.x * sx, my + g.bolt.y * sy, 5 + Math.sin(g.time * 5.5) * 1.4, 0, Math.PI * 2); ctx.fill();
             ctx.strokeStyle = "#b57e1e"; ctx.lineWidth = 2; ctx.stroke();
         }
+        if (g.merchant && g.merchant.state !== "leaving") { /* 商人:紫点脉冲 */
+            ctx.fillStyle = "#8a5fd0";
+            ctx.beginPath(); ctx.arc(mx + g.merchant.x * sx, my + g.merchant.y * sy, 5.5 + Math.sin(g.time * 5) * 1.4, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+        }
         ctx.fillStyle = "#fff";
         ctx.beginPath(); ctx.arc(mx + g.px * sx, my + g.py * sy, 4.2, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = "#c94f42"; ctx.lineWidth = 2; ctx.stroke();
@@ -6608,7 +6971,9 @@ var el = {};
  "wheelOverlay","btnWheelX","btnWheelClose","btnWheelSpin","wheelSvgWrap","wheelPrizes","wheelCoins","wheelToast",
  "skinOverlay","btnSkinX","btnSkinClose","skinGrid","skinShards","skinToast","btnShardExchange",
  "btnSettingsHome","btnSettingsSkin",
- "adOverlay","adTitle","adBadge","adBody","adProgress","adProgressFill","adCount","btnAdWatch","btnAdClose","btnAdX"].forEach(function (id) { el[id] = document.getElementById(id); });
+ "adOverlay","adTitle","adBadge","adBody","adProgress","adProgressFill","adCount","btnAdWatch","btnAdClose","btnAdX",
+ "merchantOverlay","merchantName","merchantProj","merchantPitch","merchantPromise","merchantClues","merchantMeta","merchantTiers","btnMerchantX","btnMerchantReject","btnMerchantClose",
+ "merchantResultOverlay","merchantResultTitle","merchantResultBadge","merchantResultAmount","merchantResultBody","btnMerchantResultClose"].forEach(function (id) { el[id] = document.getElementById(id); });
 var gameEl = document.getElementById("game");
 
 var keys = new Set();
@@ -6759,6 +7124,11 @@ function eventHit(e) {
     var bd = Math.hypot(x - bp.x, y - bp.y);
     if (bd < bestD) { bestD = bd; best = "bolt"; }
   }
+  if (game.merchant && game.merchant.state === "offer") {
+    var mp = worldToScreen(game.merchant.x, game.merchant.y - 60);
+    var md = Math.hypot(x - mp.x, y - mp.y);
+    if (md < bestD) { bestD = md; best = "merchant"; }
+  }
   return best;
 }
 var eventTap = null; /* 点挥手员工/闪电标:按下记位置,抬起确认为轻点才弹窗,不触发摇杆 */
@@ -6813,7 +7183,7 @@ function endDrag(e) {
     var etap = eventTap; eventTap = null;
     if (e.type === "pointerup" && performance.now() - etap.t < 600 &&
         Math.hypot(e.clientX - etap.sx, e.clientY - etap.sy) < 16 && !pinch)
-      openAdPopup(etap.kind);
+      if (etap.kind === "merchant") openMerchantPopup(); else openAdPopup(etap.kind);
     return;
   }
   if (minimapTap && minimapTap.id === e.pointerId) {
@@ -6917,6 +7287,8 @@ window.addEventListener("keydown", function (e) {
   else if (el.taskOverlay.classList.contains("show")) closePanel(el.taskOverlay, el.btnTask);
   else if (el.settingsOverlay.classList.contains("show")) setSettingsOpen(false);
   else if (el.adOverlay.classList.contains("show")) closeAdPopup();
+  else if (el.merchantOverlay.classList.contains("show")) closeMerchantPopup();
+  else if (el.merchantResultOverlay.classList.contains("show")) el.merchantResultOverlay.classList.remove("show");
   else if (el.empOverlay.classList.contains("show")) el.empOverlay.classList.remove("show");
   else if (el.signOverlay.classList.contains("show")) el.signOverlay.classList.remove("show");
   else if (el.skinOverlay.classList.contains("show")) el.skinOverlay.classList.remove("show");
@@ -6924,7 +7296,7 @@ window.addEventListener("keydown", function (e) {
 });
 /* ---- 面板通用:同时只开一个,打开不触发摇杆 ---- */
 function anyPanelOpen() {
-  return [el.settingsOverlay, el.upgradeOverlay, el.taskOverlay, el.empOverlay, el.guideOverlay, el.signOverlay, el.wheelOverlay, el.skinOverlay, el.adOverlay]
+  return [el.settingsOverlay, el.upgradeOverlay, el.taskOverlay, el.empOverlay, el.guideOverlay, el.signOverlay, el.wheelOverlay, el.skinOverlay, el.adOverlay, el.merchantOverlay, el.merchantResultOverlay]
     .some(function (o) { return o.classList.contains("show"); });
 }
 function syncPanelBtns() {
@@ -6933,7 +7305,7 @@ function syncPanelBtns() {
   el.btnSettings.setAttribute("aria-expanded", el.settingsOverlay.classList.contains("show") ? "true" : "false");
 }
 function closePanels(except) {
-  [el.settingsOverlay, el.upgradeOverlay, el.taskOverlay, el.empOverlay, el.signOverlay, el.wheelOverlay, el.skinOverlay, el.adOverlay].forEach(function (o) {
+  [el.settingsOverlay, el.upgradeOverlay, el.taskOverlay, el.empOverlay, el.signOverlay, el.wheelOverlay, el.skinOverlay, el.adOverlay, el.merchantOverlay, el.merchantResultOverlay].forEach(function (o) {
     if (o === el.adOverlay && o !== except && !adBusy) { adKind = null; game.adPopup = null; } /* 被其他面板顶掉时事件保留可再点 */
     if (o !== except) o.classList.remove("show");
   });
@@ -7142,6 +7514,25 @@ function progCard(icon, name, desc, prog, target, btnHtml, claimed) {
     "<div class=\"prog-bar" + (prog >= target ? " full" : "") + "\"><i style=\"width:" + pct + "%\"></i></div></div>" +
     btnHtml + "</div>";
 }
+function merchantLedgerHtml() {
+  var st = ensureMerchantStats(game);
+  if (!merchantUnlocked(game) && !st.count && !st.rejects)
+    return "<p class=\"settings-note\">💼 随机商人：累计盈利满 3000 或商业 Lv.4 后，地图上会刷西装商人谈投资——高风险高回报，全投失败余额清零。</p>";
+  var net = st.profit;
+  return "<div class=\"store-card\" style=\"margin-top:12px\"><div class=\"store-head\">" +
+    "<span class=\"store-name\">💼 商人投资总账</span>" +
+    "<span class=\"store-num\" style=\"color:" + (net >= 0 ? "#3c7a30" : "#c62828") + "\">净" + (net >= 0 ? "赚 " : "亏 ") + Math.abs(net) + " 金币</span></div>" +
+    "<div class=\"store-items\">" +
+    "<span class=\"store-chip\">投资 " + st.count + " 次</span>" +
+    "<span class=\"store-chip\">累计投入 " + st.invested + "</span>" +
+    "<span class=\"store-chip\">累计回款 " + st.returned + "</span>" +
+    "<span class=\"store-chip\">胜 " + st.wins + " / 负 " + st.losses + "</span>" +
+    "<span class=\"store-chip\">拒绝 " + st.rejects + " 次</span>" +
+    (st.winStreak >= 2 ? "<span class=\"store-chip\">🔥 连赢 " + st.winStreak + "（骗子更逼真）</span>" : "") +
+    (st.wiped ? "<span class=\"store-chip\">💸 清零 " + st.wiped + " 次</span>" : "") +
+    (game.merchantDeal ? "<span class=\"store-chip\">⏳ 在途投资 " + game.merchantDeal.amount + " · 剩 " + Math.ceil(game.merchantDeal.tLeft) + " 秒</span>" : "") +
+    "</div></div>";
+}
 function renderTaskPanel() {
   ensureDaily(game);
   el.taskCoins.textContent = game.coins;
@@ -7198,7 +7589,8 @@ function renderTaskPanel() {
   }).join("") + "</div>" +
     "<p class=\"settings-note\"><span class=\"nb\">累计已卖 " + game.totalSold + " 个</span> · <span class=\"nb\">累计盈利 " + (game.totalEarned || 0) + " 金币</span> · <span class=\"nb\">累计收钱 " + game.totalMoneyCollected +
     " 金币</span> · <span class=\"nb\">母鸡 " + game.hens + " 只</span> · <span class=\"nb\">员工 " + empCount(game) + " 名</span>" +
-    " · <span class=\"nb\">已研发 " + ensureResearch(game).unlocked.length + "/7 道新品</span> · <span class=\"nb\">新品已做 " + (game.totalDishesMade || 0) + " 份</span> · <span class=\"nb\">新品已卖 " + (game.totalDishSold || 0) + " 份</span></p>";
+    " · <span class=\"nb\">已研发 " + ensureResearch(game).unlocked.length + "/7 道新品</span> · <span class=\"nb\">新品已做 " + (game.totalDishesMade || 0) + " 份</span> · <span class=\"nb\">新品已卖 " + (game.totalDishSold || 0) + " 份</span></p>" +
+    merchantLedgerHtml();
   paintIcons(el.taskOverlay);
 }
 el.btnTask.addEventListener("click", function () {
@@ -7309,6 +7701,77 @@ el.btnAdWatch.addEventListener("click", function () {
     saveNow(); syncHud();
   };
   tick();
+});
+
+/* ---- 随机商人投资弹窗:看线索选档位,决策时间也算进 45 秒停留 ---- */
+function syncMerchantPopup() {
+  var m = game.merchant;
+  if (!m || m.state !== "offer") return;
+  var remain = Math.max(0, Math.ceil(m.t));
+  el.merchantMeta.innerHTML = "当前余额 <b style=\"color:#7a4a00\">" + game.coins + " 金币</b> · 商人 <b>" + remain + " 秒</b>后走人<br>" +
+    "失败投资额全部亏损，全投失败余额清零。线索有真有假，自己判断。";
+  el.merchantTiers.querySelectorAll("[data-invest]").forEach(function (btn) {
+    var frac = Number(btn.getAttribute("data-invest"));
+    var amount = frac >= 1 ? game.coins : Math.floor(game.coins * frac);
+    btn.querySelector("small").textContent = amount > 0 ? "投 " + amount + " 金币" : "余额不足";
+    btn.disabled = amount <= 0;
+  });
+}
+function openMerchantPopup() {
+  var m = game.merchant;
+  if (homeOpen || !m || m.state !== "offer") return;
+  el.merchantName.textContent = m.name;
+  el.merchantProj.textContent = "项目：" + m.project;
+  el.merchantPitch.textContent = "“" + m.pitch + "”";
+  el.merchantPromise.textContent = "💰 " + m.promise;
+  el.merchantClues.innerHTML = m.clues.map(function (c) {
+    return "<li><span class=\"clue-cat\">" + c.cat + "</span><span>" + c.text + "</span></li>";
+  }).join("");
+  syncMerchantPopup();
+  closePanels(el.merchantOverlay);
+  stopMoveInput(); keys.clear();
+  el.merchantOverlay.classList.add("show");
+  beep(game, 988, 0.12, "triangle", 0.07);
+}
+function closeMerchantPopup() { el.merchantOverlay.classList.remove("show"); }
+el.btnMerchantClose.addEventListener("click", function () { ensureAudio(); closeMerchantPopup(); });
+el.btnMerchantX.addEventListener("click", function () { ensureAudio(); closeMerchantPopup(); });
+el.merchantOverlay.addEventListener("click", function (e) { if (e.target === el.merchantOverlay) closeMerchantPopup(); });
+el.btnMerchantReject.addEventListener("click", function () {
+  ensureAudio();
+  if (rejectMerchant(game)) { closeMerchantPopup(); saveNow(); syncHud(); }
+});
+el.merchantTiers.addEventListener("click", function (e) {
+  var btn = e.target.closest ? e.target.closest("[data-invest]") : null;
+  if (!btn || btn.disabled) return;
+  ensureAudio();
+  var deal = investMerchant(game, Number(btn.getAttribute("data-invest")));
+  closeMerchantPopup();
+  if (deal) { saveNow(); syncHud(); }
+  else flashHint(game, "商人已经走了，这笔生意没谈成", 2.4);
+});
+/* 投资结果弹窗:结算后由 syncHud 在无其他面板时弹出,只弹一次 */
+function showMerchantResult(r) {
+  var typeName = r.type === "scam" ? "骗子" : r.type === "risk" ? "高风险项目" : "真商人";
+  el.merchantResultTitle.textContent = r.success ? "🎉 投资成功！" : r.fled ? "🏃 商人跑路了！" : "💸 投资失败";
+  el.merchantResultBadge.textContent = r.success ? "💰" : r.fled ? "🏃" : "💸";
+  el.merchantResultAmount.textContent = r.success ? "+" + r.profit + " 金币" : "-" + r.amount + " 金币";
+  el.merchantResultAmount.className = "merchant-result-amount " + (r.success ? "win" : "lose");
+  el.merchantResultBody.innerHTML =
+    r.name + "的「" + r.project + "」揭晓：<b>" + typeName + "</b>。<br>" + r.reason + "。<br>" +
+    (r.success
+      ? "投入 " + r.amount + "，回款 <b>" + r.payout + " 金币</b>（本金+利润），当前余额 " + game.coins + "。"
+      : "投入的 " + r.amount + " 金币全部亏损" +
+        (r.frac >= 1 ? "，<b>全投失败，余额清零</b>" + (r.wipedExtra > 0 ? "（等待期赚的 " + r.wipedExtra + " 也没了）" : "") + "。靠产业重新赚回来吧。" : "，当前余额 " + game.coins + "。"));
+  closePanels(el.merchantResultOverlay);
+  stopMoveInput(); keys.clear();
+  el.merchantResultOverlay.classList.add("show");
+  el.btnMerchantResultClose.focus();
+}
+el.btnMerchantResultClose.addEventListener("click", function () {
+  ensureAudio();
+  el.merchantResultOverlay.classList.remove("show");
+  saveNow(); syncHud();
 });
 
 /* ---- 员工面板 ---- */
@@ -7749,6 +8212,19 @@ function syncHud() {
       !el.skinOverlay.classList.contains("show") && !el.adOverlay.classList.contains("show"))
     showExpandReward();
   syncResearchBadges();
+  /* 商人弹窗:倒计时/档位金额实时刷新;商人过期走人则关窗提示 */
+  if (el.merchantOverlay.classList.contains("show")) {
+    if (!game.merchant || game.merchant.state !== "offer") {
+      closeMerchantPopup();
+      flashHint(game, "商人等不及，已经走了", 2.4);
+    } else syncMerchantPopup();
+  }
+  if (!homeOpen && game.merchantResult && !anyPanelOpen()) {
+    var mr = game.merchantResult;
+    game.merchantResult = null;
+    saveNow();
+    showMerchantResult(mr);
+  }
   if (el.upgradeOverlay.classList.contains("show") && activeUpgradeTab === "research") {
     if (game.researchDoneFlash) {
       var doneId = game.researchDoneFlash;
@@ -7788,6 +8264,10 @@ function syncHud() {
     evParts.push("👋体验员工 " + trialNow.name + "·" + EMP_ROLES[trialNow.role].name + " " +
       Math.floor(ts2 / 60) + ":" + String(ts2 % 60).padStart(2, "0"));
   }
+  if (game.merchantDeal)
+    evParts.push("💼投资 " + game.merchantDeal.amount + " · " + Math.ceil(game.merchantDeal.tLeft) + "秒出结果");
+  else if (game.merchant && game.merchant.state === "offer")
+    evParts.push("💼" + game.merchant.name + "谈生意 · 剩" + Math.ceil(game.merchant.t) + "秒");
   if (game.lands.order && game.order)
     evParts.push("订单 " + ITEM_NAMES[game.order.item] + " " + game.order.got + "/" + game.order.need + " · " + Math.ceil(game.order.tLeft) + "秒");
   else if (game.lands.night && game.nightOn)
