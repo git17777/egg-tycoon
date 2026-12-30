@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
 <meta name="color-scheme" content="light" />
 <meta name="theme-color" content="#5d9448" />
-<meta name="description" content="煎蛋成富翁：前期在清爽核心农场收鸡蛋、煎鸡蛋、卖给顾客、收钱升级；累计盈利破万后向东向南扩图，解锁地皮与商业带，烘焙蛋糕、逛夜市、接批发订单。还有每日签到、皮肤和金币转盘，进度保存在本机浏览器。" />
+<meta name="description" content="煎蛋成富翁：前期在清爽核心农场收鸡蛋、煎鸡蛋、卖给顾客、收钱升级；累计盈利破万后向东向南扩图，解锁地皮与商业带，烘焙蛋糕、逛夜市、接批发订单，还能研发茶叶蛋、蛋炒饭、蛋挞等新品类。还有每日签到、皮肤和金币转盘，进度保存在本机浏览器。" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cellipse cx='50' cy='54' rx='34' ry='42' fill='%23fff6e0' stroke='%237c4f2a' stroke-width='6'/%3E%3Ccircle cx='50' cy='58' r='15' fill='%23f0b23e' stroke='%237c4f2a' stroke-width='4'/%3E%3C/svg%3E" />
 <title>煎蛋成富翁</title>
 <meta property="og:title" content="煎蛋成富翁" />
@@ -492,6 +492,13 @@
   .prog-bar i { display: block; height: 100%; border-radius: 999px; background: #6aa84f; }
   .prog-bar.full i { background: #f0b23e; }
   .up-card.claimed { opacity: .62; }
+  /* 研发页签:三层配方分组标题 + 锁定卡降透明,倒计时进度条复用 prog-bar */
+  .tier-title { margin: 16px 2px 0; font-size: 15px; font-weight: 900; color: #7a4a16; display: flex; align-items: center; gap: 8px; }
+  .tier-title:first-child { margin-top: 2px; }
+  .tier-title .ui-icon { width: 21px; height: 21px; flex: none; }
+  .tier-title span { font-size: 12.5px; font-weight: 800; color: #a07c46; }
+  .up-card.recipe-locked { opacity: .66; }
+  .up-card.recipe-done { border-color: #7fb069; background: #f2f7e4; }
   .store-grid { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .store-card {
     padding: 11px 12px; border-radius: 17px;
@@ -983,7 +990,7 @@
 
   <!-- 底部只放 4 个按钮:升级 / 任务 / 设置 / 地图,等宽大按钮 -->
   <div class="bottom-bar" role="toolbar" aria-label="功能按钮">
-    <button type="button" class="upgrade" id="btnUpgrade" aria-label="打开升级面板" aria-haspopup="dialog" aria-controls="upgradeOverlay" aria-expanded="false"><span id="upgradeGuideArrow" aria-hidden="true"><canvas class="ui-icon " data-icon="arrowDown" width="72" height="72" aria-hidden="true"></canvas></span><canvas class="ui-icon tb-icon" data-icon="upgrade" width="72" height="72" aria-hidden="true"></canvas><span class="tb-label">升级</span></button>
+    <button type="button" class="upgrade" id="btnUpgrade" aria-label="打开升级与研发面板" aria-haspopup="dialog" aria-controls="upgradeOverlay" aria-expanded="false"><span id="upgradeGuideArrow" aria-hidden="true"><canvas class="ui-icon " data-icon="arrowDown" width="72" height="72" aria-hidden="true"></canvas></span><canvas class="ui-icon tb-icon" data-icon="upgrade" width="72" height="72" aria-hidden="true"></canvas><span class="tb-label">升级</span><span class="btn-badge" id="upgradeBadge"></span></button>
     <button type="button" id="btnTask" aria-label="打开任务面板（每日任务、成就、仓库）" aria-haspopup="dialog" aria-controls="taskOverlay" aria-expanded="false"><canvas class="ui-icon tb-icon" data-icon="clipboard" width="72" height="72" aria-hidden="true"></canvas><span class="tb-label">任务</span><span class="btn-badge" id="taskBadge"></span></button>
     <button type="button" id="btnSettings" aria-label="打开设置（声音设置和玩法介绍）" aria-haspopup="dialog" aria-controls="settingsOverlay" aria-expanded="false"><canvas class="ui-icon tb-icon" data-icon="gear" width="72" height="72" aria-hidden="true"></canvas><span class="tb-label">设置</span></button>
     <button type="button" id="btnMap" aria-label="打开小地图" aria-expanded="false"><canvas class="ui-icon tb-icon" data-icon="map" width="72" height="72" aria-hidden="true"></canvas><span class="tb-label">地图</span></button>
@@ -1041,7 +1048,8 @@
         <li>鸡舍收蛋进背筐 → 把生蛋放进<b>暂存箱</b>，煎蛋区<b>自动下锅煎蛋</b>（不用站在圈里），煎好自动上出餐台 → 去出餐台取煎蛋 → 商业区放上柜台卖给顾客 → 金币 收银台收钱。站在煎蛋圈里可以让煎蛋加速 ×1.5，也可以把背筐生蛋直接下锅，但都不是必需。</li>
         <li><b>新手引导</b>：目标变化时左上任务条出现 5 秒、写清下一步和进度（如收蛋 3/5）后自动消失不挡视角，按收蛋→煎蛋→卖蛋→收钱→升级背筐→解锁孵化区→雇员工→扩建商业一步步带你，脚下红箭头一直指路；金币不够买下一步时，箭头会先指你去卖蛋攒钱，不用在牌子前干等。走完核心引导发一次性大奖：<b>金币 +500、双倍收益 5 分钟</b>（卖蛋/蛋糕/小费/订单收入翻倍）。任务条出现时点「跳过引导」可跳过自由经营，但不发完成大奖；老存档已走完的不会重复引导和发奖。</li>
         <li><b>暂存箱</b>（煎蛋区西北角）：把背筐里的生鸡蛋（金鸡蛋也可以）背进暂存箱的发光圈自动存入（上限 60 个，满了会提示、蛋不会丢）。<b>只要暂存箱里有生蛋、锅空闲，煎蛋区就自动下锅</b>，人物走远也照常煎，煎好自动上出餐台，循环到暂存箱没蛋或出餐台满（20 个）为止；出餐台取走后自动继续。想留着孵化或烤蛋糕的蛋别放暂存箱，背在筐里带过去。</li>
-        <li><b>升级</b>：点底部金色「升级」按钮打开升级面板，背筐、鞋子、鸡舍、煎蛋区、孵化区、商业扩建、招聘、培训 8 项都在里面，金币够点按钮立刻升级。前期地图上没有升级牌、就用这个按钮；盈利破万扩图后南边升级区和地图升级牌出现，站牌上也能升级，价格一样、已付金额和面板互通。</li>
+        <li><b>升级</b>：点底部金色「升级」按钮打开升级面板，背筐、鞋子、鸡舍、煎蛋区、孵化区、商业扩建、招聘、培训 8 项都在「升级」页签里，金币够点按钮立刻升级；旁边还有「研发」页签做新品类（见下）。前期地图上没有升级牌、就用这个按钮；盈利破万扩图后南边升级区和地图升级牌出现，站牌上也能升级，价格一样、已付金额和面板互通。</li>
+        <li><b>研发新品类</b>：点底部「升级」切到「研发」页签，三层配方逐层解锁——基础<b>茶叶蛋/卤蛋</b>，中级<b>鸡蛋羹/蛋炒饭/蛋挞</b>，高级<b>金蛋布丁/富翁全蛋宴</b>（全蛋宴 8 蛋卖 300 金币）。研发要花金币并等倒计时（同时只能研 1 个），还要先研前置配方、商业等级和累计盈利达标。研发完成后，煎蛋区旁的<b>新品厨房</b>（3 个灶位）自动从暂存箱取普通鸡蛋按配方生产（会留 8 个蛋保煎蛋，金鸡蛋不拿来做新品），成品上出餐台新品格，去出餐台取货、送餐员也会帮忙送上柜台。商业等级越高顾客越挑剔，头顶气泡会点名想吃的新品，柜台缺货会等一会儿、等不到就流失或改买别的——煎蛋和新品的产能要平衡好。煎蛋员兼顾新品厨房，等级越高做得越快。</li>
         <li><b>任务</b>：点底部「任务」按钮，里面有三个页签——<b>每日任务</b>（每天 3 个，如卖煎蛋、收金币，完成领金币，每日重置）、<b>成就</b>（累计卖蛋、解锁地皮、雇满员工等里程碑，达成领一次奖）、<b>仓库</b>（背筐、暂存箱、出餐台、柜台等库存一目了然）。有奖励可领时按钮上会出现红色数字提醒。</li>
         <li><b>解锁地皮（扩图后）</b>：扩开的区域里有 4 块地皮，未解锁时金色光圈围着、能进不能用；站在解锁牌上、金币够时自动扣钱解锁，不够只提示差额：东边<b>扩建鸡舍</b>（600，母鸡上限+6、鸡窝+20）、东边<b>美食广场</b>（1000，顾客更多、售价+10%）、南边<b>员工宿舍</b>（1500，员工上限+2、工资-20%）、南边<b>金蛋牧场</b>（2500，孵化位+2、金母鸡和金鸡蛋更常见）。</li>
         <li><b>雇佣员工</b>：在「升级」面板点招聘，花 200 金币雇第一名员工（之后每次 ×1.8，商业区扩建一级上限 +1，解锁员工宿舍再 +2，最多 8 名），培训也在升级面板。点顶部「员工」按钮打开面板，随时切换岗位。</li>
@@ -1103,10 +1111,15 @@
       </div>
       <div class="panel-sub">
         <span class="coins-now"><canvas class="ui-icon " data-icon="coin" width="72" height="72" aria-hidden="true"></canvas><span id="upgradeCoins">0</span></span>
-        <span>在这里就能升级；地图升级牌价格一样、已付金额互通。</span>
+        <span id="upgradeSub">在这里就能升级；地图升级牌价格一样、已付金额互通。</span>
+      </div>
+      <div class="tab-row" role="tablist" aria-label="升级与研发">
+        <button type="button" role="tab" data-utab="upgrade" aria-selected="true"><canvas class="ui-icon " data-icon="upgrade" width="72" height="72" aria-hidden="true"></canvas>升级</button>
+        <button type="button" role="tab" data-utab="research" aria-selected="false"><canvas class="ui-icon " data-icon="flask" width="72" height="72" aria-hidden="true"></canvas>研发<span class="btn-badge" id="researchBadge"></span></button>
       </div>
       <div class="panel-toast" id="upgradeToast" role="status"></div>
       <div class="card-list" id="upgradeList"></div>
+      <div id="researchList" style="display:none"></div>
       <button type="button" class="primary" id="btnUpgradeClose">关闭，继续赚钱！</button>
     </div>
   </div>
@@ -1777,8 +1790,27 @@ const BASKET_NAMES = ["小竹筐", "大竹筐", "背篓", "大背篓", "推车",
 const COMM_NAMES = ["", "路边小摊", "早餐摊", "早餐店", "美食街", "煎蛋富翁"];
 const COMM_COSTS = [0, 0, 200, 500, 1200, 3000];
 const COMM_MULT = [1, 1, 1, 1.2, 1.5, 2];
-const PRICE = { raw: 2, goldRaw: 10, fried: 6, perfect: 15, goldFried: 75, cake: 18, goldCake: 150 };
-const ITEM_NAMES = { raw: "生鸡蛋", goldRaw: "金鸡蛋", fried: "煎蛋", perfect: "完美煎蛋", goldFried: "金煎蛋", cake: "蛋糕", goldCake: "金蛋糕" };
+const PRICE = { raw: 2, goldRaw: 10, fried: 6, perfect: 15, goldFried: 75, cake: 18, goldCake: 150, teaEgg: 25, braisedEgg: 32, eggCustard: 40, eggRice: 45, eggTart: 60, goldPudding: 140, feast: 300 };
+const ITEM_NAMES = { raw: "生鸡蛋", goldRaw: "金鸡蛋", fried: "煎蛋", perfect: "完美煎蛋", goldFried: "金煎蛋", cake: "蛋糕", goldCake: "金蛋糕", teaEgg: "茶叶蛋", braisedEgg: "卤蛋", eggCustard: "鸡蛋羹", eggRice: "蛋炒饭", eggTart: "蛋挞", goldPudding: "金蛋布丁", feast: "富翁全蛋宴" };
+/* ================= 新品类配方与研发(后期内容深度) =================
+   三层研发树:前置配方 + 商业等级 + 累计盈利三重门槛,研发花金币+倒计时(同时 1 个)。
+   解锁后新品厨房 3 灶位自动从暂存箱取普通鸡蛋生产(留 KITCHEN_RESERVE 个保煎蛋,
+   金鸡蛋不入配方,留给金煎蛋/金蛋糕),成品进出餐台新品格 dishTray,再上柜台卖。
+   售价按耗蛋递增:茶叶蛋 2蛋25、蛋炒饭 3蛋45、蛋挞 2蛋60、全蛋宴 8蛋300。 */
+const RECIPES = [
+    { id: "teaEgg", tier: 1, eggs: 2, time: 6, cost: 600, researchTime: 30, comm: 2, earned: 800, pre: null, target: 6, desc: "茶香入味，早餐摊招牌" },
+    { id: "braisedEgg", tier: 1, eggs: 2, time: 7, cost: 900, researchTime: 45, comm: 2, earned: 1500, pre: "teaEgg", target: 6, desc: "老卤慢煨，越嚼越香" },
+    { id: "eggCustard", tier: 2, eggs: 2, time: 8, cost: 2500, researchTime: 60, comm: 3, earned: 4000, pre: "braisedEgg", target: 5, desc: "嫩滑如豆腐，老少都爱" },
+    { id: "eggRice", tier: 2, eggs: 3, time: 10, cost: 4000, researchTime: 75, comm: 3, earned: 7000, pre: "eggCustard", target: 5, desc: "粒粒分明，锅气十足" },
+    { id: "eggTart", tier: 2, eggs: 2, time: 12, cost: 6000, researchTime: 90, comm: 4, earned: 10000, pre: "eggRice", target: 4, desc: "酥皮嫩芯，下午茶爆款" },
+    { id: "goldPudding", tier: 3, eggs: 4, time: 15, cost: 12000, researchTime: 120, comm: 5, earned: 20000, pre: "eggTart", target: 3, desc: "金黄透亮，富翁的甜品" },
+    { id: "feast", tier: 3, eggs: 8, time: 18, cost: 25000, researchTime: 180, comm: 5, earned: 40000, pre: "goldPudding", target: 2, desc: "八蛋同席，镇店之宝" },
+];
+const RECIPE_MAP = {}; for (const r of RECIPES) RECIPE_MAP[r.id] = r;
+const DISH_KINDS = RECIPES.map((r) => r.id);
+const isDish = (item) => DISH_KINDS.indexOf(item) >= 0;
+const DISH_CAP = 24; /* 出餐台新品格容量:满了厨房暂停,取走后继续 */
+const KITCHEN_SLOTS = 3, KITCHEN_RESERVE = 8; /* 3 灶位并行;暂存箱留 8 蛋保煎蛋,其余才做新品 */
 /* 新手引导与任务系统同一套:任务条/红箭头/小地图红点统一读 currentTask。
    核心引导 = 0~8 步(收蛋→煎蛋→卖蛋→收钱→升级背筐→解锁孵化→孵小鸡→雇员工→扩建商业),
    走完扩建商业一步发一次性大奖;之后是进阶目标(员工面板/地皮/烘焙/夜市/订单)。
@@ -1802,13 +1834,15 @@ const TASKS = [
     { text: "攒 5000金币解锁「夜市小吃街」", reward: 200, x: 2200, y: 884 },
     { text: "攒 8000金币解锁「批发订单站」", reward: 300, x: 2200, y: 1404 },
     { text: "完成一单批发订单拿大奖", reward: 200, x: 2200, y: 1250 },
+    { text: "点「升级」→「研发」，研发第一道新品", reward: 300, x: 500, y: 768 },
+    { text: "卖出 20 份新品，顾客点名要吃", reward: 500, x: 800, y: 768 },
     { text: "自由经营，成为煎蛋富翁！", reward: 0, x: 2200, y: 768 },
 ];
 const CUSTOMER_COLORS = ["#e2a0a4", "#8fc1d4", "#ffd166", "#a8cfa0", "#bfa8d8", "#ffab7a", "#9fd0c4"];
 /* ================= 员工系统 ================= */
 const EMP_ROLES = {
     collector: { name: "收蛋员", icon: "🧺", color: "#f2b705", hat: "🧢", idle: "等鸡蛋…" },
-    fryer:     { name: "煎蛋员", icon: "🍳", color: "#c94f42", hat: "👨‍🍳", idle: "自动煎蛋加速中" },
+    fryer:     { name: "煎蛋员", icon: "🍳", color: "#c94f42", hat: "👨‍🍳", idle: "煎蛋+新品加速中" },
     deliverer: { name: "送餐员", icon: "🚶", color: "#3a86c4", hat: "🧢", idle: "等煎蛋…" },
     seller:    { name: "售货员", icon: "🛎️", color: "#58a447", hat: "🎀", idle: "客人快来" },
     cashier:   { name: "收银员", icon: "💰", color: "#7c5cbf", hat: "🎩", idle: "等收钱…" },
@@ -2021,6 +2055,9 @@ function freshGame() {
         skin: "farmer", skinsOwned: ["farmer"], skinShards: 0,
         signLast: "", signStreak: 0, wheelSpins: 0, speedT: 0,
         totalCakes: 0, totalOrders: 0, cakeTray: [], order: null, orderT: 5, nightOn: false, nightT: 120,
+        /* 研发/新品:老存档默认未研发,见 applySave 兼容 */
+        research: { unlocked: [], active: null }, dishTray: [], kitchen: [null, null, null],
+        totalDishesMade: 0, totalDishSold: 0, dishStats: {}, researchDoneFlash: "", pendingDish: 0, kitchenT: 0, dishHintT: 0,
         daily: null, achClaimed: [],
         muted: false, volume: 0.9, basket: [], nest: ["raw", "raw", "raw", "raw", "raw"], tray: [], counter: [], moneyPile: 0, paid: {},
         px: POS.spawn.x, py: POS.spawn.y, face: 1, walkPhase: 0, moving: false, basketBounce: 0, fullShake: 0,
@@ -2049,11 +2086,19 @@ function syncEntities(g) {
     if (!Array.isArray(g.ovens)) g.ovens = [];
     while (g.ovens.length < 3)
         g.ovens.push({ item: null, t: 0, dur: 9, reserved: false });
+    if (!Array.isArray(g.kitchen)) g.kitchen = [];
+    g.kitchen.length = Math.min(g.kitchen.length, KITCHEN_SLOTS);
+    while (g.kitchen.length < KITCHEN_SLOTS) g.kitchen.push(null);
 }
 function serialize(g) {
-    const { coins, basketLvl, shoeLvl, coopLvl, hatchUnlocked, hatchLvl, fryLvl, commercialLvl, hens, goldenHens, henBonus, lands, taskIdx, guideSkipped, guideRewardClaimed, guideRewardPending, doubleT, totalCollected, totalFried, totalSold, totalMoneyCollected, totalHatched, muted, volume, basket, nest, tray, counter, moneyPile, paid, wageT, totalWages, rawBuffer, empPanelUsed, empSeq, totalCakes, totalOrders, cakeTray, order, orderT, nightOn, nightT, daily, achClaimed, totalEarned, mapExpanded, mapExpandPending, skin, skinsOwned, skinShards, signLast, signStreak, wheelSpins, speedT, boltT } = g;
+    const { coins, basketLvl, shoeLvl, coopLvl, hatchUnlocked, hatchLvl, fryLvl, commercialLvl, hens, goldenHens, henBonus, lands, taskIdx, guideSkipped, guideRewardClaimed, guideRewardPending, doubleT, totalCollected, totalFried, totalSold, totalMoneyCollected, totalHatched, muted, volume, basket, nest, tray, counter, moneyPile, paid, wageT, totalWages, rawBuffer, empPanelUsed, empSeq, totalCakes, totalOrders, cakeTray, order, orderT, nightOn, nightT, daily, achClaimed, totalEarned, mapExpanded, mapExpandPending, skin, skinsOwned, skinShards, signLast, signStreak, wheelSpins, speedT, boltT, research, dishTray, kitchen, totalDishesMade, totalDishSold, dishStats, researchDoneFlash } = g;
     const employees = g.employees.filter((e) => !e.trial).map((e) => ({ name: e.name, role: e.role, lvl: e.lvl, x: Math.round(e.x), y: Math.round(e.y), carry: e.carry, unpaid: e.unpaid })); /* 体验员工不进存档,刷新不白嫖成正式工 */
-    return JSON.stringify({ mapV2: 5, /* 5=无空地网格坐标(核心1280x960/大图2560x1480) */ guideV: 2, coins, basketLvl, shoeLvl, coopLvl, hatchUnlocked, hatchLvl, fryLvl, commercialLvl, hens, goldenHens, henBonus: henBonus || 0, lands, taskIdx, guideSkipped: !!guideSkipped, guideRewardClaimed: !!guideRewardClaimed, guideRewardPending: !!guideRewardPending, doubleT: Math.max(0, Math.round(doubleT || 0)), totalCollected, totalFried, totalSold, totalMoneyCollected, totalHatched, muted, volume: clamp(Number.isFinite(volume) ? volume : 0.9, 0, 1), basket, nest, tray, counter, moneyPile, paid, employees, wageT, totalWages, rawBuffer, empPanelUsed, empSeq, totalCakes: totalCakes || 0, totalOrders: totalOrders || 0, cakeTray: cakeTray || [], order: order || null, orderT: orderT ?? 5, nightOn: !!nightOn, nightT: nightT ?? 120, daily: daily || null, achClaimed: Array.isArray(achClaimed) ? achClaimed : [], totalEarned: totalEarned || 0, mapExpanded: !!mapExpanded, mapExpandPending: !!mapExpandPending, skin: PLAYER_SKINS[skin] ? skin : "farmer", skinsOwned: Array.isArray(skinsOwned) ? skinsOwned.filter((id) => PLAYER_SKINS[id]) : ["farmer"], skinShards: skinShards || 0, signLast: signLast || "", signStreak: signStreak || 0, wheelSpins: wheelSpins || 0, speedT: Math.max(0, Math.round(speedT || 0)), boltT: Math.max(0, Math.round(boltT || 0)) });
+    return JSON.stringify({ mapV2: 5, /* 5=无空地网格坐标(核心1280x960/大图2560x1480) */ guideV: 2, coins, basketLvl, shoeLvl, coopLvl, hatchUnlocked, hatchLvl, fryLvl, commercialLvl, hens, goldenHens, henBonus: henBonus || 0, lands, taskIdx, guideSkipped: !!guideSkipped, guideRewardClaimed: !!guideRewardClaimed, guideRewardPending: !!guideRewardPending, doubleT: Math.max(0, Math.round(doubleT || 0)), totalCollected, totalFried, totalSold, totalMoneyCollected, totalHatched, muted, volume: clamp(Number.isFinite(volume) ? volume : 0.9, 0, 1), basket, nest, tray, counter, moneyPile, paid, employees, wageT, totalWages, rawBuffer, empPanelUsed, empSeq, totalCakes: totalCakes || 0, totalOrders: totalOrders || 0, cakeTray: cakeTray || [], order: order || null, orderT: orderT ?? 5, nightOn: !!nightOn, nightT: nightT ?? 120, daily: daily || null, achClaimed: Array.isArray(achClaimed) ? achClaimed : [], totalEarned: totalEarned || 0, mapExpanded: !!mapExpanded, mapExpandPending: !!mapExpandPending, skin: PLAYER_SKINS[skin] ? skin : "farmer", skinsOwned: Array.isArray(skinsOwned) ? skinsOwned.filter((id) => PLAYER_SKINS[id]) : ["farmer"], skinShards: skinShards || 0, signLast: signLast || "", signStreak: signStreak || 0, wheelSpins: wheelSpins || 0, speedT: Math.max(0, Math.round(speedT || 0)), boltT: Math.max(0, Math.round(boltT || 0)),
+        research: research && Array.isArray(research.unlocked) ? { unlocked: research.unlocked.filter((id) => RECIPE_MAP[id]), active: research.active && RECIPE_MAP[research.active.id] ? { id: research.active.id, tLeft: Math.max(0, Math.round(research.active.tLeft || 0)), tMax: research.active.tMax || RECIPE_MAP[research.active.id].researchTime } : null } : { unlocked: [], active: null },
+        dishTray: Array.isArray(dishTray) ? dishTray.filter(isDish).slice(0, DISH_CAP) : [],
+        kitchen: Array.isArray(kitchen) ? kitchen.slice(0, KITCHEN_SLOTS).map((k) => k && RECIPE_MAP[k.id] ? { id: k.id, t: Math.max(0, k.t || 0), dur: Math.max(1, k.dur || RECIPE_MAP[k.id].time) } : null) : [null, null, null],
+        totalDishesMade: totalDishesMade || 0, totalDishSold: totalDishSold || 0,
+        dishStats: dishStats && typeof dishStats === "object" ? dishStats : {}, researchDoneFlash: researchDoneFlash || "" });
 }
 function applySave(g, raw) {
     try {
@@ -2062,6 +2107,23 @@ function applySave(g, raw) {
         if (!g.lands || typeof g.lands !== "object") g.lands = { coop: false, food: false, dorm: false, gold: false, bakery: false, night: false, order: false };
         /* 新字段默认值(旧存档兼容) */
         if (!Array.isArray(g.cakeTray)) g.cakeTray = [];
+        /* 研发/新品字段(旧存档兼容:默认未研发、无新品库存,进度不丢) */
+        if (!g.research || typeof g.research !== "object") g.research = { unlocked: [], active: null };
+        g.research.unlocked = Array.isArray(g.research.unlocked) ? [...new Set(g.research.unlocked.filter((id) => RECIPE_MAP[id]))] : [];
+        const ra = g.research.active;
+        g.research.active = ra && RECIPE_MAP[ra.id] && !g.research.unlocked.includes(ra.id)
+            ? { id: ra.id, tLeft: clamp(Number.isFinite(ra.tLeft) ? ra.tLeft : RECIPE_MAP[ra.id].researchTime, 0, 3600), tMax: Number.isFinite(ra.tMax) && ra.tMax > 0 ? ra.tMax : RECIPE_MAP[ra.id].researchTime } : null;
+        g.dishTray = Array.isArray(g.dishTray) ? g.dishTray.filter(isDish).slice(0, DISH_CAP) : [];
+        g.kitchen = Array.isArray(g.kitchen) ? g.kitchen.slice(0, KITCHEN_SLOTS).map((k) => k && RECIPE_MAP[k.id] && g.research.unlocked.includes(k.id) ? { id: k.id, t: clamp(Number.isFinite(k.t) ? k.t : 0, 0, 3600), dur: Math.max(1, Number.isFinite(k.dur) ? k.dur : RECIPE_MAP[k.id].time) } : null) : [];
+        while (g.kitchen.length < KITCHEN_SLOTS) g.kitchen.push(null);
+        if (!Number.isFinite(g.totalDishesMade)) g.totalDishesMade = 0;
+        if (!Number.isFinite(g.totalDishSold)) g.totalDishSold = 0;
+        if (!g.dishStats || typeof g.dishStats !== "object") g.dishStats = {};
+        for (const id of DISH_KINDS) { const d = g.dishStats[id]; g.dishStats[id] = d && typeof d === "object" ? { made: Math.max(0, Math.floor(d.made) || 0), sold: Math.max(0, Math.floor(d.sold) || 0) } : { made: 0, sold: 0 }; }
+        if (typeof g.researchDoneFlash !== "string" || !RECIPE_MAP[g.researchDoneFlash]) g.researchDoneFlash = "";
+        g.pendingDish = 0; g.kitchenT = 0; g.dishHintT = 0;
+        for (const arrName of ["basket", "tray", "counter", "cakeTray", "nest", "rawBuffer"])
+            if (Array.isArray(g[arrName])) g[arrName] = g[arrName].filter((it) => ITEM_NAMES[it]);
         if (!Number.isFinite(g.totalCakes)) g.totalCakes = 0;
         if (!Number.isFinite(g.totalOrders)) g.totalOrders = 0;
         if (!g.order || !ITEM_NAMES[g.order.item] || !(g.order.need > 0)) g.order = null;
@@ -2118,7 +2180,7 @@ function applySave(g, raw) {
         g.chicks = [];
         g.pendingBasket = 0;
         g.unlockFx = [];
-        g.teleportFx = []; g.teleportCd = 0; g.flashHint = ""; g.flashHintT = 0; g.pendingRawBox = 0; g.pendingTray = 0; g.autoFryT = 0; g.sprinting = false;
+        g.teleportFx = []; g.teleportCd = 0; g.flashHint = ""; g.flashHintT = 0; g.pendingRawBox = 0; g.pendingTray = 0; g.pendingDish = 0; g.autoFryT = 0; g.sprinting = false;
         g.hensList = [];
         g.pans = [];
         g.incubators = [];
@@ -2264,6 +2326,128 @@ function buyUpgrade(g, id) {
     checkTask(g);
     return { ok: true, info, spent: info.remain, newEmp };
 }
+/* ================= 研发与新品厨房 ================= */
+function ensureResearch(g) {
+    if (!g.research || typeof g.research !== "object") g.research = { unlocked: [], active: null };
+    if (!Array.isArray(g.research.unlocked)) g.research.unlocked = [];
+    if (!Array.isArray(g.dishTray)) g.dishTray = [];
+    if (!Array.isArray(g.kitchen)) g.kitchen = [null, null, null];
+    if (!g.dishStats || typeof g.dishStats !== "object") g.dishStats = {};
+    return g.research;
+}
+const recipeUnlocked = (g, id) => ensureResearch(g).unlocked.indexOf(id) >= 0;
+const unlockedRecipes = (g) => RECIPES.filter((r) => recipeUnlocked(g, r.id));
+function researchState(g, r) {
+    const rs = ensureResearch(g);
+    if (rs.unlocked.indexOf(r.id) >= 0) return { state: "done", reasons: [] };
+    if (rs.active && rs.active.id === r.id) return { state: "active", reasons: [] };
+    const reasons = [];
+    if (r.pre && rs.unlocked.indexOf(r.pre) < 0) reasons.push(`先研发${ITEM_NAMES[r.pre]}`);
+    if (g.commercialLvl < r.comm) reasons.push(`商业 Lv.${r.comm}（${COMM_NAMES[r.comm]}）`);
+    if ((g.totalEarned || 0) < r.earned) reasons.push(`累计盈利 ${r.earned}（还差 ${r.earned - (g.totalEarned || 0)}）`);
+    if (rs.active) reasons.push(`正在研发${ITEM_NAMES[rs.active.id]}`);
+    return { state: reasons.length ? "locked" : "ready", reasons };
+}
+function startResearch(g, id) {
+    const r = RECIPE_MAP[id];
+    if (!r) return { ok: false, reason: "unknown" };
+    const st = researchState(g, r);
+    if (st.state !== "ready") return { ok: false, reason: st.state, reasons: st.reasons, recipe: r };
+    if (g.coins < r.cost) return { ok: false, reason: "coins", lack: r.cost - g.coins, recipe: r };
+    g.coins -= r.cost;
+    g.coinPop = 1;
+    ensureResearch(g).active = { id, tLeft: r.researchTime, tMax: r.researchTime };
+    floater(g, g.px, g.py - 110, `开始研发${ITEM_NAMES[id]}`, "#9fd0c4");
+    flashHint(g, `研发${ITEM_NAMES[id]}中，${r.researchTime}秒后完成（顶部事件条看倒计时）`, 3);
+    beep(g, 784, 0.14, "triangle", 0.08);
+    return { ok: true, recipe: r, spent: r.cost };
+}
+function updateResearch(g, dt) {
+    const rs = ensureResearch(g);
+    if (!rs.active) return;
+    rs.active.tLeft -= dt;
+    if (rs.active.tLeft > 0) return;
+    const id = rs.active.id;
+    rs.active = null;
+    if (rs.unlocked.indexOf(id) < 0) rs.unlocked.push(id);
+    g.researchDoneFlash = id; /* 页面外壳读它弹 toast/亮红点,打开研发页签后清掉 */
+    const r = RECIPE_MAP[id];
+    burst(g, POS.tray.tableX, POS.tray.tableY - 90, ["#f6c453", "#a8cfa0", "#9fd0c4", "#fff"], 40);
+    floater(g, POS.tray.tableX, POS.tray.tableY - 150, `研发完成：${ITEM_NAMES[id]}!`, "#f6c453");
+    floater(g, POS.tray.tableX, POS.tray.tableY - 112, `${r.eggs}蛋做1份 · 卖${PRICE[id]}金币`, "#ffffff");
+    flashHint(g, `新品「${ITEM_NAMES[id]}」研发完成！厨房已自动开做，去出餐台新品格取货上柜台`, 4.5);
+    beep(g, 880, 0.16, "triangle", 0.09);
+    setTimeout(() => beep(g, 1175, 0.18, "triangle", 0.09), 120);
+    setTimeout(() => beep(g, 1568, 0.24, "triangle", 0.09), 260);
+    checkTask(g);
+}
+/* 某新品现有库存:新品格+柜台+背筐+厨房在做,厨房按缺口补货不盲目囤 */
+function dishStock(g, id) {
+    let n = 0;
+    for (const arr of [g.dishTray || [], g.counter || [], g.basket || []])
+        for (const it of arr) if (it === id) n++;
+    for (const k of g.kitchen || []) if (k && k.id === id) n++;
+    return n;
+}
+function chooseRecipe(g) {
+    let best = null, bestScore = -1;
+    for (const r of unlockedRecipes(g)) {
+        const stock = dishStock(g, r.id);
+        if (stock >= r.target) continue;
+        const score = (r.target - stock) / r.target + r.tier * 0.08; /* 缺口比例优先,高级品略优先 */
+        if (score > bestScore) { bestScore = score; best = r; }
+    }
+    return best;
+}
+const kitchenPos = (i) => ({ x: 205 + i * 125, y: 548 }); /* 煎蛋区北侧低灶台,不挡视角 */
+function updateKitchen(g, dt) {
+    ensureResearch(g);
+    /* 灶位推进:煎蛋员兼顾新品,等级越高做得越快(时长在开做时已按加成折算) */
+    g.kitchen.forEach((slot, i) => {
+        if (!slot) return;
+        slot.t += dt;
+        if (slot.t < slot.dur) return;
+        const id = slot.id;
+        g.kitchen[i] = null;
+        g.pendingDish = (g.pendingDish || 0) + 1;
+        const kp = kitchenPos(i);
+        fly(g, id, kp.x, kp.y - 30, POS.tray.tableX + 30, POS.tray.tableY - 78, () => {
+            g.pendingDish = Math.max(0, (g.pendingDish || 0) - 1);
+            g.dishTray.push(id);
+            g.totalDishesMade = (g.totalDishesMade || 0) + 1;
+            if (!g.dishStats[id]) g.dishStats[id] = { made: 0, sold: 0 };
+            g.dishStats[id].made++;
+            burst(g, POS.tray.tableX + 30, POS.tray.tableY - 92, ["#f6c453", "#fff3b0"], 10);
+            floater(g, POS.tray.tableX + 30, POS.tray.tableY - 122, `${ITEM_NAMES[id]}做好啦!`, "#f6c453");
+            checkTask(g);
+        });
+        beep(g, 988, 0.09, "triangle", 0.05);
+    });
+    /* 开做新一份:与自动煎蛋抢暂存箱鸡蛋——留 KITCHEN_RESERVE 个保煎蛋;
+       出餐台煎蛋满了煎不动时,或暂存箱快满时,放宽留蛋先做新品腾位置 */
+    g.kitchenT = (g.kitchenT || 0) - dt;
+    if (g.kitchenT > 0) return;
+    g.kitchenT = 0.4;
+    if (!unlockedRecipes(g).length) return;
+    const pipeline = g.dishTray.length + (g.pendingDish || 0) + g.kitchen.filter(Boolean).length;
+    if (pipeline >= DISH_CAP) return;
+    const idle = g.kitchen.findIndex((k) => !k);
+    if (idle < 0) return;
+    const r = chooseRecipe(g);
+    if (!r) return; /* 各新品库存都够目标,停火省蛋给煎蛋 */
+    const rawCount = g.rawBuffer.filter((i) => i === "raw").length; /* 只用普通鸡蛋,金鸡蛋留给金煎蛋 */
+    const fryBlocked = g.tray.length + (g.pendingTray || 0) + g.pans.filter((pan) => pan.item || pan.reserved).length >= TRAY_CAP;
+    const reserve = fryBlocked || rawCount >= RAWBOX_CAP - 10 ? 0 : KITCHEN_RESERVE;
+    if (rawCount < r.eggs + reserve) return;
+    let need = r.eggs;
+    for (let i = g.rawBuffer.length - 1; i >= 0 && need > 0; i--)
+        if (g.rawBuffer[i] === "raw") { g.rawBuffer.splice(i, 1); need--; }
+    const dur = r.time / (1 + Math.min(1, 0.08 * roleBonus(g, "fryer"))); /* 煎蛋员加速,最高翻倍 */
+    g.kitchen[idle] = { id: r.id, t: 0, dur };
+    const kp = kitchenPos(idle);
+    fly(g, "raw", POS.rawBox.x, POS.rawBox.y - 30, kp.x, kp.y - 30, () => undefined);
+    sizzle(g);
+}
 /* ================= 每日任务 / 成就 ================= */
 const DAILY_POOL = [
     { id: "sell", icon: "🍳", stat: "totalSold", text: (t) => `卖出 ${t} 个蛋/蛋糕`, target: (sc) => Math.round(8 * sc), reward: (t) => t * 3 },
@@ -2274,6 +2458,8 @@ const DAILY_POOL = [
     { id: "cake", icon: "🎂", stat: "totalCakes", text: (t) => `烤 ${t} 个蛋糕`, target: (sc) => Math.max(2, Math.round(3 * sc)), reward: (t) => t * 20, available: (g) => !!g.lands.bakery },
     { id: "order", icon: "📦", stat: "totalOrders", text: () => "完成 1 单批发订单", target: () => 1, reward: () => 150, available: (g) => !!g.lands.order },
     { id: "hire", icon: "👥", stat: "employees", text: () => "招聘 1 名新员工", target: () => 1, reward: () => 80, available: (g) => empCount(g) < empMax(g) },
+    { id: "dishMake", icon: "🍽️", stat: "totalDishesMade", text: (t) => `做 ${t} 份新品`, target: (sc) => Math.max(3, Math.round(4 * sc)), reward: (t) => t * 25, available: (g) => unlockedRecipes(g).length > 0 },
+    { id: "dishSell", icon: "🧾", stat: "totalDishSold", text: (t) => `卖出 ${t} 份新品`, target: (sc) => Math.max(3, Math.round(4 * sc)), reward: (t) => t * 30, available: (g) => unlockedRecipes(g).length > 0 },
 ];
 const dailyDef = (id) => DAILY_POOL.find((d) => d.id === id);
 const statValue = (g, stat) => stat === "employees" ? empCount(g) : (g[stat] || 0);
@@ -2342,6 +2528,11 @@ const ACHIEVEMENTS = [
     { id: "comm5", icon: "🎩", name: "商业富翁", desc: "商业扩建到 Lv.5", target: 5, value: (g) => g.commercialLvl, reward: 1000 },
     { id: "cakes30", icon: "🎂", name: "蛋糕师傅", desc: "累计烤出 30 个蛋糕", target: 30, value: (g) => g.totalCakes || 0, reward: 300 },
     { id: "orders1", icon: "📦", name: "批发第一单", desc: "完成 1 单批发订单", target: 1, value: (g) => g.totalOrders || 0, reward: 200 },
+    { id: "research1", icon: "🧪", name: "新品研发", desc: "研发出第一道新品", target: 1, value: (g) => ensureResearch(g).unlocked.length, reward: 300 },
+    { id: "researchAll", icon: "📖", name: "全菜单", desc: "研发全部 7 道新品", target: 7, value: (g) => ensureResearch(g).unlocked.length, reward: 3000 },
+    { id: "dishes50", icon: "🍽️", name: "厨房开火", desc: "累计做出 50 份新品", target: 50, value: (g) => g.totalDishesMade || 0, reward: 600 },
+    { id: "dishSold100", icon: "🧾", name: "新品大卖", desc: "累计卖出 100 份新品", target: 100, value: (g) => g.totalDishSold || 0, reward: 1000 },
+    { id: "feast1", icon: "👑", name: "富翁全蛋宴", desc: "卖出 1 份富翁全蛋宴", target: 1, value: (g) => (g.dishStats && g.dishStats.feast && g.dishStats.feast.sold) || 0, reward: 1500 },
 ];
 function claimAchievement(g, id) {
     const a = ACHIEVEMENTS.find((x) => x.id === id);
@@ -2533,6 +2724,8 @@ function taskDone(g) {
         case 13: return !!g.lands.night;
         case 14: return !!g.lands.order;
         case 15: return (g.totalOrders || 0) >= 1;
+        case 16: return ensureResearch(g).unlocked.length >= 1;
+        case 17: return (g.totalDishSold || 0) >= 20;
         default: return false;
     }
 }
@@ -2542,17 +2735,19 @@ function countItems(arr, kinds) {
     for (const it of arr) if (kinds.indexOf(it) >= 0) n++;
     return n;
 }
-const RAW_KINDS = ["raw", "goldRaw"], FRIED_KINDS = ["fried", "perfect", "goldFried"], CAKE_KINDS = ["cake", "goldCake"];
+const RAW_KINDS = ["raw", "goldRaw"], FRIED_KINDS = ["fried", "perfect", "goldFried"], CAKE_KINDS = ["cake", "goldCake"]; /* DISH_KINDS 见配方表 */
 /* 赚钱子步骤:按手头货就近衔接 收蛋→煎蛋→取蛋→上柜台→收钱,不来回跑远路 */
 function earnStep(g) {
     if (g.moneyPile > 0)
         return { text: `去收银台收钱（${g.moneyPile}金币）`, x: POS.cashier.x, y: POS.cashier.y };
-    const sellable = countItems(g.basket, FRIED_KINDS) + countItems(g.basket, CAKE_KINDS) +
+    const sellable = countItems(g.basket, FRIED_KINDS) + countItems(g.basket, CAKE_KINDS) + countItems(g.basket, DISH_KINDS) +
         (g.commercialLvl >= 2 ? countItems(g.basket, RAW_KINDS) : 0);
     if (sellable > 0)
         return { text: `背货去柜台卖掉（${sellable}个）`, x: POS.counter.x, y: POS.counter.y };
-    if (countItems(g.counter, FRIED_KINDS) + countItems(g.counter, CAKE_KINDS) > 0)
+    if (countItems(g.counter, FRIED_KINDS) + countItems(g.counter, CAKE_KINDS) + countItems(g.counter, DISH_KINDS) > 0)
         return { text: "等顾客买走柜台的货", x: POS.counter.x, y: POS.counter.y };
+    if ((g.dishTray || []).length)
+        return { text: `去出餐台新品格取新品（${g.dishTray.length}份）`, x: POS.tray.x, y: POS.tray.y };
     if (g.tray.length)
         return { text: "去出餐台取煎蛋", x: POS.tray.x, y: POS.tray.y };
     if (countItems(g.basket, RAW_KINDS) > 0)
@@ -2628,6 +2823,19 @@ function currentTask(g) {
         case 13: return buyStep(g, idx, "land:night", 5000, "解锁东边「夜市小吃街」（+50%）", 2200, 884);
         case 14: return buyStep(g, idx, "land:order", 8000, "解锁东边「批发订单站」（大额订单）", 2200, 1404);
         case 15: return mk("等订单出现，背货去订单站交付", POS.order.x, POS.order.y);
+        case 16: {
+            const rs = ensureResearch(g);
+            if (rs.active) return { idx, text: `研发${ITEM_NAMES[rs.active.id]}中…还剩 ${Math.ceil(rs.active.tLeft)} 秒`, reward: base.reward, x: POS.tray.x, y: POS.tray.y };
+            const next = RECIPES.find((r) => researchState(g, r).state === "ready");
+            if (next) return { idx, text: `点「升级」→「研发」研发${ITEM_NAMES[next.id]}（${next.cost}金币 · ${next.researchTime}秒）`, reward: base.reward, x: POS.tray.x, y: POS.tray.y, ui: "upgrade" };
+            const earn = earnStep(g);
+            return mk(`研发新品还差条件，先${earn.text}`, earn.x, earn.y);
+        }
+        case 17: {
+            if ((g.dishTray || []).length) return mk(`取新品上柜台卖（已卖 ${Math.min(g.totalDishSold || 0, 20)}/20 份）`, POS.counter.x, POS.counter.y);
+            if (countItems(g.basket, DISH_KINDS) > 0) return mk(`背新品去柜台卖（已卖 ${Math.min(g.totalDishSold || 0, 20)}/20 份）`, POS.counter.x, POS.counter.y);
+            return mk(`等厨房做出新品再上柜台（已卖 ${Math.min(g.totalDishSold || 0, 20)}/20 份）`, POS.tray.x, POS.tray.y);
+        }
         default: return mk(base.text, base.x, base.y);
     }
 }
@@ -2805,6 +3013,10 @@ function update(g, dt, moveX, moveY, sprint) {
             }
         }
     });
+    /* 研发倒计时 + 新品厨房(与自动煎蛋抢暂存箱鸡蛋,见 updateKitchen 留蛋规则) */
+    updateResearch(g, dt);
+    updateKitchen(g, dt);
+    if ((g.dishHintT || 0) > 0) g.dishHintT -= dt;
     /* 孵化 */
     g.incubators.forEach((inc, i) => {
         if (inc.active) {
@@ -2890,6 +3102,17 @@ function update(g, dt, moveX, moveY, sprint) {
         if (g.customers.filter((c) => c.state !== "leave").length < maxCustomers) {
             const vip = Math.random() < (g.nightOn ? 0.2 : 0.11);
             const toNight = g.lands.night && Math.random() < (g.nightOn ? 0.62 : 0.38);
+            /* 点名想吃的货:商业等级越高越挑剔,越偏爱新品(VIP/夜市客更甚);
+               没研发新品时照旧想吃煎蛋/蛋糕,前期节奏不变 */
+            const dishes = unlockedRecipes(g);
+            let crave = vip && g.lands.bakery ? "cake" : "fried";
+            const dishChance = dishes.length ? Math.min(0.78, 0.16 + g.commercialLvl * 0.11 + (vip ? 0.15 : 0) + (g.nightOn ? 0.08 : 0)) : 0;
+            if (dishes.length && Math.random() < dishChance) {
+                let totalW = 0;
+                const weights = dishes.map((r) => { const w = 1 + r.tier * (0.4 + g.commercialLvl * 0.25); totalW += w; return w; });
+                let roll = Math.random() * totalW;
+                for (let di = 0; di < dishes.length; di++) { roll -= weights[di]; if (roll <= 0) { crave = dishes[di].id; break; } }
+            } else if (g.lands.bakery && Math.random() < 0.22) crave = "cake";
             g.customers.push({
                 x: toNight ? WORLD_W - 15 : POS.counter.x + rand(-40, 40),
                 y: toNight ? POS.night.y + rand(-40, 40) : worldH(g) - 10,
@@ -2897,7 +3120,7 @@ function update(g, dt, moveX, moveY, sprint) {
                 want: vip ? 4 + Math.floor(Math.random() * 4) : 1 + Math.floor(Math.random() * 3),
                 got: 0, patience: (vip ? 45 : 25) + g.commercialLvl * 5, maxPatience: (vip ? 45 : 25) + g.commercialLvl * 5,
                 color: vip ? "#d99a2b" : CUSTOMER_COLORS[Math.floor(Math.random() * CUSTOMER_COLORS.length)] ?? "#ffd166",
-                state: "enter", buyT: 0, phase: rand(0, 6),
+                state: "enter", buyT: 0, phase: rand(0, 6), crave, craveWait: 0, craveMissed: false,
             });
             if (vip) floater(g, toNight ? WORLD_W - 160 : POS.counter.x, toNight ? POS.night.y - 80 : worldH(g) - 160, "VIP 顾客来了!", "#f6c453");
         }
@@ -2920,7 +3143,7 @@ function update(g, dt, moveX, moveY, sprint) {
                     c.patience -= dt / (1 + 0.25 * roleBonus(g, "seller"));
                     if (c.patience <= 0) {
                         c.state = "leave";
-                        floater(g, c.x, c.y - 60, "等太久了…", "#c94f42");
+                        floater(g, c.x, c.y - 60, c.craveMissed && isDish(c.crave) ? `没吃到${ITEM_NAMES[c.crave]}，走了…` : "等太久了…", "#c94f42");
                         return;
                     }
                     c.buyT -= dt;
@@ -2929,12 +3152,25 @@ function update(g, dt, moveX, moveY, sprint) {
                             const it = g.counter[i];
                             return it !== "raw" && it !== "goldRaw" || g.commercialLvl >= 2;
                         });
-                        if (sellableIdx.length) {
-                            /* VIP/夜市客优先买蛋糕等贵货,普通客先买便宜的 */
+                        /* 点名新品缺货:先等一会儿(售货员在场等得更久),等不到改买别的,
+                           耐心耗尽则流失——逼玩家给柜台补新品,不能只卖煎蛋 */
+                        const craveIdx = c.crave ? g.counter.indexOf(c.crave) : -1;
+                        if (isDish(c.crave) && craveIdx < 0 && sellableIdx.length) {
+                            c.craveWait = (c.craveWait || 0) + 0.75;
+                            c.craveMissed = true;
+                            if ((g.dishHintT || 0) <= 0) {
+                                g.dishHintT = 6;
+                                flashHint(g, `顾客想吃${ITEM_NAMES[c.crave]}，柜台缺货！去出餐台新品格取货上柜台`, 2.8);
+                                floater(g, c.x, c.y - 96, `想吃${ITEM_NAMES[c.crave]}…`, "#c94f42");
+                            }
+                            if (c.craveWait < 6 + roleBonus(g, "seller") * 1.5) { c.buyT = 0.75; }
+                        }
+                        if (sellableIdx.length && !(isDish(c.crave) && craveIdx < 0 && (c.craveWait || 0) < 6 + roleBonus(g, "seller") * 1.5)) {
+                            /* 先买点名的货;没点名/等不到时 VIP/夜市客买贵货,普通客先买便宜的 */
                             sellableIdx.sort((a, b) => (c.vip || dest === "night")
                                 ? PRICE[g.counter[b]] - PRICE[g.counter[a]]
                                 : PRICE[g.counter[a]] - PRICE[g.counter[b]]);
-                            const sellable = sellableIdx[0];
+                            const sellable = craveIdx >= 0 ? craveIdx : sellableIdx[0];
                             const sellerBonus = roleBonus(g, "seller");
                             c.buyT = 0.75 / (1 + 0.22 * sellerBonus);
                             const item = g.counter.splice(sellable, 1)[0] ?? "fried";
@@ -2947,6 +3183,12 @@ function update(g, dt, moveX, moveY, sprint) {
                             fly(g, item, eggP.eggX, eggP.eggY, c.x, c.y - 30, () => {
                                 c.got++;
                                 g.totalSold++;
+                                if (isDish(item)) {
+                                    g.totalDishSold = (g.totalDishSold || 0) + 1;
+                                    if (!g.dishStats[item]) g.dishStats[item] = { made: 0, sold: 0 };
+                                    g.dishStats[item].sold++;
+                                    checkTask(g);
+                                }
                                 fly(g, "heart", c.x, c.y - 66, c.x, c.y - 110, () => undefined);
                                 fly(g, "coin", c.x, c.y - 40, POS.cashier.moneyX, POS.cashier.moneyY, () => { g.moneyPile += price; floater(g, POS.cashier.moneyX, POS.cashier.moneyY - 55, `+${price}`, "#f6c453"); beep(g, 1319, 0.09, "square", 0.035); }, undefined, price);
                                 if (c.got >= c.want) {
@@ -3050,6 +3292,7 @@ function makeOrder(g) {
     const kinds = [{ item: "raw", need: 30 }, { item: "fried", need: 20 }];
     if (g.lands.bakery) kinds.push({ item: "cake", need: 10 }, { item: "cake", need: 14 });
     if (g.commercialLvl >= 4) kinds.push({ item: "perfect", need: 8 });
+    for (const r of unlockedRecipes(g)) kinds.push({ item: r.id, need: r.tier === 3 ? 2 : r.tier === 2 ? 5 : 8 }); /* 新品批发单:量小价高 */
     const k = kinds[Math.floor(Math.random() * kinds.length)];
     const need = Math.max(5, Math.round(k.need * rand(0.85, 1.25)));
     const reward = Math.round(need * PRICE[k.item] * 2.6) + 60;
@@ -3127,7 +3370,7 @@ function zoneHint(g, zone) {
             if (hasRaw && g.rawBuffer.length + (g.pendingRawBox || 0) >= RAWBOX_CAP) return `暂存箱满了（${RAWBOX_CAP}/${RAWBOX_CAP}），先腾位置`;
             if (hasRaw) return "放进暂存箱，煎蛋区自动下锅…";
             if (g.tray.length + (g.pendingTray || 0) >= TRAY_CAP) return "出餐台满了，先取走煎蛋再继续自动煎";
-            return g.rawBuffer.length ? `暂存箱 ${g.rawBuffer.length} 个蛋，自动煎蛋中…` : "背生蛋放这里，自动煎蛋";
+            return g.rawBuffer.length ? `暂存箱 ${g.rawBuffer.length} 个蛋，自动煎蛋${unlockedRecipes(g).length ? "+做新品（留8蛋保煎蛋）" : ""}中…` : "背生蛋放这里，自动煎蛋";
         }
         case "fryIn": {
             if (g.tray.length + (g.pendingTray || 0) >= TRAY_CAP) return "出餐台满了，先去出餐台取走煎蛋";
@@ -3135,7 +3378,7 @@ function zoneHint(g, zone) {
             if (g.pans.some((pan) => pan.item) || g.rawBuffer.length) return "自动煎蛋中 · 站圈里加速×1.5，不站也照常煎";
             return "把生蛋放进暂存箱，这里自动煎蛋";
         }
-        case "tray": return full ? "筐满了！背去商业区卖" : g.tray.length ? `自动装煎蛋进筐…（出餐台 ${g.tray.length}/${TRAY_CAP}）` : "煎蛋还没好，等一等…";
+        case "tray": return full ? "筐满了！背去商业区卖" : (g.tray.length || (g.dishTray || []).length) ? `自动装货进筐…（煎蛋 ${g.tray.length}/${TRAY_CAP} · 新品 ${(g.dishTray || []).length}/${DISH_CAP}）` : unlockedRecipes(g).length ? "煎蛋/新品还没好，等一等…" : "煎蛋还没好，等一等…";
         case "counter":
         case "counter2": return g.basket.length ? "自动把蛋放上柜台…" : "柜台自动售卖中，顾客会自己买";
         case "cashier": return g.moneyPile > 0 ? "金币 自动收钱中…" : "钱堆是空的，先卖点蛋吧";
@@ -3260,11 +3503,13 @@ function autoTransfer(g, zone) {
             }
             return;
         }
-        const item = g.tray.pop();
+        /* 煎蛋与新品交替装筐:新品格有货先拿一份,免得新品积压、顾客缺货流失 */
+        const takeDish = (g.dishTray || []).length && (!g.tray.length || (g.dishPick = !g.dishPick));
+        const item = takeDish ? g.dishTray.pop() : g.tray.pop();
         if (!item)
             return;
         g.pendingBasket++;
-        fly(g, item, POS.tray.tableX, POS.tray.tableY - 40, g.px, g.py - 46, () => addToBasket(g, item), "basket");
+        fly(g, item, POS.tray.tableX + (takeDish ? 30 : 0), POS.tray.tableY - (takeDish ? 78 : 40), g.px, g.py - 46, () => addToBasket(g, item), "basket");
     }
     else if (zone === "counter" || zone === "counter2") {
         const eggP = zone === "counter2" ? POS.counter2 : POS.counter;
@@ -3320,6 +3565,7 @@ function autoTransfer(g, zone) {
         if (bi >= 0) { g.basket.splice(bi, 1); deliverOne(g, want, g.px, g.py - 46); return; }
         const sources = want === "raw" ? [[g.nest, POS.coop.nestX, POS.coop.nestY], [g.rawBuffer, POS.rawBox.x, POS.rawBox.y - 30]]
             : want === "cake" ? [[g.cakeTray, POS.bakeTray.tableX, POS.bakeTray.tableY - 40], [g.counter, POS.counter.eggX, POS.counter.eggY]]
+            : isDish(want) ? [[g.dishTray, POS.tray.tableX + 30, POS.tray.tableY - 78], [g.counter, POS.counter.eggX, POS.counter.eggY]]
             : [[g.tray, POS.tray.tableX, POS.tray.tableY - 40], [g.counter, POS.counter.eggX, POS.counter.eggY]];
         for (const [arr, sx, sy] of sources) {
             const i2 = arr.indexOf(want);
@@ -3418,7 +3664,8 @@ function returnCarry(g, e) {
         const item = e.carry.shift();
         const raw = item === "raw" || item === "goldRaw";
         const cake = item === "cake" || item === "goldCake";
-        fly(g, item, e.x, e.y - 44, raw ? POS.coop.nestX : cake ? POS.bakeTray.tableX : POS.tray.tableX, raw ? POS.coop.nestY : cake ? POS.bakeTray.tableY - 40 : POS.tray.tableY - 40, () => { (raw ? g.nest : cake ? g.cakeTray : g.tray).push(item); });
+        const dish = isDish(item);
+        fly(g, item, e.x, e.y - 44, raw ? POS.coop.nestX : cake ? POS.bakeTray.tableX : POS.tray.tableX + (dish ? 30 : 0), raw ? POS.coop.nestY : cake ? POS.bakeTray.tableY - 40 : POS.tray.tableY - (dish ? 78 : 40), () => { (raw ? g.nest : cake ? g.cakeTray : dish ? g.dishTray : g.tray).push(item); });
     }
 }
 function switchRole(g, e, role) {
@@ -3648,6 +3895,7 @@ function updateEmployees(g, dt) {
                 const want = g.order.item;
                 const src = want === "raw" ? { arr: g.nest, x: POS.coop.x, y: POS.coop.y + 70, sx: POS.coop.nestX, sy: POS.coop.nestY - 10 }
                     : want === "cake" ? { arr: g.cakeTray, x: POS.bakeTray.x, y: POS.bakeTray.y + 40, sx: POS.bakeTray.tableX, sy: POS.bakeTray.tableY - 40 }
+                    : isDish(want) ? { arr: g.dishTray, x: POS.tray.x, y: POS.tray.y + 40, sx: POS.tray.tableX + 30, sy: POS.tray.tableY - 78 }
                     : { arr: g.tray, x: POS.tray.x, y: POS.tray.y + 40, sx: POS.tray.tableX, sy: POS.tray.tableY - 40 };
                 if (empGo(g, e, src.x + off[0], src.y + off[1], dt)) {
                     if (e.t <= 0) {
@@ -3665,9 +3913,14 @@ function updateEmployees(g, dt) {
                     if (e.carry.length + e.pending >= empCap(e)) { e.mode = "toDest"; e.route = []; e.routeKey = ""; }
                     else if (e.t <= 0) {
                         e.t = interval;
-                        if (!empLoad(g, e, g.tray, POS.tray.tableX, POS.tray.tableY - 40, false)) {
+                        /* 送餐员兼送新品:新品格有货时与煎蛋交替装筐上柜台 */
+                        const takeDish = (g.dishTray || []).length && (!g.tray.length || (e.dishFlip = !e.dishFlip));
+                        const loaded = takeDish
+                            ? empLoad(g, e, g.dishTray, POS.tray.tableX + 30, POS.tray.tableY - 78, false)
+                            : empLoad(g, e, g.tray, POS.tray.tableX, POS.tray.tableY - 40, false);
+                        if (!loaded) {
                             if (e.carry.length) { e.mode = "toDest"; e.route = []; e.routeKey = ""; }
-                            else empIdle(e, dt);
+                            else empIdle(e, dt, unlockedRecipes(g).length ? "等煎蛋/新品…" : undefined);
                         }
                     }
                 }
@@ -3690,7 +3943,7 @@ function updateEmployees(g, dt) {
             if (!arrived) continue;
             if (e.role === "fryer") {
                 /* 煎蛋员守锅加速:自动煎蛋时长与完美率加成在 startPan/出锅时按等级生效,不再手动下锅 */
-                empIdle(e, dt, g.pans.some((pan) => pan.item) ? "自动煎蛋加速中" : undefined);
+                empIdle(e, dt, (g.kitchen || []).some(Boolean) ? "新品厨房加速中" : g.pans.some((pan) => pan.item) ? "自动煎蛋加速中" : undefined);
             } else if (e.role === "cashier") {
                 if (g.moneyPile >= 18) e.cashWait = 0;
                 else if (g.moneyPile > 0) e.cashWait += dt;
@@ -3793,6 +4046,57 @@ function eggSprite(kind) {
             c.beginPath(); c.ellipse(-s * 0.24, -s * 0.34, s * 0.16, s * 0.28, -0.45, 0, Math.PI * 2); c.fill();
             c.fillStyle = gold ? "rgba(160,100,0,0.25)" : "rgba(180,140,90,0.22)";
             c.beginPath(); c.ellipse(s * 0.3, s * 0.42, s * 0.3, s * 0.3, -0.5, 0, Math.PI * 2); c.fill();
+        } else if (isDish(kind)) {
+            /* 新品手绘:碗/盘/杯分开画,小尺寸也一眼分清 */
+            if (kind === "teaEgg" || kind === "braisedEgg") {
+                const tea = kind === "teaEgg";
+                ell(c, 0, 18, 30, 9, "#ffffff", "#ddd0ba", 2.4); /* 碟子 */
+                c.fillStyle = tea ? "#a9744f" : "#7c4a21"; c.strokeStyle = "#5a3a1e"; c.lineWidth = 2.8;
+                c.beginPath(); c.ellipse(0, -2, 20, 25, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+                c.strokeStyle = tea ? "rgba(255,243,218,.85)" : "rgba(255,217,160,.7)"; c.lineWidth = 2.2;
+                if (tea) { /* 茶叶蛋裂纹 */
+                    for (const pts of [[[-12,-14],[-4,-6],[-10,2]],[[8,-18],[4,-8],[12,-2]],[[-2,8],[6,14]]]) {
+                        c.beginPath(); pts.forEach((pt,i)=> i?c.lineTo(pt[0],pt[1]):c.moveTo(pt[0],pt[1])); c.stroke();
+                    }
+                } else { c.beginPath(); c.ellipse(-7, -12, 5, 10, -0.4, 0, Math.PI*2); c.stroke(); }
+                ell(c, -7, -16, 4.5, 7, "rgba(255,255,255,.55)");
+                if (tea) { ell(c, 17, 12, 7, 4, "#6aa84f", "#4c7f36", 1.8); ell(c, -18, 13, 6, 3.6, "#84b96a", "#4c7f36", 1.8); }
+            } else if (kind === "eggCustard") {
+                poly(c, [[-28,-2],[28,-2],[20,20],[-20,20]], "#7fa8b8", "#5a3a1e", 2.8); /* 碗 */
+                ell(c, 0, -3, 28, 10, "#f9d976", "#d99a2b", 2.6);
+                ell(c, -8, -6, 9, 3.4, "rgba(255,255,255,.8)");
+                ell(c, 10, -2, 3, 2.2, "#c94f42"); ell(c, -14, 0, 2.6, 2, "#6aa84f");
+                c.fillStyle = "#5a3a1e"; c.fillRect(-14, 20, 28, 5);
+            } else if (kind === "eggRice") {
+                ell(c, 0, 16, 32, 10, "#ffffff", "#ddd0ba", 2.4); /* 盘 */
+                c.fillStyle = "#f6c453"; c.strokeStyle = "#d99a2b"; c.lineWidth = 2.6;
+                c.beginPath(); c.ellipse(0, 4, 27, 15, 0, Math.PI, Math.PI*2); c.quadraticCurveTo(27,16,0,16); c.quadraticCurveTo(-27,16,-27,4); c.closePath(); c.fill(); c.stroke();
+                for (const [dx,dy,col] of [[-14,0,"#6aa84f"],[-4,-7,"#c94f42"],[7,-4,"#6aa84f"],[15,2,"#e07b39"],[0,4,"#fff3da"],[-18,7,"#e07b39"]])
+                    ell(c, dx, dy, 3.4, 2.6, col);
+            } else if (kind === "eggTart") {
+                poly(c, [[-26,-6],[26,-6],[18,18],[-18,18]], "#d9a441", "#8b5e34", 2.8); /* 酥皮壳 */
+                c.strokeStyle = "rgba(120,75,20,.65)"; c.lineWidth = 2.2;
+                for (const dx of [-16,-6,4,14]) { c.beginPath(); c.moveTo(dx,-4); c.lineTo(dx*0.7,16); c.stroke(); }
+                ell(c, 0, -7, 26, 10, "#f9d976", "#d99a2b", 2.6);
+                ell(c, -7, -10, 8, 3.2, "rgba(255,255,255,.85)");
+                ell(c, 9, -5, 4.4, 2.6, "#e8a33d");
+            } else if (kind === "goldPudding") {
+                const gl = c.createRadialGradient(0, 0, 4, 0, 0, 46); gl.addColorStop(0, "rgba(255,217,61,0.5)"); gl.addColorStop(1, "rgba(255,217,61,0)"); c.fillStyle = gl; c.beginPath(); c.arc(0, 0, 46, 0, Math.PI * 2); c.fill();
+                poly(c, [[-20,-12],[20,-12],[14,18],[-14,18]], "rgba(214,236,244,.92)", "#7fa8b8", 2.8); /* 玻璃杯 */
+                poly(c, [[-17,-4],[17,-4],[13,15],[-13,15]], "#f6c453");
+                ell(c, 0, -12, 20, 7, "#fff3b0", "#d99a2b", 2.4);
+                ell(c, 0, -19, 6.5, 6.5, "#c94f42", "#b92f35", 2.2);
+                c.strokeStyle = "#4c9a44"; c.lineWidth = 2.4; c.beginPath(); c.moveTo(0,-24); c.quadraticCurveTo(6,-30,11,-29); c.stroke();
+                ell(c, -6, 4, 3, 8, "rgba(255,255,255,.65)");
+            } else { /* feast 富翁全蛋宴:大拼盘 */
+                const gl = c.createRadialGradient(0, 0, 4, 0, 0, 48); gl.addColorStop(0, "rgba(255,217,61,0.55)"); gl.addColorStop(1, "rgba(255,217,61,0)"); c.fillStyle = gl; c.beginPath(); c.arc(0, 0, 48, 0, Math.PI * 2); c.fill();
+                ell(c, 0, 14, 34, 12, "#f6c453", "#b57e1e", 3);
+                ell(c, 0, 10, 30, 10, "#fff8ea", "#d9bd8a", 2.2);
+                drawEggShape(c, -16, 2, 10, "teaEgg"); drawEggShape(c, 16, 2, 10, "eggTart");
+                drawEggShape(c, 0, -8, 12, "fried");
+                poly(c, [[-14,-24],[-14,-34],[-6,-27],[0,-38],[6,-27],[14,-34],[14,-24]], "#f0b23e", "#5a3a1e", 2.4);
+                ell(c, 0, -28, 3, 3, "#c94f42");
+            }
         } else if (kind === "cake" || kind === "goldCake") {
             const gold = kind === "goldCake";
             if (gold) { const gl = c.createRadialGradient(0, 0, 4, 0, 0, 46); gl.addColorStop(0, "rgba(255,217,61,0.55)"); gl.addColorStop(1, "rgba(255,217,61,0)"); c.fillStyle = gl; c.beginPath(); c.arc(0, 0, 46, 0, Math.PI * 2); c.fill(); }
@@ -3962,6 +4266,14 @@ function miniIcon(ctx, kind, x, y, s) {
         ctx.strokeStyle = "#b97e04"; ctx.lineWidth = 2.2; ctx.stroke();
         ell(ctx, 0, 4, 3.4, 3.4, "#7a4a00"); ctx.fillStyle = "#7a4a00"; ctx.fillRect(-1.6, 5, 3.2, 6);
     } else if (kind === "cake") drawEggShape(ctx, 0, 0, 15, "cake");
+    else if (isDish(kind)) drawEggShape(ctx, 0, 0, 15, kind);
+    else if (kind === "flask") {
+        ctx.strokeStyle = "#5a3a1e"; ctx.lineWidth = 2.8; ctx.lineJoin = "round";
+        poly(ctx, [[-5,-17],[5,-17],[5,-6],[15,13],[11,17],[-11,17],[-15,13],[-5,-6]], "rgba(214,236,244,.95)", "#5a3a1e", 2.8);
+        poly(ctx, [[-9,4],[9,4],[13,13],[10,15],[-10,15],[-13,13]], "#6aa84f");
+        ell(ctx, -4, 9, 2.6, 2.6, "#dff0c8"); ell(ctx, 5, 12, 2, 2, "#dff0c8"); ell(ctx, 2, -1, 2.2, 2.2, "#a8cfa0");
+        ctx.fillStyle = "#d9a441"; rr(ctx, -8, -20, 16, 5, 2.5); ctx.fill(); ctx.stroke();
+    }
     else if (kind === "box") {
         poly(ctx, [[-16, -6], [0, -14], [16, -6], [16, 12], [0, 18], [-16, 12]], "#d9a441", "#8b5e34", 2.4);
         poly(ctx, [[-16, -6], [0, 0], [16, -6], [0, -14]], "#eec25e", "#8b5e34", 2.2);
@@ -4138,7 +4450,7 @@ function miniIcon(ctx, kind, x, y, s) {
 const PAD_ICONS = { basket: "basket", shoes: "shoe", coop: "hen", fry: "pan", hatchUp: "egg", commercial: "shop", hire: "people", train: "cap", hatchUnlock: "lock", "land:coop": "hen", "land:food": "shop", "land:dorm": "people", "land:gold": "goldEgg", "land:bakery": "cake", "land:night": "moon", "land:order": "box" };
 
 /* DOM 手绘图标:与地图 miniIcon 同一套画法,canvas 绘制替代 emoji */
-const EMOJI_ICON = { "🍳":"pan","金币":"coin","🥚":"egg","🔥":"flame","🐣":"chick","🎂":"cake","📦":"box","👥":"people","🌱":"sprout","🏪":"shop","👑":"crown","💰":"bag","🐔":"hen","🐓":"hen","🏆":"trophy","🌟":"star","🏞️":"map","🗺️":"map","🍳":"pan","🎩":"cap","🧺":"basket","👟":"shoe","🎓":"cap","🔒":"lock","🔓":"lock","🧧":"gift","🏃":"shoe","📅":"calendar","🎡":"wheel","👕":"shirt","⚙️":"gear","🏠":"home","🎯":"target","🧩":"shard","🛎️":"bell","🚶":"shoe","🌙":"moon","💎":"star","⭐":"star" };
+const EMOJI_ICON = { "🍳":"pan","金币":"coin","🥚":"egg","🔥":"flame","🐣":"chick","🎂":"cake","📦":"box","👥":"people","🌱":"sprout","🏪":"shop","👑":"crown","💰":"bag","🐔":"hen","🐓":"hen","🏆":"trophy","🌟":"star","🏞️":"map","🗺️":"map","🍳":"pan","🎩":"cap","🧺":"basket","👟":"shoe","🎓":"cap","🔒":"lock","🔓":"lock","🧧":"gift","🏃":"shoe","📅":"calendar","🎡":"wheel","👕":"shirt","⚙️":"gear","🏠":"home","🎯":"target","🧩":"shard","🛎️":"bell","🚶":"shoe","🌙":"moon","💎":"star","⭐":"star","🧪":"flask","📖":"flask","🍽️":"eggRice","🧾":"clipboard" };
 const ROLE_ICONS = { collector:"basket", fryer:"pan", deliverer:"box", seller:"bell", cashier:"bag", hatcher:"chick", baker:"cake", orderer:"box", };
 function iconCanvas(kind, cls) {
     return '<canvas class="ui-icon' + (cls ? " " + cls : "") + '" data-icon="' + kind + '" width="72" height="72" aria-hidden="true"></canvas>';
@@ -5583,6 +5895,48 @@ function draw(ctx, g, viewW, viewH, dpr) {
             }
         });
     });
+    /* 新品厨房:煎蛋区北侧低灶台 3 灶位(研发后出现,低矮不挡视角) */
+    if (unlockedRecipes(g).length || ensureResearch(g).active) addEq(566, () => {
+        if (!vis(330, 540, 360)) return;
+        const fy = PY(566);
+        poly(ctx, [[118, fy - 34], [542, fy - 34], [562, fy - 50], [98, fy - 50]], "#fff8ea", "rgba(180,140,90,0.55)", 2.4);
+        ctx.fillStyle = "#c98a4b"; ctx.fillRect(118, fy - 34, 424, 34);
+        poly(ctx, [[542, fy - 34], [562, fy - 50], [562, fy - 16], [542, fy]], "#8b5e34");
+        ctx.strokeStyle = "rgba(110,69,23,0.55)"; ctx.lineWidth = 2.6; ctx.strokeRect(118, fy - 34, 424, 34);
+        ctx.fillStyle = "#7a4a21"; ctx.font = fontPx(17, 900, 1.3); ctx.textBaseline = "middle";
+        ctx.fillText(ensureResearch(g).active && !unlockedRecipes(g).length ? `研发${ITEM_NAMES[ensureResearch(g).active.id]}中…` : "新品厨房", 330, fy - 16);
+        ctx.textBaseline = "alphabetic";
+        g.kitchen.forEach((slot, i) => {
+            const kp = kitchenPos(i), cy = PY(kp.y);
+            if (slot) {
+                const gl = ctx.createRadialGradient(kp.x, cy, 6, kp.x, cy, 54);
+                gl.addColorStop(0, "rgba(255,160,60,0.35)"); gl.addColorStop(1, "rgba(255,160,60,0)");
+                ell(ctx, kp.x, cy + 6, 54, 30, gl);
+            }
+            ell(ctx, kp.x, cy + 6, 34, 22, "#263238");
+            ell(ctx, kp.x, cy, 34, 22, "#546e7a", "#1f2b31", 2.6);
+            ell(ctx, kp.x, cy - 1, 26, 16, slot ? "#8a5a2b" : "#2b3a42");
+            if (slot) {
+                ctx.save(); ctx.translate(kp.x, cy - 8); ctx.scale(1, 0.88);
+                drawEggShape(ctx, 0, 0, 15, slot.id); ctx.restore();
+                ctx.strokeStyle = "rgba(255,255,255,0.8)"; ctx.lineWidth = 3; ctx.lineCap = "round";
+                for (let si = 0; si < 2; si++) {
+                    const off = (g.time * 20 + si * 16 + i * 7) % 30;
+                    ctx.globalAlpha = 0.7 * (1 - off / 30);
+                    ctx.beginPath(); ctx.moveTo(kp.x - 8 + si * 16, cy - 26 - off);
+                    ctx.quadraticCurveTo(kp.x - 13 + si * 16, cy - 35 - off, kp.x - 7 + si * 16, cy - 43 - off); ctx.stroke();
+                }
+                ctx.globalAlpha = 1;
+                ctx.fillStyle = "rgba(60,35,5,0.45)"; rr(ctx, kp.x - 30, cy + 26, 60, 9, 4.5); ctx.fill();
+                ctx.fillStyle = "#69d58c"; rr(ctx, kp.x - 30, cy + 26, 60 * clamp(slot.t / slot.dur, 0, 1), 9, 4.5); ctx.fill();
+                ctx.fillStyle = "#7a4a21"; ctx.font = fontPx(15, 900, 1.3);
+                ctx.fillText(`${ITEM_NAMES[slot.id]} ${Math.ceil(slot.dur - slot.t)}s`, kp.x, cy + 52);
+            } else {
+                ctx.fillStyle = "rgba(255,255,255,0.7)"; ctx.font = fontPx(14, 900, 1.3);
+                ctx.fillText("灶位空闲", kp.x, cy + 5);
+            }
+        });
+    });
     /* 出餐台 */
     addEq(POS.tray.tableY, () => {
         const tx = POS.tray.tableX;
@@ -5606,6 +5960,22 @@ function draw(ctx, g, viewW, viewH, dpr) {
             ctx.fillStyle = "rgba(90,55,15,0.85)"; rr(ctx, tx - trayW / 2, fy - 122 - 15 * (textBoost - 1), trayW, 30 * textBoost, 15 * textBoost); ctx.fill();
             ctx.fillStyle = "#ffe9a8"; ctx.textBaseline = "middle";
             ctx.fillText(`×${g.tray.length}`, tx, fy - 106); ctx.textBaseline = "alphabetic";
+        }
+        /* 新品格:出餐台上方小架,新品与煎蛋分开摆,数量一眼看清 */
+        if (unlockedRecipes(g).length) {
+            ctx.fillStyle = "#8b5e34"; ctx.fillRect(tx - 66, fy - 96, 132, 8);
+            ctx.fillRect(tx - 60, fy - 96, 7, 26); ctx.fillRect(tx + 53, fy - 96, 7, 26);
+            (g.dishTray || []).slice(0, 6).forEach((item, i) => {
+                ctx.save(); ctx.translate(tx - 44 + i * 22, fy - 106); ctx.scale(1, 0.88);
+                drawEggShape(ctx, 0, 0, 12, item); ctx.restore();
+            });
+            const dishLabel = `新品 ×${(g.dishTray || []).length}`;
+            ctx.font = fontPx(16, 900, 1.3);
+            const dw = ctx.measureText(dishLabel).width + 24 * Math.min(textBoost, 1.3);
+            ctx.fillStyle = (g.dishTray || []).length ? "rgba(60,122,48,0.92)" : "rgba(90,55,15,0.75)";
+            rr(ctx, tx - dw / 2, fy - 140 - 13 * (Math.min(textBoost, 1.3) - 1), dw, 26 * Math.min(textBoost, 1.3), 13); ctx.fill();
+            ctx.fillStyle = "#fff8ea"; ctx.textBaseline = "middle";
+            ctx.fillText(dishLabel, tx, fy - 127); ctx.textBaseline = "alphabetic";
         }
     });
     /* 暂存箱 */
@@ -5713,7 +6083,7 @@ function draw(ctx, g, viewW, viewH, dpr) {
         ctx.strokeStyle = g.order ? "#efa63c" : "#c9b896"; ctx.lineWidth = 4; ctx.stroke();
         ctx.textBaseline = "middle";
         if (g.order) {
-            miniIcon(ctx, g.order.item === "cake" ? "cake" : g.order.item === "raw" ? "egg" : "fried", bx - 128, by - 12, 42);
+            miniIcon(ctx, g.order.item === "cake" ? "cake" : g.order.item === "raw" ? "egg" : isDish(g.order.item) ? g.order.item : "fried", bx - 128, by - 12, 42);
             ctx.fillStyle = "#5b3a16"; ctx.font = "900 24px " + FONT_STACK; ctx.textAlign = "left";
             ctx.fillText(`${ITEM_NAMES[g.order.item]} ${g.order.got}/${g.order.need}`, bx - 96, by - 14);
             ctx.textAlign = "right"; ctx.fillStyle = "#b57e1e"; ctx.font = "900 23px " + FONT_STACK;
@@ -5733,7 +6103,7 @@ function draw(ctx, g, viewW, viewH, dpr) {
             ctx.fillStyle = "#8a6a35"; ctx.font = "900 23px " + FONT_STACK;
             ctx.fillText("等待新订单…", bx, by - 6);
             ctx.font = "700 17px " + FONT_STACK;
-            ctx.fillText("生鸡蛋 / 煎蛋 / 蛋糕大额批发", bx, by + 26);
+            ctx.fillText(unlockedRecipes(g).length ? "生鸡蛋 / 煎蛋 / 蛋糕 / 新品大额批发" : "生鸡蛋 / 煎蛋 / 蛋糕大额批发", bx, by + 26);
         }
         ctx.textBaseline = "alphabetic";
         ctx.restore();
@@ -5850,9 +6220,13 @@ function draw(ctx, g, viewW, viewH, dpr) {
                 ctx.fillStyle = c.vip ? "rgba(255,243,176,0.98)" : "rgba(255,252,245,0.97)"; rr(ctx, c.x - 36, by, 72, 38, 13); ctx.fill();
                 ctx.strokeStyle = c.vip ? "#b57e1e" : "#d9c39a"; ctx.lineWidth = c.vip ? 3.6 : 2.6; ctx.stroke();
                 poly(ctx, [[c.x - 7, by + 37], [c.x + 7, by + 37], [c.x, by + 48]], "rgba(255,252,245,0.97)");
-                drawEggShape(ctx, c.x - 15, by + 19, 12, c.vip && g.lands.bakery ? "cake" : "fried");
+                drawEggShape(ctx, c.x - 15, by + 19, 12, c.crave || (c.vip && g.lands.bakery ? "cake" : "fried"));
                 ctx.fillStyle = "#5b3a16"; ctx.font = "900 21px " + FONT_STACK; ctx.textBaseline = "middle";
                 ctx.fillText(`×${c.want - c.got}`, c.x + 15, by + 20); ctx.textBaseline = "alphabetic";
+                if (c.craveMissed && isDish(c.crave) && g.counter.indexOf(c.crave) < 0) {
+                    ctx.fillStyle = "#c94f42"; ctx.font = "900 17px " + FONT_STACK;
+                    ctx.fillText("缺货!", c.x, by - 10);
+                }
                 ctx.restore();
                 ctx.fillStyle = "rgba(60,35,5,0.35)"; rr(ctx, c.x - 30, by + 52, 60, 9, 4.5); ctx.fill();
                 ctx.fillStyle = c.patience / c.maxPatience > 0.35 ? "#69d58c" : "#c94f42";
@@ -6222,7 +6596,7 @@ var el = {};
 ["hudTop","taskBar","hudCoins","hudBasket","hudHens","hudComm","hudSold","hudEmp","hudTask","hudTaskLabel","btnSkipGuide","hudEvent","hint","hintText",
  "btnSettings","btnMap","settingsOverlay","btnSettingsClose","btnSettingsX",
  "btnUpgrade","upgradeGuideArrow","btnTask","taskBadge",
- "upgradeOverlay","btnUpgradeX","btnUpgradeClose","upgradeCoins","upgradeToast","upgradeList",
+ "upgradeOverlay","btnUpgradeX","btnUpgradeClose","upgradeCoins","upgradeToast","upgradeList","upgradeSub","researchList","researchBadge","upgradeBadge",
  "taskOverlay","btnTaskX","btnTaskClose","taskCoins","taskToast","tabDaily","tabAch","tabStore","dailyBadge","achBadge",
  "soundToggle","soundState","volumeRow","volumeRange","volumeValue","volumeIcon",
  "guideOverlay","guideTitle","guideBody","btnGuidePrimary","btnGuideSecondary",
@@ -6585,9 +6959,71 @@ function showToast(node, text) {
   if (node._toastTimer) clearTimeout(node._toastTimer);
   node._toastTimer = setTimeout(function () { node.classList.remove("show"); }, 2600);
 }
-/* ---- 升级面板 ---- */
+/* ---- 升级面板(升级 / 研发两页签,底部仍四按钮) ---- */
+var activeUpgradeTab = "upgrade";
+function fmtSecs(sec) {
+  sec = Math.max(0, Math.ceil(sec));
+  return sec >= 60 ? Math.floor(sec / 60) + "分" + String(sec % 60).padStart(2, "0") + "秒" : sec + "秒";
+}
+function syncResearchBadges() {
+  var done = !!game.researchDoneFlash;
+  var ready = !done && RECIPES.some(function (r) { return researchState(game, r).state === "ready" && game.coins >= r.cost; });
+  setBadge(el.upgradeBadge, done ? 1 : 0);
+  el.upgradeBadge.textContent = done ? "!" : "";
+  setBadge(el.researchBadge, done || ready ? 1 : 0);
+  el.researchBadge.textContent = done ? "!" : ready ? "新" : "";
+}
+function renderResearchPanel(flashId) {
+  el.upgradeCoins.textContent = game.coins;
+  var rs = ensureResearch(game);
+  var tiers = [[1, "基础配方", "早餐摊就能卖"], [2, "中级配方", "顾客开始挑剔"], [3, "高级配方", "富翁镇店之宝"]];
+  var html = '<p class="settings-note" style="margin-top:12px">研发花金币并等倒计时（同时 1 个）。完成后新品厨房 3 灶位自动从暂存箱取普通鸡蛋生产（留 ' + KITCHEN_RESERVE + ' 蛋保煎蛋），成品到出餐台新品格，取货/送餐员上柜台。商业等级越高，顾客越点名要新品。</p>';
+  tiers.forEach(function (tier) {
+    html += '<div class="tier-title">' + iconCanvas("flask") + tier[1] + "<span>" + tier[2] + "</span></div>";
+    html += '<div class="card-list">' + RECIPES.filter(function (r) { return r.tier === tier[0]; }).map(function (r) {
+      var st = researchState(game, r);
+      var stats = (game.dishStats && game.dishStats[r.id]) || { made: 0, sold: 0 };
+      var desc = r.desc + "<br><b>" + r.eggs + "蛋/份</b> · 约" + r.time + "秒 · 卖<b>" + PRICE[r.id] + "金币</b>" +
+        (st.state === "done" ? " · 已做 " + stats.made + " · 已卖 " + stats.sold + " · 柜台/新品格库存 " + dishStock(game, r.id) + "/" + r.target : "");
+      var btn, extra = "";
+      if (st.state === "done") {
+        btn = '<button type="button" class="up-buy max" disabled><span class="up-price">' + iconCanvas("check") + '已研发</span><span class="up-sub">厨房自动生产</span></button>';
+      } else if (st.state === "active") {
+        var pct = Math.round(clamp(1 - rs.active.tLeft / rs.active.tMax, 0, 1) * 100);
+        extra = '<div class="prog-bar"><i data-research-bar style="width:' + pct + '%"></i></div>';
+        btn = '<button type="button" class="up-buy" disabled><span class="up-price" data-research-timer>剩 ' + fmtSecs(rs.active.tLeft) + '</span><span class="up-sub">研发中…</span></button>';
+      } else if (st.state === "locked") {
+        desc += "<br>🔒 " + st.reasons.join(" · ");
+        btn = '<button type="button" class="up-buy" disabled aria-label="' + ITEM_NAMES[r.id] + '未满足研发条件"><span class="up-price">' + iconCanvas("lock") + r.cost + '</span><span class="up-sub">研发 ' + fmtSecs(r.researchTime) + "</span></button>";
+      } else if (game.coins >= r.cost) {
+        btn = '<button type="button" class="up-buy can" data-research="' + r.id + '" aria-label="研发' + ITEM_NAMES[r.id] + "，花费 " + r.cost + ' 金币，耗时 ' + fmtSecs(r.researchTime) + '">' +
+          '<span class="up-price">' + iconCanvas("coin") + r.cost + '</span><span class="up-sub">开始研发 · ' + fmtSecs(r.researchTime) + "</span></button>";
+      } else {
+        btn = '<button type="button" class="up-buy" disabled aria-label="' + ITEM_NAMES[r.id] + "金币不足，还差 " + (r.cost - game.coins) + ' 金币"><span class="up-price">金币' + r.cost + '</span><span class="up-sub">还差 ' + (r.cost - game.coins) + "</span></button>";
+      }
+      return '<div class="up-card' + (r.id === flashId ? " flash" : "") + (st.state === "locked" ? " recipe-locked" : "") + (st.state === "done" ? " recipe-done" : "") + '">' +
+        '<div class="up-icon" aria-hidden="true">' + iconCanvas(r.id) + "</div>" +
+        '<div class="up-main"><div class="up-name">' + ITEM_NAMES[r.id] + '<span class="up-lvl">' + (st.state === "done" ? "已解锁" : st.state === "active" ? "研发中" : "未研发") + "</span></div>" +
+        '<div class="up-desc">' + desc + "</div>" + extra + "</div>" + btn + "</div>";
+    }).join("") + "</div>";
+  });
+  el.researchList.innerHTML = html;
+  paintIcons(el.researchList);
+  syncResearchBadges();
+}
 function renderUpgradePanel(flashId) {
   el.upgradeCoins.textContent = game.coins;
+  el.upgradeOverlay.querySelectorAll("[data-utab]").forEach(function (b) {
+    var on = b.getAttribute("data-utab") === activeUpgradeTab;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-selected", on ? "true" : "false");
+  });
+  el.upgradeList.style.display = activeUpgradeTab === "upgrade" ? "" : "none";
+  el.researchList.style.display = activeUpgradeTab === "research" ? "" : "none";
+  el.upgradeSub.textContent = activeUpgradeTab === "research"
+    ? "三层配方逐层研发，新品卖价更高，顾客越高级越点名要吃。"
+    : "在这里就能升级；地图升级牌价格一样、已付金额互通。";
+  if (activeUpgradeTab === "research") { renderResearchPanel(flashId); return; }
   var verb = { hire: "招聘", train: "培训" };
   el.upgradeList.innerHTML = UPGRADE_IDS.map(function (id) {
     var pad = PADS.find(function (pd) { return pd.id === id; });
@@ -6612,7 +7048,38 @@ function renderUpgradePanel(flashId) {
       "<div class=\"up-desc\">" + info.cur + (info.next ? " → " + info.next : "") + "</div></div>" + btn + "</div>";
   }).join("");
   paintIcons(el.upgradeList);
+  syncResearchBadges();
 }
+el.upgradeOverlay.querySelectorAll("[data-utab]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    ensureAudio();
+    activeUpgradeTab = b.getAttribute("data-utab");
+    if (activeUpgradeTab === "research" && game.researchDoneFlash) { game.researchDoneFlash = ""; saveNow(); }
+    renderUpgradePanel();
+    var dlg = el.upgradeOverlay.querySelector(".dialog");
+    if (dlg) dlg.scrollTop = 0;
+  });
+});
+el.researchList.addEventListener("click", function (e) {
+  var btn = e.target.closest ? e.target.closest("[data-research]") : null;
+  if (!btn || btn.disabled) return;
+  ensureAudio();
+  var dlg = el.upgradeOverlay.querySelector(".dialog");
+  var scroll = dlg ? dlg.scrollTop : 0;
+  var res = startResearch(game, btn.getAttribute("data-research"));
+  if (res.ok) {
+    saveNow(); syncHud();
+    renderUpgradePanel(res.recipe.id);
+    showToast(el.upgradeToast, "开始研发" + ITEM_NAMES[res.recipe.id] + "，" + fmtSecs(res.recipe.researchTime) + "后完成，花了 " + res.spent + " 金币");
+  } else if (res.reason === "coins") {
+    showToast(el.upgradeToast, "金币不够，还差 " + res.lack + " 金币，先去卖蛋赚钱");
+    renderUpgradePanel();
+  } else {
+    showToast(el.upgradeToast, (res.reasons && res.reasons.join(" · ")) || "还不能研发");
+    renderUpgradePanel();
+  }
+  if (dlg) dlg.scrollTop = scroll;
+});
 el.btnUpgrade.addEventListener("click", function () {
   ensureAudio();
   if (el.upgradeOverlay.classList.contains("show")) { closePanel(el.upgradeOverlay, el.btnUpgrade); return; }
@@ -6643,7 +7110,7 @@ el.upgradeList.addEventListener("click", function (e) {
 });
 /* ---- 任务面板(每日 / 成就 / 仓库) ---- */
 var activeTaskTab = "daily";
-var ITEM_ICONS = { raw: "egg", goldRaw: "goldEgg", fried: "fried", perfect: "star", goldFried: "crown", cake: "cake", goldCake: "crown" };
+var ITEM_ICONS = { raw: "egg", goldRaw: "goldEgg", fried: "fried", perfect: "star", goldFried: "crown", cake: "cake", goldCake: "crown", teaEgg: "teaEgg", braisedEgg: "braisedEgg", eggCustard: "eggCustard", eggRice: "eggRice", eggTart: "eggTart", goldPudding: "goldPudding", feast: "feast" };
 function setBadge(node, n) {
   node.textContent = n > 0 ? String(n) : "";
   node.classList.toggle("show", n > 0);
@@ -6707,6 +7174,7 @@ function renderTaskPanel() {
     { icon: "basket", name: "背筐", num: game.basket.length + "/" + cap(game), arr: game.basket },
     { icon: "box", name: "暂存箱", num: game.rawBuffer.length + "/" + RAWBOX_CAP, arr: game.rawBuffer },
     { icon: "pan", name: "出餐台", num: game.tray.length + "/" + TRAY_CAP, arr: game.tray },
+    { icon: "flask", name: "新品格", num: (game.dishTray || []).length + "/" + DISH_CAP, arr: game.dishTray || [] },
     ...(mapExpanded(game) ? [{ icon: "cake", name: "取蛋糕台", num: game.cakeTray.length + " 个", arr: game.cakeTray }] : []),
     { icon: "shop", name: "柜台", num: game.counter.length + " 个", arr: game.counter },
     { icon: "hen", name: "鸡窝", num: game.nest.length + "/" + nestCap(game), arr: game.nest },
@@ -6729,7 +7197,8 @@ function renderTaskPanel() {
       "</div>";
   }).join("") + "</div>" +
     "<p class=\"settings-note\"><span class=\"nb\">累计已卖 " + game.totalSold + " 个</span> · <span class=\"nb\">累计盈利 " + (game.totalEarned || 0) + " 金币</span> · <span class=\"nb\">累计收钱 " + game.totalMoneyCollected +
-    " 金币</span> · <span class=\"nb\">母鸡 " + game.hens + " 只</span> · <span class=\"nb\">员工 " + empCount(game) + " 名</span></p>";
+    " 金币</span> · <span class=\"nb\">母鸡 " + game.hens + " 只</span> · <span class=\"nb\">员工 " + empCount(game) + " 名</span>" +
+    " · <span class=\"nb\">已研发 " + ensureResearch(game).unlocked.length + "/7 道新品</span> · <span class=\"nb\">新品已做 " + (game.totalDishesMade || 0) + " 份</span> · <span class=\"nb\">新品已卖 " + (game.totalDishSold || 0) + " 份</span></p>";
   paintIcons(el.taskOverlay);
 }
 el.btnTask.addEventListener("click", function () {
@@ -6946,6 +7415,10 @@ function renderHome() {
   el.homeProgressSub.innerHTML =
     '<div class="hp-chip">' + iconCanvas("coin") + "<span>" + g.coins + " 金币</span></div>" +
     '<div class="hp-chip">' + iconCanvas("shop") + "<span>" + (COMM_NAMES[g.commercialLvl] || "") + " Lv." + g.commercialLvl + "</span></div>" +
+    (ensureResearch(g).unlocked.length || ensureResearch(g).active
+      ? '<div class="hp-chip">' + iconCanvas("flask") + "<span>已研发新品 " + g.research.unlocked.length + "/7" + (g.research.active ? " · 研发" + ITEM_NAMES[g.research.active.id] + "中" : "") + "</span></div>" +
+        '<div class="hp-chip">' + iconCanvas("eggRice") + "<span>新品已卖 " + (g.totalDishSold || 0) + " 份</span></div>"
+      : "") +
     '<div class="hp-chip wide"><div class="hp-wide-row">' + iconCanvas("map") +
       "<span>" + (mapExpanded(g) ? "大地图已开放" : "扩图进度") + "</span><b>" +
       (mapExpanded(g) ? "已开放" : earned + "/" + EXPAND_TARGET) + "</b></div>" +
@@ -7275,7 +7748,28 @@ function syncHud() {
       !el.signOverlay.classList.contains("show") && !el.wheelOverlay.classList.contains("show") &&
       !el.skinOverlay.classList.contains("show") && !el.adOverlay.classList.contains("show"))
     showExpandReward();
+  syncResearchBadges();
+  if (el.upgradeOverlay.classList.contains("show") && activeUpgradeTab === "research") {
+    if (game.researchDoneFlash) {
+      var doneId = game.researchDoneFlash;
+      game.researchDoneFlash = "";
+      saveNow();
+      var dlg2 = el.upgradeOverlay.querySelector(".dialog");
+      var scroll2 = dlg2 ? dlg2.scrollTop : 0;
+      renderUpgradePanel(doneId);
+      if (dlg2) dlg2.scrollTop = scroll2;
+      showToast(el.upgradeToast, "研发完成：" + ITEM_NAMES[doneId] + "！厨房已自动开做");
+    } else if (ensureResearch(game).active) {
+      var timerNode = el.researchList.querySelector("[data-research-timer]");
+      var barNode = el.researchList.querySelector("[data-research-bar]");
+      if (timerNode) timerNode.textContent = "剩 " + fmtSecs(game.research.active.tLeft);
+      if (barNode) barNode.style.width = Math.round(clamp(1 - game.research.active.tLeft / game.research.active.tMax, 0, 1) * 100) + "%";
+      el.upgradeCoins.textContent = game.coins;
+    }
+  }
   var evParts = [];
+  if (ensureResearch(game).active)
+    evParts.push("研发" + ITEM_NAMES[game.research.active.id] + " " + fmtSecs(game.research.active.tLeft));
   if (game.doubleT > 0) {
     var ds = Math.ceil(game.doubleT);
     evParts.push("双倍收益 " + Math.floor(ds / 60) + ":" + String(ds % 60).padStart(2, "0"));
