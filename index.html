@@ -534,12 +534,24 @@
   .prog-bar.full i { background: #f0b23e; }
   .up-card.claimed { opacity: .62; }
   /* 研发页签:三层配方分组标题 + 锁定卡降透明,倒计时进度条复用 prog-bar */
-  .tier-title { margin: 16px 2px 0; font-size: 15px; font-weight: 900; color: #7a4a16; display: flex; align-items: center; gap: 8px; }
+  .tier-title { margin: 16px 2px 0; font-size: 15px; font-weight: 900; color: #7a4a16; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
   .tier-title:first-child { margin-top: 2px; }
   .tier-title .ui-icon { width: 21px; height: 21px; flex: none; }
   .tier-title span { font-size: 12.5px; font-weight: 800; color: #a07c46; }
   .up-card.recipe-locked { opacity: .66; }
   .up-card.recipe-done { border-color: #7fb069; background: #f2f7e4; }
+  /* 材料兑换行 + 研发材料已有/需要 */
+  .mat-card { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 11px; padding: 11px 13px; border-radius: 17px; background: #fffaf0; border: 2.5px solid #e3d0a8; box-shadow: 0 3px 0 rgba(180,145,85,.45); }
+  .mat-main { flex: 1 1 150px; min-width: 0; }
+  .mat-name { font-size: 15.5px; font-weight: 900; color: #4a3319; }
+  .mat-name .mat-stock { margin-left: 7px; font-size: 12.5px; color: #d96c1e; white-space: nowrap; }
+  .mat-desc { margin-top: 2px; font-size: 13px; font-weight: 700; line-height: 1.55; color: #8a6a35; overflow-wrap: break-word; }
+  .mat-btns { display: flex; gap: 7px; flex-wrap: wrap; }
+  .mat-btns button { min-height: 44px; padding: 6px 12px; border-radius: 13px; cursor: pointer; border: 2.5px solid #b57e1e; background: #f0b23e; color: #7a4a00; font-family: inherit; font-size: 13.5px; font-weight: 900; line-height: 1.3; box-shadow: 0 3px 0 rgba(160,105,10,.65); }
+  .mat-btns button:active { transform: translateY(2px); box-shadow: none; }
+  .mat-btns button:disabled { border-color: #c9b183; background: #eadfc6; color: #a39478; box-shadow: none; cursor: default; }
+  .need-ok { color: #3c7a30; font-weight: 900; }
+  .need-lack { color: #c94f42; font-weight: 900; }
   .store-grid { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .store-card {
     padding: 11px 12px; border-radius: 17px;
@@ -1090,7 +1102,7 @@
         <li><b>新手引导</b>：目标变化时左上任务条出现 5 秒、写清下一步和进度（如收蛋 3/5）后自动消失不挡视角，按收蛋→煎蛋→卖蛋→收钱→升级背筐→解锁孵化区→雇员工→扩建商业一步步带你，脚下红箭头一直指路；金币不够买下一步时，箭头会先指你去卖蛋攒钱，不用在牌子前干等。走完核心引导发一次性大奖：<b>金币 +500、双倍收益 5 分钟</b>（卖蛋/蛋糕/小费/订单收入翻倍）。任务条出现时点「跳过引导」可跳过自由经营，但不发完成大奖；老存档已走完的不会重复引导和发奖。</li>
         <li><b>暂存箱</b>（煎蛋区西北角）：把背筐里的生鸡蛋（金鸡蛋也可以）背进暂存箱的发光圈自动存入（上限 60 个，满了会提示、蛋不会丢）。<b>只要暂存箱里有生蛋、锅空闲，煎蛋区就自动下锅</b>，人物走远也照常煎，煎好自动上出餐台，循环到暂存箱没蛋或出餐台满（20 个）为止；出餐台取走后自动继续。想留着孵化或烤蛋糕的蛋别放暂存箱，背在筐里带过去。</li>
         <li><b>升级</b>：点底部金色「升级」按钮打开升级面板，背筐、鞋子、鸡舍、煎蛋区、孵化区、商业扩建、招聘、培训 8 项都在「升级」页签里，金币够点按钮立刻升级；旁边还有「研发」页签做新品类（见下）。前期地图上没有升级牌、就用这个按钮；盈利破万扩图后南边升级区和地图升级牌出现，站牌上也能升级，价格一样、已付金额和面板互通。</li>
-        <li><b>研发新品类</b>：点底部「升级」切到「研发」页签，三层配方逐层解锁——基础<b>茶叶蛋/卤蛋</b>，中级<b>鸡蛋羹/蛋炒饭/蛋挞</b>，高级<b>金蛋布丁/富翁全蛋宴</b>（全蛋宴 8 蛋卖 300 金币）。研发要花金币并等倒计时（同时只能研 1 个），还要先研前置配方、商业等级和累计盈利达标。研发完成后，煎蛋区旁的<b>新品厨房</b>（3 个灶位）自动从暂存箱取普通鸡蛋按配方生产（会留 8 个蛋保煎蛋，金鸡蛋不拿来做新品），成品上出餐台新品格，去出餐台取货、送餐员也会帮忙送上柜台。商业等级越高顾客越挑剔，头顶气泡会点名想吃的新品，柜台缺货会等一会儿、等不到就流失或改买别的——煎蛋和新品的产能要平衡好。煎蛋员兼顾新品厨房，等级越高做得越快。</li>
+        <li><b>研发新品类（高难度，无失败）</b>：点底部「升级」切到「研发」页签，三层配方逐层解锁——基础<b>茶叶蛋/卤蛋</b>，中级<b>鸡蛋羹/蛋炒饭/蛋挞</b>，高级<b>金蛋布丁/富翁全蛋宴</b>。研发贵且慢（茶叶蛋 2000 金币 3 分钟起，全蛋宴 150000 金币 30 分钟，同时只能研 1 个），还要先研前置配方、商业等级和累计盈利达标，并完成<b>试做任务</b>（累计卖出指定数量的煎蛋/蛋糕/前置新品）。开始研发时一次性扣除<b>金币 + 生鸡蛋 + 煎蛋 + 辅料</b>（面板显示已有/需要，库存不够不能研；生蛋从暂存箱/背筐/鸡窝扣，煎蛋含完美煎蛋、从出餐台/柜台/背筐扣），<b>研发必成功、不会失败打水漂</b>。辅料在研发页签用生鸡蛋兑换：卤汁 5 蛋、大米 3 蛋、面粉 4 蛋、牛奶 6 蛋、糖 4 蛋、山珍礼盒 20 蛋（可批量换 1/10/50 份，金鸡蛋不能换），库存也在任务面板「仓库」页看。研发完成后，煎蛋区旁的<b>新品厨房</b>（3 个灶位）自动从暂存箱取普通鸡蛋按配方生产（留 8 个蛋保煎蛋，金鸡蛋不拿来做新品），<b>每份还要耗辅料</b>（如蛋炒饭 1 大米、全蛋宴 1 山珍礼盒），辅料没了那道菜就停产并提示，记得持续兑换。成品上出餐台新品格，去出餐台取货、送餐员也会帮忙送上柜台。新品刚研发售价<b>八折</b>，卖得越多熟练度越高，卖满数量恢复全价并解锁<b>完美品质</b>概率（15% 售价 +50%）。商业等级越高顾客越挑剔，头顶气泡会点名想吃的新品，柜台缺货会等一会儿、等不到就流失或改买别的——煎蛋、新品和辅料的产能要平衡好。煎蛋员兼顾新品厨房，等级越高做得越快。老存档已研发的配方保留不回收，材料从 0 开始攒。</li>
         <li><b>任务</b>：点底部「任务」按钮，里面有三个页签——<b>每日任务</b>（每天 3 个，如卖煎蛋、收金币，完成领金币，每日重置）、<b>成就</b>（累计卖蛋、解锁地皮、雇满员工等里程碑，达成领一次奖）、<b>仓库</b>（背筐、暂存箱、出餐台、柜台等库存一目了然）。有奖励可领时按钮上会出现红色数字提醒。</li>
         <li><b>解锁地皮（扩图后）</b>：扩开的区域里有 4 块地皮，未解锁时金色光圈围着、能进不能用；站在解锁牌上、金币够时自动扣钱解锁，不够只提示差额：东边<b>扩建鸡舍</b>（600，母鸡上限+6、鸡窝+20）、东边<b>美食广场</b>（1000，顾客更多、售价+10%）、南边<b>员工宿舍</b>（1500，员工上限+2、工资-20%）、南边<b>金蛋牧场</b>（2500，孵化位+2、金母鸡和金鸡蛋更常见）。</li>
         <li><b>雇佣员工</b>：在「升级」面板点招聘，花 200 金币雇第一名员工（之后每次 ×1.8，商业区扩建一级上限 +1，解锁员工宿舍再 +2，最多 8 名），培训也在升级面板。点顶部「员工」按钮打开面板，随时切换岗位。</li>
@@ -1872,19 +1884,30 @@ const COMM_COSTS = [0, 0, 200, 500, 1200, 3000];
 const COMM_MULT = [1, 1, 1, 1.2, 1.5, 2];
 const PRICE = { raw: 2, goldRaw: 10, fried: 6, perfect: 15, goldFried: 75, cake: 18, goldCake: 150, teaEgg: 25, braisedEgg: 32, eggCustard: 40, eggRice: 45, eggTart: 60, goldPudding: 140, feast: 300 };
 const ITEM_NAMES = { raw: "生鸡蛋", goldRaw: "金鸡蛋", fried: "煎蛋", perfect: "完美煎蛋", goldFried: "金煎蛋", cake: "蛋糕", goldCake: "金蛋糕", teaEgg: "茶叶蛋", braisedEgg: "卤蛋", eggCustard: "鸡蛋羹", eggRice: "蛋炒饭", eggTart: "蛋挞", goldPudding: "金蛋布丁", feast: "富翁全蛋宴" };
-/* ================= 新品类配方与研发(后期内容深度) =================
-   三层研发树:前置配方 + 商业等级 + 累计盈利三重门槛,研发花金币+倒计时(同时 1 个)。
+/* ================= 新品类配方与研发(后期高难度,无研发失败) =================
+   三层研发树:前置配方 + 商业等级 + 累计盈利 + 试做任务(累计销量)四重门槛;
+   研发贵且慢,开始时一次性扣金币+生鸡蛋+煎蛋+辅料,倒计时结束必成功(同时 1 个)。
+   辅料用生鸡蛋在研发页签兑换,生产每份也持续耗辅料,没辅料该菜停产。
    解锁后新品厨房 3 灶位自动从暂存箱取普通鸡蛋生产(留 KITCHEN_RESERVE 个保煎蛋,
-   金鸡蛋不入配方,留给金煎蛋/金蛋糕),成品进出餐台新品格 dishTray,再上柜台卖。
-   售价按耗蛋递增:茶叶蛋 2蛋25、蛋炒饭 3蛋45、蛋挞 2蛋60、全蛋宴 8蛋300。 */
+   金鸡蛋不入配方),成品进出餐台新品格 dishTray,再上柜台卖。
+   熟练度:售价八折起,累计卖满 mastery 份恢复全价并解锁完美品质概率。 */
+const MATERIALS = [
+    { id: "brine", name: "卤汁", eggs: 5, use: "茶叶蛋/卤蛋研发与生产" },
+    { id: "rice", name: "大米", eggs: 3, use: "蛋炒饭研发与生产" },
+    { id: "flour", name: "面粉", eggs: 4, use: "蛋挞研发与生产" },
+    { id: "milk", name: "牛奶", eggs: 6, use: "鸡蛋羹/金蛋布丁研发与生产" },
+    { id: "sugar", name: "糖", eggs: 4, use: "蛋挞/金蛋布丁研发，布丁生产" },
+    { id: "gift", name: "山珍礼盒", eggs: 20, use: "富翁全蛋宴研发与生产" },
+];
+const MATERIAL_MAP = {}; for (const m of MATERIALS) MATERIAL_MAP[m.id] = m;
 const RECIPES = [
-    { id: "teaEgg", tier: 1, eggs: 2, time: 6, cost: 600, researchTime: 30, comm: 2, earned: 800, pre: null, target: 6, desc: "茶香入味，早餐摊招牌" },
-    { id: "braisedEgg", tier: 1, eggs: 2, time: 7, cost: 900, researchTime: 45, comm: 2, earned: 1500, pre: "teaEgg", target: 6, desc: "老卤慢煨，越嚼越香" },
-    { id: "eggCustard", tier: 2, eggs: 2, time: 8, cost: 2500, researchTime: 60, comm: 3, earned: 4000, pre: "braisedEgg", target: 5, desc: "嫩滑如豆腐，老少都爱" },
-    { id: "eggRice", tier: 2, eggs: 3, time: 10, cost: 4000, researchTime: 75, comm: 3, earned: 7000, pre: "eggCustard", target: 5, desc: "粒粒分明，锅气十足" },
-    { id: "eggTart", tier: 2, eggs: 2, time: 12, cost: 6000, researchTime: 90, comm: 4, earned: 10000, pre: "eggRice", target: 4, desc: "酥皮嫩芯，下午茶爆款" },
-    { id: "goldPudding", tier: 3, eggs: 4, time: 15, cost: 12000, researchTime: 120, comm: 5, earned: 20000, pre: "eggTart", target: 3, desc: "金黄透亮，富翁的甜品" },
-    { id: "feast", tier: 3, eggs: 8, time: 18, cost: 25000, researchTime: 180, comm: 5, earned: 40000, pre: "goldPudding", target: 2, desc: "八蛋同席，镇店之宝" },
+    { id: "teaEgg", tier: 1, eggs: 2, time: 6, cost: 2000, researchTime: 180, comm: 2, earned: 800, pre: null, target: 6, desc: "茶香入味，早餐摊招牌", mats: { raw: 50, brine: 20 }, prod: { brine: 1 }, trial: [["fried", 50]], mastery: 30 },
+    { id: "braisedEgg", tier: 1, eggs: 2, time: 7, cost: 4000, researchTime: 300, comm: 2, earned: 1500, pre: "teaEgg", target: 6, desc: "老卤慢煨，越嚼越香", mats: { raw: 80, fried: 30, brine: 40 }, prod: { brine: 1 }, trial: [["teaEgg", 20]], mastery: 30 },
+    { id: "eggCustard", tier: 2, eggs: 2, time: 8, cost: 8000, researchTime: 480, comm: 3, earned: 4000, pre: "braisedEgg", target: 5, desc: "嫩滑如豆腐，老少都爱", mats: { raw: 120, fried: 60, milk: 30 }, prod: { milk: 1 }, trial: [["braisedEgg", 20]], mastery: 40 },
+    { id: "eggRice", tier: 2, eggs: 3, time: 10, cost: 12000, researchTime: 600, comm: 3, earned: 7000, pre: "eggCustard", target: 5, desc: "粒粒分明，锅气十足", mats: { raw: 150, fried: 100, rice: 50 }, prod: { rice: 1 }, trial: [["eggCustard", 20]], mastery: 40 },
+    { id: "eggTart", tier: 2, eggs: 2, time: 12, cost: 20000, researchTime: 900, comm: 4, earned: 10000, pre: "eggRice", target: 4, desc: "酥皮嫩芯，下午茶爆款", mats: { raw: 200, fried: 150, flour: 30, sugar: 20 }, prod: { flour: 1 }, trial: [["fried", 200], ["cake", 50]], mastery: 50 },
+    { id: "goldPudding", tier: 3, eggs: 4, time: 15, cost: 60000, researchTime: 1200, comm: 5, earned: 20000, pre: "eggTart", target: 3, desc: "金黄透亮，富翁的甜品", mats: { raw: 300, fried: 200, milk: 50, sugar: 30 }, prod: { milk: 1, sugar: 1 }, trial: [["eggTart", 30]], mastery: 30 },
+    { id: "feast", tier: 3, eggs: 8, time: 18, cost: 150000, researchTime: 1800, comm: 5, earned: 40000, pre: "goldPudding", target: 2, desc: "八蛋同席，镇店之宝", mats: { raw: 500, fried: 400, gift: 30 }, prod: { gift: 1 }, trial: [["dish", 100]], mastery: 20 },
 ];
 const RECIPE_MAP = {}; for (const r of RECIPES) RECIPE_MAP[r.id] = r;
 const DISH_KINDS = RECIPES.map((r) => r.id);
@@ -2354,6 +2377,7 @@ function freshGame() {
         /* 研发/新品:老存档默认未研发,见 applySave 兼容 */
         research: { unlocked: [], active: null }, dishTray: [], kitchen: [null, null, null],
         totalDishesMade: 0, totalDishSold: 0, dishStats: {}, researchDoneFlash: "", pendingDish: 0, kitchenT: 0, dishHintT: 0,
+        materials: {}, soldStats: { fried: 0, cake: 0 }, matHintT: 0,
         daily: null, achClaimed: [],
         muted: false, volume: 0.9, basket: [], nest: ["raw", "raw", "raw", "raw", "raw"], tray: [], counter: [], moneyPile: 0, paid: {},
         px: POS.spawn.x, py: POS.spawn.y, face: 1, walkPhase: 0, moving: false, basketBounce: 0, fullShake: 0,
@@ -2389,7 +2413,7 @@ function syncEntities(g) {
     while (g.kitchen.length < KITCHEN_SLOTS) g.kitchen.push(null);
 }
 function serialize(g) {
-    const { coins, basketLvl, shoeLvl, coopLvl, hatchUnlocked, hatchLvl, fryLvl, commercialLvl, hens, goldenHens, henBonus, lands, taskIdx, guideSkipped, guideRewardClaimed, guideRewardPending, doubleT, totalCollected, totalFried, totalSold, totalMoneyCollected, totalHatched, muted, volume, basket, nest, tray, counter, moneyPile, paid, wageT, totalWages, rawBuffer, empPanelUsed, empSeq, totalCakes, totalOrders, cakeTray, order, orderT, nightOn, nightT, daily, achClaimed, totalEarned, mapExpanded, mapExpandPending, skin, skinsOwned, skinShards, signLast, signStreak, wheelSpins, speedT, boltT, research, dishTray, kitchen, totalDishesMade, totalDishSold, dishStats, researchDoneFlash, merchantStats, merchantDeal } = g;
+    const { coins, basketLvl, shoeLvl, coopLvl, hatchUnlocked, hatchLvl, fryLvl, commercialLvl, hens, goldenHens, henBonus, lands, taskIdx, guideSkipped, guideRewardClaimed, guideRewardPending, doubleT, totalCollected, totalFried, totalSold, totalMoneyCollected, totalHatched, muted, volume, basket, nest, tray, counter, moneyPile, paid, wageT, totalWages, rawBuffer, empPanelUsed, empSeq, totalCakes, totalOrders, cakeTray, order, orderT, nightOn, nightT, daily, achClaimed, totalEarned, mapExpanded, mapExpandPending, skin, skinsOwned, skinShards, signLast, signStreak, wheelSpins, speedT, boltT, research, dishTray, kitchen, totalDishesMade, totalDishSold, dishStats, researchDoneFlash, merchantStats, merchantDeal, materials, soldStats } = g;
     const employees = g.employees.filter((e) => !e.trial).map((e) => ({ name: e.name, role: e.role, lvl: e.lvl, x: Math.round(e.x), y: Math.round(e.y), carry: e.carry, unpaid: e.unpaid })); /* 体验员工不进存档,刷新不白嫖成正式工 */
     return JSON.stringify({ mapV2: 5, /* 5=无空地网格坐标(核心1280x960/大图2560x1480) */ guideV: 2, coins, basketLvl, shoeLvl, coopLvl, hatchUnlocked, hatchLvl, fryLvl, commercialLvl, hens, goldenHens, henBonus: henBonus || 0, lands, taskIdx, guideSkipped: !!guideSkipped, guideRewardClaimed: !!guideRewardClaimed, guideRewardPending: !!guideRewardPending, doubleT: Math.max(0, Math.round(doubleT || 0)), totalCollected, totalFried, totalSold, totalMoneyCollected, totalHatched, muted, volume: clamp(Number.isFinite(volume) ? volume : 0.9, 0, 1), basket, nest, tray, counter, moneyPile, paid, employees, wageT, totalWages, rawBuffer, empPanelUsed, empSeq, totalCakes: totalCakes || 0, totalOrders: totalOrders || 0, cakeTray: cakeTray || [], order: order || null, orderT: orderT ?? 5, nightOn: !!nightOn, nightT: nightT ?? 120, daily: daily || null, achClaimed: Array.isArray(achClaimed) ? achClaimed : [], totalEarned: totalEarned || 0, mapExpanded: !!mapExpanded, mapExpandPending: !!mapExpandPending, skin: PLAYER_SKINS[skin] ? skin : "farmer", skinsOwned: Array.isArray(skinsOwned) ? skinsOwned.filter((id) => PLAYER_SKINS[id]) : ["farmer"], skinShards: skinShards || 0, signLast: signLast || "", signStreak: signStreak || 0, wheelSpins: wheelSpins || 0, speedT: Math.max(0, Math.round(speedT || 0)), boltT: Math.max(0, Math.round(boltT || 0)),
         research: research && Array.isArray(research.unlocked) ? { unlocked: research.unlocked.filter((id) => RECIPE_MAP[id]), active: research.active && RECIPE_MAP[research.active.id] ? { id: research.active.id, tLeft: Math.max(0, Math.round(research.active.tLeft || 0)), tMax: research.active.tMax || RECIPE_MAP[research.active.id].researchTime } : null } : { unlocked: [], active: null },
@@ -2397,6 +2421,8 @@ function serialize(g) {
         kitchen: Array.isArray(kitchen) ? kitchen.slice(0, KITCHEN_SLOTS).map((k) => k && RECIPE_MAP[k.id] ? { id: k.id, t: Math.max(0, k.t || 0), dur: Math.max(1, k.dur || RECIPE_MAP[k.id].time) } : null) : [null, null, null],
         totalDishesMade: totalDishesMade || 0, totalDishSold: totalDishSold || 0,
         dishStats: dishStats && typeof dishStats === "object" ? dishStats : {}, researchDoneFlash: researchDoneFlash || "",
+        materials: Object.fromEntries(MATERIALS.map((m) => [m.id, Math.max(0, Math.floor((materials || {})[m.id]) || 0)])),
+        soldStats: { fried: Math.max(0, Math.floor((soldStats || {}).fried) || 0), cake: Math.max(0, Math.floor((soldStats || {}).cake) || 0) },
         merchantStats: merchantStats && typeof merchantStats === "object" ? merchantStats : null,
         merchantDeal: merchantDeal && merchantDeal.amount > 0 ? { name: merchantDeal.name, project: merchantDeal.project, type: merchantDeal.type, amount: merchantDeal.amount, frac: merchantDeal.frac, tLeft: Math.max(1, Math.round(merchantDeal.tLeft || 20)), tMax: merchantDeal.tMax || 30, fleeAt: merchantDeal.fleeAt || -1 } : null });
 }
@@ -2421,7 +2447,15 @@ function applySave(g, raw) {
         if (!g.dishStats || typeof g.dishStats !== "object") g.dishStats = {};
         for (const id of DISH_KINDS) { const d = g.dishStats[id]; g.dishStats[id] = d && typeof d === "object" ? { made: Math.max(0, Math.floor(d.made) || 0), sold: Math.max(0, Math.floor(d.sold) || 0) } : { made: 0, sold: 0 }; }
         if (typeof g.researchDoneFlash !== "string" || !RECIPE_MAP[g.researchDoneFlash]) g.researchDoneFlash = "";
-        g.pendingDish = 0; g.kitchenT = 0; g.dishHintT = 0;
+        /* 材料/分类销量(旧存档兼容:已研发配方保留不回收,材料默认 0;
+           煎蛋/蛋糕累计销量按已有总数估算,不让老玩家试做任务从零重来) */
+        const savedMats = s.materials && typeof s.materials === "object" ? s.materials : {};
+        g.materials = Object.fromEntries(MATERIALS.map((m) => [m.id, Math.max(0, Math.floor(savedMats[m.id]) || 0)]));
+        const savedSold = s.soldStats && typeof s.soldStats === "object" ? s.soldStats : null;
+        g.soldStats = savedSold
+            ? { fried: Math.max(0, Math.floor(savedSold.fried) || 0), cake: Math.max(0, Math.floor(savedSold.cake) || 0) }
+            : { fried: Math.max(0, (g.totalSold || 0) - (g.totalDishSold || 0)), cake: Math.max(0, g.totalCakes || 0) };
+        g.pendingDish = 0; g.kitchenT = 0; g.dishHintT = 0; g.matHintT = 0;
         for (const arrName of ["basket", "tray", "counter", "cakeTray", "nest", "rawBuffer"])
             if (Array.isArray(g[arrName])) g[arrName] = g[arrName].filter((it) => ITEM_NAMES[it]);
         if (!Number.isFinite(g.totalCakes)) g.totalCakes = 0;
@@ -2640,8 +2674,80 @@ function ensureResearch(g) {
     if (!Array.isArray(g.dishTray)) g.dishTray = [];
     if (!Array.isArray(g.kitchen)) g.kitchen = [null, null, null];
     if (!g.dishStats || typeof g.dishStats !== "object") g.dishStats = {};
+    if (!g.materials || typeof g.materials !== "object") g.materials = {};
+    for (const m of MATERIALS) if (!Number.isFinite(g.materials[m.id]) || g.materials[m.id] < 0) g.materials[m.id] = 0;
+    if (!g.soldStats || typeof g.soldStats !== "object") g.soldStats = { fried: 0, cake: 0 };
+    if (!Number.isFinite(g.soldStats.fried)) g.soldStats.fried = 0;
+    if (!Number.isFinite(g.soldStats.cake)) g.soldStats.cake = 0;
     return g.research;
 }
+/* 研发材料库存:生蛋只算普通生鸡蛋(暂存箱/背筐/鸡窝,金鸡蛋不算),
+   煎蛋含完美煎蛋(出餐台/柜台/背筐,先扣普通煎蛋),辅料在 materials 里 */
+const countIn = (arr, kinds) => (arr || []).filter((i) => kinds.indexOf(i) >= 0).length;
+const rawEggCount = (g) => countIn(g.rawBuffer, ["raw"]) + countIn(g.basket, ["raw"]) + countIn(g.nest, ["raw"]);
+const friedEggCount = (g) => countIn(g.tray, ["fried", "perfect"]) + countIn(g.counter, ["fried", "perfect"]) + countIn(g.basket, ["fried", "perfect"]);
+const needName = (key) => key === "raw" ? "生鸡蛋" : key === "fried" ? "煎蛋（含完美）" : MATERIAL_MAP[key].name;
+function needHave(g, key) {
+    ensureResearch(g);
+    return key === "raw" ? rawEggCount(g) : key === "fried" ? friedEggCount(g) : Math.floor(g.materials[key] || 0);
+}
+const researchNeeds = (r) => Object.entries(r.mats || {});
+function researchShortage(g, r) {
+    return researchNeeds(r).map(([key, need]) => ({ key, name: needName(key), have: needHave(g, key), need }))
+        .filter((x) => x.have < x.need);
+}
+function deductFromPools(pools, kinds, n) {
+    for (const kind of kinds)
+        for (const arr of pools)
+            for (let i = arr.length - 1; i >= 0 && n > 0; i--)
+                if (arr[i] === kind) { arr.splice(i, 1); n--; }
+    return n;
+}
+function deductNeed(g, key, n) {
+    ensureResearch(g);
+    if (key === "raw") return deductFromPools([g.rawBuffer, g.basket, g.nest], ["raw"], n);
+    if (key === "fried") return deductFromPools([g.tray, g.counter, g.basket], ["fried", "perfect"], n);
+    g.materials[key] = Math.max(0, Math.floor(g.materials[key] || 0) - n);
+    return 0;
+}
+/* 材料兑换:生鸡蛋换辅料,批量 1/10/50;库存不够整批不换,不扣一半 */
+function exchangeMaterial(g, id, qty) {
+    const m = MATERIAL_MAP[id];
+    qty = Math.floor(qty);
+    if (!m || !(qty > 0)) return { ok: false, reason: "unknown" };
+    const eggs = m.eggs * qty, have = rawEggCount(g);
+    if (have < eggs) return { ok: false, reason: "eggs", lack: eggs - have, mat: m, qty, eggs };
+    deductNeed(g, "raw", eggs);
+    ensureResearch(g);
+    g.materials[id] = Math.floor(g.materials[id] || 0) + qty;
+    floater(g, g.px, g.py - 110, `${m.name} +${qty}`, "#9fd0c4");
+    beep(g, 988, 0.12, "triangle", 0.07);
+    return { ok: true, mat: m, qty, eggs, stock: g.materials[id] };
+}
+/* 试做任务:研发前累计销量门槛(fried 煎蛋 / cake 蛋糕 / dish 全部新品 / 某道新品) */
+function trialValue(g, kind) {
+    ensureResearch(g);
+    if (kind === "fried") return g.soldStats.fried || 0;
+    if (kind === "cake") return g.soldStats.cake || 0;
+    if (kind === "dish") return g.totalDishSold || 0;
+    return (g.dishStats[kind] && g.dishStats[kind].sold) || 0;
+}
+const trialLabel = (kind) => kind === "fried" ? "累计卖煎蛋" : kind === "cake" ? "累计卖蛋糕" : kind === "dish" ? "累计卖新品" : `累计卖${ITEM_NAMES[kind]}`;
+const trialReasons = (g, r) => (r.trial || []).filter(([kind, need]) => trialValue(g, kind) < need)
+    .map(([kind, need]) => `试做：${trialLabel(kind)} ${trialValue(g, kind)}/${need}`);
+/* 熟练度:售价八折起,卖满 mastery 份全价 + 完美品质概率(售出时判定) */
+function dishProficiency(g, id) {
+    const r = RECIPE_MAP[id];
+    const sold = (g.dishStats && g.dishStats[id] && g.dishStats[id].sold) || 0;
+    const target = r ? r.mastery : 1;
+    return { sold, target, factor: 0.8 + 0.2 * Math.min(1, sold / target), mastered: sold >= target };
+}
+const dishPriceNow = (g, id) => Math.round(PRICE[id] * dishProficiency(g, id).factor);
+/* 生产辅料:每份持续消耗,缺任一辅料该菜停产 */
+const missingProd = (g, r) => Object.entries(r.prod || {})
+    .filter(([key, need]) => needHave(g, key) < need)
+    .map(([key, need]) => ({ key, name: MATERIAL_MAP[key].name, have: needHave(g, key), need }));
+const canProduce = (g, r) => missingProd(g, r).length === 0;
 const recipeUnlocked = (g, id) => ensureResearch(g).unlocked.indexOf(id) >= 0;
 const unlockedRecipes = (g) => RECIPES.filter((r) => recipeUnlocked(g, r.id));
 function researchState(g, r) {
@@ -2652,8 +2758,10 @@ function researchState(g, r) {
     if (r.pre && rs.unlocked.indexOf(r.pre) < 0) reasons.push(`先研发${ITEM_NAMES[r.pre]}`);
     if (g.commercialLvl < r.comm) reasons.push(`商业 Lv.${r.comm}（${COMM_NAMES[r.comm]}）`);
     if ((g.totalEarned || 0) < r.earned) reasons.push(`累计盈利 ${r.earned}（还差 ${r.earned - (g.totalEarned || 0)}）`);
+    const trials = trialReasons(g, r);
+    reasons.push(...trials);
     if (rs.active) reasons.push(`正在研发${ITEM_NAMES[rs.active.id]}`);
-    return { state: reasons.length ? "locked" : "ready", reasons };
+    return { state: reasons.length ? "locked" : "ready", reasons, trialReasons: trials };
 }
 function startResearch(g, id) {
     const r = RECIPE_MAP[id];
@@ -2661,13 +2769,17 @@ function startResearch(g, id) {
     const st = researchState(g, r);
     if (st.state !== "ready") return { ok: false, reason: st.state, reasons: st.reasons, recipe: r };
     if (g.coins < r.cost) return { ok: false, reason: "coins", lack: r.cost - g.coins, recipe: r };
+    const shortage = researchShortage(g, r);
+    if (shortage.length) return { ok: false, reason: "materials", shortage, recipe: r };
+    /* 全部够才一次性扣除,库存不够上面已拦下,不会扣一半;研发必成功无失败 */
     g.coins -= r.cost;
+    const matsText = researchNeeds(r).map(([key, need]) => { deductNeed(g, key, need); return `${needName(key)}×${need}`; }).join("、");
     g.coinPop = 1;
     ensureResearch(g).active = { id, tLeft: r.researchTime, tMax: r.researchTime };
     floater(g, g.px, g.py - 110, `开始研发${ITEM_NAMES[id]}`, "#9fd0c4");
-    flashHint(g, `研发${ITEM_NAMES[id]}中，${r.researchTime}秒后完成（顶部事件条看倒计时）`, 3);
+    flashHint(g, `研发${ITEM_NAMES[id]}中，${Math.round(r.researchTime / 60)}分钟后完成，必成功（顶部事件条看倒计时）`, 3.5);
     beep(g, 784, 0.14, "triangle", 0.08);
-    return { ok: true, recipe: r, spent: r.cost };
+    return { ok: true, recipe: r, spent: r.cost, matsText };
 }
 function updateResearch(g, dt) {
     const rs = ensureResearch(g);
@@ -2681,8 +2793,8 @@ function updateResearch(g, dt) {
     const r = RECIPE_MAP[id];
     burst(g, POS.tray.tableX, POS.tray.tableY - 90, ["#f6c453", "#a8cfa0", "#9fd0c4", "#fff"], 40);
     floater(g, POS.tray.tableX, POS.tray.tableY - 150, `研发完成：${ITEM_NAMES[id]}!`, "#f6c453");
-    floater(g, POS.tray.tableX, POS.tray.tableY - 112, `${r.eggs}蛋做1份 · 卖${PRICE[id]}金币`, "#ffffff");
-    flashHint(g, `新品「${ITEM_NAMES[id]}」研发完成！厨房已自动开做，去出餐台新品格取货上柜台`, 4.5);
+    floater(g, POS.tray.tableX, POS.tray.tableY - 112, `${r.eggs}蛋做1份 · 售价八折起卖${dishPriceNow(g, id)}金币`, "#ffffff");
+    flashHint(g, `新品「${ITEM_NAMES[id]}」研发完成！厨房自动开做（耗辅料，没辅料停产，去研发页兑换），成品去出餐台新品格取货`, 4.5);
     beep(g, 880, 0.16, "triangle", 0.09);
     setTimeout(() => beep(g, 1175, 0.18, "triangle", 0.09), 120);
     setTimeout(() => beep(g, 1568, 0.24, "triangle", 0.09), 260);
@@ -2699,6 +2811,7 @@ function dishStock(g, id) {
 function chooseRecipe(g) {
     let best = null, bestScore = -1;
     for (const r of unlockedRecipes(g)) {
+        if (!canProduce(g, r)) continue; /* 缺辅料停产,不占灶位 */
         const stock = dishStock(g, r.id);
         if (stock >= r.target) continue;
         const score = (r.target - stock) / r.target + r.tier * 0.08; /* 缺口比例优先,高级品略优先 */
@@ -2736,12 +2849,21 @@ function updateKitchen(g, dt) {
     if (g.kitchenT > 0) return;
     g.kitchenT = 0.4;
     if (!unlockedRecipes(g).length) return;
+    g.matHintT = (g.matHintT || 0) - 0.4;
     const pipeline = g.dishTray.length + (g.pendingDish || 0) + g.kitchen.filter(Boolean).length;
     if (pipeline >= DISH_CAP) return;
     const idle = g.kitchen.findIndex((k) => !k);
     if (idle < 0) return;
     const r = chooseRecipe(g);
-    if (!r) return; /* 各新品库存都够目标,停火省蛋给煎蛋 */
+    if (!r) {
+        /* 有菜缺库存又缺辅料:停产提示(节流),引导去研发页兑换 */
+        const stuck = unlockedRecipes(g).find((x) => dishStock(g, x.id) < x.target && !canProduce(g, x));
+        if (stuck && g.matHintT <= 0) {
+            g.matHintT = 14;
+            flashHint(g, `新品厨房停产：${ITEM_NAMES[stuck.id]}缺${missingProd(g, stuck).map((x) => x.name).join("、")}，点「升级」→「研发」用生鸡蛋兑换辅料`, 3.5);
+        }
+        return; /* 各新品库存都够目标,停火省蛋给煎蛋 */
+    }
     const rawCount = g.rawBuffer.filter((i) => i === "raw").length; /* 只用普通鸡蛋,金鸡蛋留给金煎蛋 */
     const fryBlocked = g.tray.length + (g.pendingTray || 0) + g.pans.filter((pan) => pan.item || pan.reserved).length >= TRAY_CAP;
     const reserve = fryBlocked || rawCount >= RAWBOX_CAP - 10 ? 0 : KITCHEN_RESERVE;
@@ -2749,6 +2871,7 @@ function updateKitchen(g, dt) {
     let need = r.eggs;
     for (let i = g.rawBuffer.length - 1; i >= 0 && need > 0; i--)
         if (g.rawBuffer[i] === "raw") { g.rawBuffer.splice(i, 1); need--; }
+    for (const [key, n] of Object.entries(r.prod || {})) deductNeed(g, key, n); /* 生产耗辅料,开做时扣 */
     const dur = r.time / (1 + Math.min(1, 0.08 * roleBonus(g, "fryer"))); /* 煎蛋员加速,最高翻倍 */
     g.kitchen[idle] = { id: r.id, t: 0, dur };
     const kp = kitchenPos(idle);
@@ -3135,9 +3258,9 @@ function currentTask(g) {
         case 15: return mk("等订单出现，背货去订单站交付", POS.order.x, POS.order.y);
         case 16: {
             const rs = ensureResearch(g);
-            if (rs.active) return { idx, text: `研发${ITEM_NAMES[rs.active.id]}中…还剩 ${Math.ceil(rs.active.tLeft)} 秒`, reward: base.reward, x: POS.tray.x, y: POS.tray.y };
+            if (rs.active) return { idx, text: `研发${ITEM_NAMES[rs.active.id]}中…还剩 ${Math.ceil(rs.active.tLeft / 60)} 分钟`, reward: base.reward, x: POS.tray.x, y: POS.tray.y };
             const next = RECIPES.find((r) => researchState(g, r).state === "ready");
-            if (next) return { idx, text: `点「升级」→「研发」研发${ITEM_NAMES[next.id]}（${next.cost}金币 · ${next.researchTime}秒）`, reward: base.reward, x: POS.tray.x, y: POS.tray.y, ui: "upgrade" };
+            if (next) return { idx, text: `点「升级」→「研发」研发${ITEM_NAMES[next.id]}（${next.cost}金币 · ${Math.round(next.researchTime / 60)}分钟 · 先备材料）`, reward: base.reward, x: POS.tray.x, y: POS.tray.y, ui: "upgrade" };
             const earn = earnStep(g);
             return mk(`研发新品还差条件，先${earn.text}`, earn.x, earn.y);
         }
@@ -3484,7 +3607,11 @@ function update(g, dt, moveX, moveY, sprint) {
                             const sellerBonus = roleBonus(g, "seller");
                             c.buyT = 0.75 / (1 + 0.22 * sellerBonus);
                             const item = g.counter.splice(sellable, 1)[0] ?? "fried";
-                            const basePrice = Math.round(PRICE[item] * (COMM_MULT[g.commercialLvl] ?? 1) * (g.lands.food ? 1.1 : 1) * (g.nightOn ? 1.5 : 1) * (g.doubleT > 0 ? 2 : 1)); /* 双倍收益:售价翻倍,小费按翻倍后计 */
+                            /* 熟练度:新品八折起卖满全价;满格后 15% 完美品质售价 +50% */
+                            const prof = isDish(item) ? dishProficiency(g, item) : null;
+                            const perfectDish = !!(prof && prof.mastered && Math.random() < 0.15);
+                            const basePrice = Math.round(PRICE[item] * (prof ? prof.factor : 1) * (perfectDish ? 1.5 : 1) * (COMM_MULT[g.commercialLvl] ?? 1) * (g.lands.food ? 1.1 : 1) * (g.nightOn ? 1.5 : 1) * (g.doubleT > 0 ? 2 : 1)); /* 双倍收益:售价翻倍,小费按翻倍后计 */
+                            if (perfectDish) floater(g, c.x, c.y - 96, `完美品质${ITEM_NAMES[item]}!`, "#f6c453");
                             const tip = c.vip ? Math.round(basePrice * 0.5)
                                 : sellerBonus > 0 && Math.random() < 0.03 * sellerBonus ? Math.max(1, Math.round(basePrice * 0.5)) : 0;
                             const price = basePrice + tip;
@@ -3493,10 +3620,15 @@ function update(g, dt, moveX, moveY, sprint) {
                             fly(g, item, eggP.eggX, eggP.eggY, c.x, c.y - 30, () => {
                                 c.got++;
                                 g.totalSold++;
+                                ensureResearch(g);
+                                if (item === "fried" || item === "perfect" || item === "goldFried") g.soldStats.fried++;
+                                if (item === "cake" || item === "goldCake") g.soldStats.cake++;
                                 if (isDish(item)) {
                                     g.totalDishSold = (g.totalDishSold || 0) + 1;
                                     if (!g.dishStats[item]) g.dishStats[item] = { made: 0, sold: 0 };
                                     g.dishStats[item].sold++;
+                                    if (g.dishStats[item].sold === RECIPE_MAP[item].mastery)
+                                        floater(g, c.x, c.y - 130, `${ITEM_NAMES[item]}熟练度满格，全价+完美品质!`, "#f6c453");
                                     checkTask(g);
                                 }
                                 fly(g, "heart", c.x, c.y - 66, c.x, c.y - 110, () => undefined);
@@ -6216,7 +6348,9 @@ function draw(ctx, g, viewW, viewH, dpr) {
         poly(ctx, [[542, fy - 34], [562, fy - 50], [562, fy - 16], [542, fy]], "#8b5e34");
         ctx.strokeStyle = "rgba(110,69,23,0.55)"; ctx.lineWidth = 2.6; ctx.strokeRect(118, fy - 34, 424, 34);
         ctx.fillStyle = "#7a4a21"; ctx.font = fontPx(17, 900, 1.3); ctx.textBaseline = "middle";
-        ctx.fillText(ensureResearch(g).active && !unlockedRecipes(g).length ? `研发${ITEM_NAMES[ensureResearch(g).active.id]}中…` : "新品厨房", 330, fy - 16);
+        const stuckDish = unlockedRecipes(g).find((x) => dishStock(g, x.id) < x.target && !canProduce(g, x));
+        ctx.fillText(ensureResearch(g).active && !unlockedRecipes(g).length ? `研发${ITEM_NAMES[ensureResearch(g).active.id]}中…`
+            : stuckDish ? `新品厨房 · ${ITEM_NAMES[stuckDish.id]}缺${missingProd(g, stuckDish).map((x) => x.name).join("、")}停产` : "新品厨房", 330, fy - 16);
         ctx.textBaseline = "alphabetic";
         g.kitchen.forEach((slot, i) => {
             const kp = kitchenPos(i), cy = PY(kp.y);
@@ -7339,7 +7473,7 @@ function fmtSecs(sec) {
 }
 function syncResearchBadges() {
   var done = !!game.researchDoneFlash;
-  var ready = !done && RECIPES.some(function (r) { return researchState(game, r).state === "ready" && game.coins >= r.cost; });
+  var ready = !done && RECIPES.some(function (r) { return researchState(game, r).state === "ready" && game.coins >= r.cost && !researchShortage(game, r).length; });
   setBadge(el.upgradeBadge, done ? 1 : 0);
   el.upgradeBadge.textContent = done ? "!" : "";
   setBadge(el.researchBadge, done || ready ? 1 : 0);
@@ -7349,29 +7483,69 @@ function renderResearchPanel(flashId) {
   el.upgradeCoins.textContent = game.coins;
   var rs = ensureResearch(game);
   var tiers = [[1, "基础配方", "早餐摊就能卖"], [2, "中级配方", "顾客开始挑剔"], [3, "高级配方", "富翁镇店之宝"]];
-  var html = '<p class="settings-note" style="margin-top:12px">研发花金币并等倒计时（同时 1 个）。完成后新品厨房 3 灶位自动从暂存箱取普通鸡蛋生产（留 ' + KITCHEN_RESERVE + ' 蛋保煎蛋），成品到出餐台新品格，取货/送餐员上柜台。商业等级越高，顾客越点名要新品。</p>';
+  var rawHave = rawEggCount(game);
+  var html = '<p class="settings-note" style="margin-top:12px">研发贵且慢、<b>必成功无失败</b>（同时 1 个）：先过试做任务，开始时一次性扣金币+生鸡蛋+煎蛋+辅料，库存不够不能研。完成后新品厨房 3 灶位自动从暂存箱取普通鸡蛋生产（留 ' + KITCHEN_RESERVE + ' 蛋保煎蛋），<b>每份耗辅料，没辅料停产</b>。新品售价八折起，卖满熟练度恢复全价并解锁完美品质（15% 售价+50%）。</p>';
+  /* 材料兑换:生鸡蛋换辅料,批量 1/10/50 */
+  html += '<div class="tier-title">' + iconCanvas("box") + '材料兑换<span>生鸡蛋可用 ' + rawHave + '（暂存箱+背筐+鸡窝，金鸡蛋不能换）</span></div>';
+  html += '<div class="card-list">' + MATERIALS.map(function (m) {
+    var stock = Math.floor(game.materials[m.id] || 0);
+    var btns = [1, 10, 50].map(function (q) {
+      var eggs = m.eggs * q;
+      return '<button type="button" data-exchange="' + m.id + ":" + q + '"' + (rawHave >= eggs ? "" : " disabled") +
+        ' aria-label="用 ' + eggs + ' 个生鸡蛋兑换 ' + q + ' 份' + m.name + '">换' + q + '（' + eggs + '蛋）</button>';
+    }).join("");
+    return '<div class="mat-card"><div class="mat-main"><div class="mat-name">' + m.name +
+      '<span class="mat-stock">库存 ' + stock + '</span></div>' +
+      '<div class="mat-desc">' + m.eggs + ' 生蛋/份 · ' + m.use + '</div></div>' +
+      '<div class="mat-btns">' + btns + "</div></div>";
+  }).join("") + "</div>";
   tiers.forEach(function (tier) {
     html += '<div class="tier-title">' + iconCanvas("flask") + tier[1] + "<span>" + tier[2] + "</span></div>";
     html += '<div class="card-list">' + RECIPES.filter(function (r) { return r.tier === tier[0]; }).map(function (r) {
       var st = researchState(game, r);
       var stats = (game.dishStats && game.dishStats[r.id]) || { made: 0, sold: 0 };
-      var desc = r.desc + "<br><b>" + r.eggs + "蛋/份</b> · 约" + r.time + "秒 · 卖<b>" + PRICE[r.id] + "金币</b>" +
-        (st.state === "done" ? " · 已做 " + stats.made + " · 已卖 " + stats.sold + " · 柜台/新品格库存 " + dishStock(game, r.id) + "/" + r.target : "");
-      var btn, extra = "";
+      var prof = dishProficiency(game, r.id);
+      var prodText = Object.entries(r.prod || {}).map(function (e) { return MATERIAL_MAP[e[0]].name + "×" + e[1]; }).join("、");
+      var desc = r.desc + "<br><b>" + r.eggs + "蛋/份</b>" + (prodText ? " + " + prodText + "/份" : "") + " · 约" + r.time + "秒 · " +
+        (prof.mastered
+          ? "卖<b>" + PRICE[r.id] + "金币</b> · 熟练满格（完美品质15%）"
+          : "卖<b>" + dishPriceNow(game, r.id) + "金币</b>（全价" + PRICE[r.id] + "，熟练度 " + Math.min(prof.sold, prof.target) + "/" + prof.target + "）");
       if (st.state === "done") {
-        btn = '<button type="button" class="up-buy max" disabled><span class="up-price">' + iconCanvas("check") + '已研发</span><span class="up-sub">厨房自动生产</span></button>';
+        desc += "<br>已做 " + stats.made + " · 已卖 " + stats.sold + " · 库存 " + dishStock(game, r.id) + "/" + r.target +
+          (prodText ? " · 辅料 " + Object.entries(r.prod || {}).map(function (e) {
+            var have = needHave(game, e[0]);
+            return '<span class="' + (have >= e[1] ? "need-ok" : "need-lack") + '">' + MATERIAL_MAP[e[0]].name + " " + have + "</span>";
+          }).join("、") + (canProduce(game, r) ? "" : ' <span class="need-lack">缺辅料停产！</span>') : "");
+      } else {
+        /* 研发材料已有/需要 + 试做进度,一眼看清还差什么 */
+        desc += "<br>研发材料：" + researchNeeds(r).map(function (e) {
+          var have = needHave(game, e[0]);
+          return '<span class="' + (have >= e[1] ? "need-ok" : "need-lack") + '">' + needName(e[0]) + " " + have + "/" + e[1] + "</span>";
+        }).join(" · ");
+        desc += "<br>试做：" + (r.trial || []).map(function (t) {
+          var v = trialValue(game, t[0]);
+          return '<span class="' + (v >= t[1] ? "need-ok" : "need-lack") + '">' + trialLabel(t[0]) + " " + Math.min(v, t[1]) + "/" + t[1] + "</span>";
+        }).join(" · ");
+      }
+      var btn, extra = "";
+      var shortage = researchShortage(game, r);
+      if (st.state === "done") {
+        btn = '<button type="button" class="up-buy max" disabled><span class="up-price">' + iconCanvas("check") + '已研发</span><span class="up-sub">' + (canProduce(game, r) ? "厨房自动生产" : "缺辅料停产") + '</span></button>';
       } else if (st.state === "active") {
         var pct = Math.round(clamp(1 - rs.active.tLeft / rs.active.tMax, 0, 1) * 100);
         extra = '<div class="prog-bar"><i data-research-bar style="width:' + pct + '%"></i></div>';
-        btn = '<button type="button" class="up-buy" disabled><span class="up-price" data-research-timer>剩 ' + fmtSecs(rs.active.tLeft) + '</span><span class="up-sub">研发中…</span></button>';
+        btn = '<button type="button" class="up-buy" disabled><span class="up-price" data-research-timer>剩 ' + fmtSecs(rs.active.tLeft) + '</span><span class="up-sub">研发中 · 必成功</span></button>';
       } else if (st.state === "locked") {
-        desc += "<br>🔒 " + st.reasons.join(" · ");
+        var gateReasons = st.reasons.filter(function (x) { return (st.trialReasons || []).indexOf(x) < 0; });
+        if (gateReasons.length) desc += "<br>🔒 " + gateReasons.join(" · ");
         btn = '<button type="button" class="up-buy" disabled aria-label="' + ITEM_NAMES[r.id] + '未满足研发条件"><span class="up-price">' + iconCanvas("lock") + r.cost + '</span><span class="up-sub">研发 ' + fmtSecs(r.researchTime) + "</span></button>";
-      } else if (game.coins >= r.cost) {
-        btn = '<button type="button" class="up-buy can" data-research="' + r.id + '" aria-label="研发' + ITEM_NAMES[r.id] + "，花费 " + r.cost + ' 金币，耗时 ' + fmtSecs(r.researchTime) + '">' +
-          '<span class="up-price">' + iconCanvas("coin") + r.cost + '</span><span class="up-sub">开始研发 · ' + fmtSecs(r.researchTime) + "</span></button>";
-      } else {
+      } else if (game.coins < r.cost) {
         btn = '<button type="button" class="up-buy" disabled aria-label="' + ITEM_NAMES[r.id] + "金币不足，还差 " + (r.cost - game.coins) + ' 金币"><span class="up-price">金币' + r.cost + '</span><span class="up-sub">还差 ' + (r.cost - game.coins) + "</span></button>";
+      } else if (shortage.length) {
+        btn = '<button type="button" class="up-buy" disabled aria-label="' + ITEM_NAMES[r.id] + "材料不足，缺 " + shortage.map(function (x) { return x.name + (x.need - x.have); }).join("、") + '"><span class="up-price">金币' + r.cost + '</span><span class="up-sub">缺 ' + shortage.map(function (x) { return x.name.replace("（含完美）", "") + (x.need - x.have); }).join("·") + "</span></button>";
+      } else {
+        btn = '<button type="button" class="up-buy can" data-research="' + r.id + '" aria-label="研发' + ITEM_NAMES[r.id] + "，花费 " + r.cost + ' 金币和材料，耗时 ' + fmtSecs(r.researchTime) + '，必成功">' +
+          '<span class="up-price">' + iconCanvas("coin") + r.cost + '</span><span class="up-sub">开始研发 · ' + fmtSecs(r.researchTime) + "</span></button>";
       }
       return '<div class="up-card' + (r.id === flashId ? " flash" : "") + (st.state === "locked" ? " recipe-locked" : "") + (st.state === "done" ? " recipe-done" : "") + '">' +
         '<div class="up-icon" aria-hidden="true">' + iconCanvas(r.id) + "</div>" +
@@ -7393,7 +7567,7 @@ function renderUpgradePanel(flashId) {
   el.upgradeList.style.display = activeUpgradeTab === "upgrade" ? "" : "none";
   el.researchList.style.display = activeUpgradeTab === "research" ? "" : "none";
   el.upgradeSub.textContent = activeUpgradeTab === "research"
-    ? "三层配方逐层研发，新品卖价更高，顾客越高级越点名要吃。"
+    ? "研发必成功无失败：备齐金币、生蛋、煎蛋和辅料，试做达标才能研。"
     : "在这里就能升级；地图升级牌价格一样、已付金额互通。";
   if (activeUpgradeTab === "research") { renderResearchPanel(flashId); return; }
   var verb = { hire: "招聘", train: "培训" };
@@ -7433,18 +7607,37 @@ el.upgradeOverlay.querySelectorAll("[data-utab]").forEach(function (b) {
   });
 });
 el.researchList.addEventListener("click", function (e) {
+  var dlg = el.upgradeOverlay.querySelector(".dialog");
+  var scroll = dlg ? dlg.scrollTop : 0;
+  var exBtn = e.target.closest ? e.target.closest("[data-exchange]") : null;
+  if (exBtn && !exBtn.disabled) {
+    ensureAudio();
+    var parts = exBtn.getAttribute("data-exchange").split(":");
+    var ex = exchangeMaterial(game, parts[0], Number(parts[1]));
+    if (ex.ok) {
+      saveNow(); syncHud();
+      renderUpgradePanel();
+      showToast(el.upgradeToast, "兑换成功：" + ex.mat.name + " +" + ex.qty + "（库存 " + ex.stock + "），花了 " + ex.eggs + " 个生鸡蛋");
+    } else {
+      showToast(el.upgradeToast, "生鸡蛋不够，还差 " + (ex.lack || 0) + " 个（暂存箱/背筐/鸡窝的普通生蛋）");
+      renderUpgradePanel();
+    }
+    if (dlg) dlg.scrollTop = scroll;
+    return;
+  }
   var btn = e.target.closest ? e.target.closest("[data-research]") : null;
   if (!btn || btn.disabled) return;
   ensureAudio();
-  var dlg = el.upgradeOverlay.querySelector(".dialog");
-  var scroll = dlg ? dlg.scrollTop : 0;
   var res = startResearch(game, btn.getAttribute("data-research"));
   if (res.ok) {
     saveNow(); syncHud();
     renderUpgradePanel(res.recipe.id);
-    showToast(el.upgradeToast, "开始研发" + ITEM_NAMES[res.recipe.id] + "，" + fmtSecs(res.recipe.researchTime) + "后完成，花了 " + res.spent + " 金币");
+    showToast(el.upgradeToast, "开始研发" + ITEM_NAMES[res.recipe.id] + "，" + fmtSecs(res.recipe.researchTime) + "后完成必成功，花了 " + res.spent + " 金币 + " + res.matsText);
   } else if (res.reason === "coins") {
     showToast(el.upgradeToast, "金币不够，还差 " + res.lack + " 金币，先去卖蛋赚钱");
+    renderUpgradePanel();
+  } else if (res.reason === "materials") {
+    showToast(el.upgradeToast, "材料不够，缺 " + res.shortage.map(function (x) { return x.name + (x.need - x.have); }).join("、"));
     renderUpgradePanel();
   } else {
     showToast(el.upgradeToast, (res.reasons && res.reasons.join(" · ")) || "还不能研发");
@@ -7571,10 +7764,16 @@ function renderTaskPanel() {
     { icon: "hen", name: "鸡窝", num: game.nest.length + "/" + nestCap(game), arr: game.nest },
     { icon: "chick", name: "孵化中", num: game.incubators.filter(function (i) { return i.active; }).length + "/" + hatchSlots(game), arr: null },
     { icon: "coin", name: "收银台", num: game.moneyPile + " 金币", arr: null },
+    { icon: "box", name: "辅料材料", num: "研发页兑换", arr: null, mat: true },
   ];
   el.tabStore.innerHTML = "<div class=\"store-grid\">" + sections.map(function (sec) {
     var chips = "";
-    if (sec.arr) {
+    if (sec.mat) {
+      ensureResearch(game);
+      chips = MATERIALS.map(function (m) {
+        return "<span class=\"store-chip\">" + m.name + " ×" + Math.floor(game.materials[m.id] || 0) + "</span>";
+      }).join("");
+    } else if (sec.arr) {
       var counts = {};
       sec.arr.forEach(function (it) { counts[it] = (counts[it] || 0) + 1; });
       chips = Object.keys(counts).map(function (k) {
