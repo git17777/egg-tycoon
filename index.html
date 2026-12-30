@@ -77,6 +77,17 @@
     background: #fdf3dc;
     border: 2.5px solid #a9744f; border-radius: 18px;
     padding: 9px 12px 10px; box-shadow: 0 3px 0 rgba(110,69,23,.5), 0 8px 18px rgba(60,35,5,.3); pointer-events: none;
+    /* 不常驻:平时隐藏不挡视角,目标变化时 JS 加 .show 显示 5 秒后移除、自动淡出 */
+    opacity: 0; visibility: hidden; transform: translateY(-6px);
+    transition: opacity .45s ease, transform .45s ease, visibility 0s linear .45s;
+  }
+  .task.show {
+    opacity: 1; visibility: visible; transform: translateY(0);
+    transition: opacity .3s ease, transform .3s ease, visibility 0s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .task { transform: none; transition: opacity .01s linear, visibility 0s linear .01s; }
+    .task.show { transition: opacity .01s linear, visibility 0s; }
   }
   .task .t-head { display: flex; align-items: center; gap: 8px; min-height: 30px; }
   .task .t-label {
@@ -89,7 +100,7 @@
   }
   /* 跳过按钮固定标题行右侧、宽度不被文字挤压,文字区自动预留它的宽度 */
   #btnSkipGuide {
-    pointer-events: auto; flex: 0 0 auto; margin-left: auto; white-space: nowrap;
+    display: none; pointer-events: none; flex: 0 0 auto; margin-left: auto; white-space: nowrap;
     min-height: 30px; padding: 4px 10px; border-radius: 999px;
     border: 1.5px solid #d8cbb0; background: rgba(255,255,255,.55); color: #8a6a35;
     font-size: 12.5px; font-weight: 800; line-height: 1.2; font-family: inherit; cursor: pointer;
@@ -101,6 +112,7 @@
     text-align: center; line-height: 1.45; overflow-wrap: break-word;
     border-radius: 16px; padding: 6px 14px;
   }
+  .task.show.guide #btnSkipGuide { display: block; pointer-events: auto; }
   #btnSkipGuide:active { transform: translateY(1px); }
   .dialog p { font-size: 15px; line-height: 1.7; margin: 12px 0 0; overflow-wrap: break-word; }
   .nb { white-space: nowrap; }
@@ -1027,7 +1039,7 @@
         <li><b>视角缩放</b>：手机双指捏合、电脑滚轮，或点右侧竖排的「+ / −」小按钮（可长按，中间显示当前百分比），在 40%–180% 之间缩放；双击画面恢复默认视角（一屏看清核心主要区域）。缩到最小能总览大半张大地图，放到最大看清细节。视角倍率会自动记住，下次打开恢复。游戏画面以 9:16 竖屏为基准，长屏手机画面向下延伸到底部按钮贴近屏底、多看一段地图，横屏左右留草绿边，不拉伸变形。底部只有升级、任务、设置、地图四个按钮，员工在顶部、缩放在右侧。</li>
         <li><b>不用点按钮</b>：走进地面的发光圈就自动干活，走出来就停。</li>
         <li>鸡舍收蛋进背筐 → 把生蛋放进<b>暂存箱</b>，煎蛋区<b>自动下锅煎蛋</b>（不用站在圈里），煎好自动上出餐台 → 去出餐台取煎蛋 → 商业区放上柜台卖给顾客 → 金币 收银台收钱。站在煎蛋圈里可以让煎蛋加速 ×1.5，也可以把背筐生蛋直接下锅，但都不是必需。</li>
-        <li><b>新手引导</b>：左上任务条按收蛋→煎蛋→卖蛋→收钱→升级背筐→解锁孵化区→雇员工→扩建商业一步步带你，脚下红箭头指路、任务条写清进度（如收蛋 3/5）；金币不够买下一步时，箭头会先指你去卖蛋攒钱，不用在牌子前干等。走完核心引导发一次性大奖：<b>金币 +500、双倍收益 5 分钟</b>（卖蛋/蛋糕/小费/订单收入翻倍）。点任务条「跳过引导」可跳过自由经营，但不发完成大奖；老存档已走完的不会重复引导和发奖。</li>
+        <li><b>新手引导</b>：目标变化时左上任务条出现 5 秒、写清下一步和进度（如收蛋 3/5）后自动消失不挡视角，按收蛋→煎蛋→卖蛋→收钱→升级背筐→解锁孵化区→雇员工→扩建商业一步步带你，脚下红箭头一直指路；金币不够买下一步时，箭头会先指你去卖蛋攒钱，不用在牌子前干等。走完核心引导发一次性大奖：<b>金币 +500、双倍收益 5 分钟</b>（卖蛋/蛋糕/小费/订单收入翻倍）。任务条出现时点「跳过引导」可跳过自由经营，但不发完成大奖；老存档已走完的不会重复引导和发奖。</li>
         <li><b>暂存箱</b>（煎蛋区西北角）：把背筐里的生鸡蛋（金鸡蛋也可以）背进暂存箱的发光圈自动存入（上限 60 个，满了会提示、蛋不会丢）。<b>只要暂存箱里有生蛋、锅空闲，煎蛋区就自动下锅</b>，人物走远也照常煎，煎好自动上出餐台，循环到暂存箱没蛋或出餐台满（20 个）为止；出餐台取走后自动继续。想留着孵化或烤蛋糕的蛋别放暂存箱，背在筐里带过去。</li>
         <li><b>升级</b>：点底部金色「升级」按钮打开升级面板，背筐、鞋子、鸡舍、煎蛋区、孵化区、商业扩建、招聘、培训 8 项都在里面，金币够点按钮立刻升级。前期地图上没有升级牌、就用这个按钮；盈利破万扩图后南边升级区和地图升级牌出现，站牌上也能升级，价格一样、已付金额和面板互通。</li>
         <li><b>任务</b>：点底部「任务」按钮，里面有三个页签——<b>每日任务</b>（每天 3 个，如卖煎蛋、收金币，完成领金币，每日重置）、<b>成就</b>（累计卖蛋、解锁地皮、雇满员工等里程碑，达成领一次奖）、<b>仓库</b>（背筐、暂存箱、出餐台、柜台等库存一目了然）。有奖励可领时按钮上会出现红色数字提醒。</li>
@@ -7164,7 +7176,7 @@ el.btnSkipGuide.addEventListener("click", function () {
   ensureAudio();
   guideMode = "skip";
   el.guideTitle.textContent = "跳过新手引导？";
-  el.guideBody.innerHTML = "跳过后任务条变成普通目标，红箭头照常指路，你可以自由经营；但完成核心引导的 <b>500 金币 + 双倍收益 5 分钟</b>大奖将<b>不再发放</b>。确定跳过吗？";
+  el.guideBody.innerHTML = "跳过后任务条只在目标变化时出现 5 秒，红箭头照常指路，你可以自由经营；但完成核心引导的 <b>500 金币 + 双倍收益 5 分钟</b>大奖将<b>不再发放</b>。确定跳过吗？";
   el.btnGuidePrimary.textContent = "继续引导，领大奖";
   el.btnGuideSecondary.style.display = "";
   el.guideOverlay.classList.add("show");
@@ -7192,6 +7204,7 @@ window.addEventListener("beforeunload", saveNow);
 window.addEventListener("pagehide", saveNow);
 
 var hudCache = {};
+var taskBarTimer = 0; /* 目标提示条 5 秒自动淡出的定时器 */
 function setHud(key, node, text) {
   if (hudCache[key] !== text) { hudCache[key] = text; node.textContent = text; }
 }
@@ -7228,8 +7241,27 @@ function syncHud() {
   var guideToUpgrade = !!(task && task.ui === "upgrade" && !el.upgradeOverlay.classList.contains("show"));
   el.upgradeGuideArrow.classList.toggle("show", guideToUpgrade);
   el.btnUpgrade.classList.toggle("guide-pulse", guideToUpgrade);
-  var skipShow = inGuide ? "" : "none";
-  if (hudCache.skipShow !== skipShow) { hudCache.skipShow = skipShow; el.btnSkipGuide.style.display = skipShow; }
+  el.taskBar.classList.toggle("guide", inGuide); /* 跳过按钮只在引导期任务条出现时渲染 */
+  /* 目标提示条不常驻:目标实质变化时显示 5 秒自动淡出(自由经营提示同样);
+     进度/差额/订单夜市倒计时等纯数字变化不重弹(倒计时看顶部事件条,不受影响),
+     脚下红箭头指引一直保留。首页/面板打开/大奖待弹时先不消费这次变化,
+     回到游戏画面再显示,免得提示在遮罩后面白白消失;回首页则隐藏并重置,
+     重新进游戏会再显示当前目标 5 秒 */
+  var taskKey = task && task.text
+    ? (inGuide ? "g" : "t") + game.taskIdx + "|" + task.text.replace(/[0-9]+/g, "#") : "";
+  if (homeOpen) {
+    if (hudCache.taskBarKey !== null) {
+      hudCache.taskBarKey = null;
+      clearTimeout(taskBarTimer);
+      el.taskBar.classList.remove("show");
+    }
+  } else if (taskKey && taskKey !== hudCache.taskBarKey &&
+      !uiPanelOpen && !game.guideRewardPending && !game.mapExpandPending) {
+    hudCache.taskBarKey = taskKey;
+    el.taskBar.classList.add("show");
+    clearTimeout(taskBarTimer);
+    taskBarTimer = setTimeout(function () { el.taskBar.classList.remove("show"); }, 5000);
+  }
   /* 大奖弹窗:发奖后 pending 置位,等其他弹窗关掉再弹,只弹一次 */
   if (!homeOpen && game.guideRewardPending && !el.guideOverlay.classList.contains("show") &&
       !el.settingsOverlay.classList.contains("show") && !el.empOverlay.classList.contains("show") &&
