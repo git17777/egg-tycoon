@@ -1017,7 +1017,7 @@
         <li><b>分阶段地图</b>：前期只有紧凑的<b>核心小地图</b>——西北鸡舍收蛋、东北孵化区、西南暂存箱+煎蛋区、东南商业区售卖收银，四区紧贴成 2×2，中间只有一条十字石子路，没有一块闲置空地，升级用底部「升级」按钮。顶部「扩图 x/10000」是进度：<b>累计盈利（赚到的金币总数，不是当前余额）满 10000</b>，庆祝弹窗后地图向东、向南扩开——扩建鸡舍/烘焙坊/美食广场/夜市/员工宿舍/金蛋牧场/升级区/批发订单站紧贴核心区全部出现，各地皮仍按原价逐个解锁购买。老存档累计盈利已满或已解锁过地皮的直接大地图。</li>
         <li><b>移动</b>：手机或鼠标在画面<b>任意空白处按住拖动</b>，透明摇杆圈会在手指处出现、内圈跟随手指，松手消失停下；电脑也可用 WASD / 方向键。当前开放的地图内<b>自由行走、没有任何屏蔽阻挡</b>，建筑桌椅树木招牌都不挡路。扩图后未解锁地皮也能走进去看（金色光圈+入口木牌写价格），只是<b>能进不能用</b>，解锁后功能才启用。唯一限制是不能走出当前地图边界。</li>
         <li><b>疾跑</b>：把摇杆内圈推满到外圈边缘（圈变金色）、电脑按住 Shift，速度 ×1.6，脚下扬尘带速度线，赶路不用慢慢走。</li>
-        <li><b>小地图与快速传送</b>：小地图默认收起，点底部「地图」展开、再点或点右上角✕收起，状态会记住。前期小地图只显示核心四区，扩图后显示全图十二区；点任意区域色块直接传送到该区域入口（2 秒冷却）。</li>
+        <li><b>小地图与快速传送</b>：小地图默认收起，点底部「地图」展开、再点或点右上角✕收起，状态会记住。前期小地图只显示核心四区，扩图后显示全图十二区；点任意区域色块直接传送到该区域入口（传送后冷却 3 分钟，冷却中点小地图会提示剩余时间，小地图下方也显示倒计时）。</li>
         <li><b>视角缩放</b>：手机双指捏合、电脑滚轮，或点右侧竖排的「+ / −」小按钮（可长按，中间显示当前百分比），在 40%–180% 之间缩放；双击画面恢复默认视角（一屏看清核心主要区域）。缩到最小能总览大半张大地图，放到最大看清细节。视角倍率会自动记住，下次打开恢复。游戏画面固定 9:16 竖屏比例居中显示，长屏上下、横屏左右留草绿边，不拉伸变形。底部只有升级、任务、设置、地图四个按钮，员工在顶部、缩放在右侧。</li>
         <li><b>不用点按钮</b>：走进地面的发光圈就自动干活，走出来就停。</li>
         <li>鸡舍收蛋进背筐 → 把生蛋放进<b>暂存箱</b>，煎蛋区<b>自动下锅煎蛋</b>（不用站在圈里），煎好自动上出餐台 → 去出餐台取煎蛋 → 商业区放上柜台卖给顾客 → 金币 收银台收钱。站在煎蛋圈里可以让煎蛋加速 ×1.5，也可以把背筐生蛋直接下锅，但都不是必需。</li>
@@ -1710,13 +1710,19 @@ function teleportZones(g) {
     return zones;
 }
 function flashHint(g, text, secs) { g.flashHint = text; g.flashHintT = secs || 2.4; }
+const TELEPORT_CD = 180; /* 小地图点选传送冷却:3 分钟 */
+function fmtTeleportCd(cd) { /* 剩余时间按分秒显示,如 2分59秒 / 45秒 */
+    const s = Math.max(0, Math.ceil(cd || 0));
+    const m = Math.floor(s / 60), r = s % 60;
+    return m > 0 ? `${m}分${String(r).padStart(2, "0")}秒` : `${r}秒`;
+}
 function teleportTo(g, zone) {
-    if (dist(g.px, g.py, zone.tx, zone.ty) < 150) {
-        flashHint(g, `已经在${zone.name}附近啦`, 1.6);
+    if ((g.teleportCd || 0) > 0) { /* 冷却中点小地图先提示剩余时间 */
+        flashHint(g, `传送冷却中，还剩 ${fmtTeleportCd(g.teleportCd)}`, 1.8);
         return false;
     }
-    if ((g.teleportCd || 0) > 0) {
-        flashHint(g, `传送冷却中，还剩 ${Math.ceil(g.teleportCd)} 秒`, 1.4);
+    if (dist(g.px, g.py, zone.tx, zone.ty) < 150) {
+        flashHint(g, `已经在${zone.name}附近啦`, 1.6);
         return false;
     }
     if (!Array.isArray(g.teleportFx)) g.teleportFx = [];
@@ -1724,7 +1730,7 @@ function teleportTo(g, zone) {
     g.px = zone.tx; g.py = zone.ty;
     g.camX = g.px; g.camY = g.py; /* 相机直接跟到目的地,不跨图长 pan */
     g.teleportFx.push({ x: g.px, y: g.py, t: 0 });
-    g.teleportCd = 2;
+    g.teleportCd = TELEPORT_CD; /* 传送后冷却 3 分钟 */
     g.transferT = Math.max(g.transferT || 0, 0.15); /* 落地不立刻触发脚下区域 */
     burst(g, g.px, g.py - 40, ["#f6c453", "#9fd0c4", "#ffffff"], 26);
     floater(g, g.px, g.py - 110, `传送到${zone.name}`, "#9fd0c4");
@@ -6157,13 +6163,13 @@ function draw(ctx, g, viewW, viewH, dpr) {
         ctx.fillStyle = "#fff";
         ctx.beginPath(); ctx.arc(mx + g.px * sx, my + g.py * sy, 4.2, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = "#c94f42"; ctx.lineWidth = 2; ctx.stroke();
-        /* 传送 affordance:地图下方小标签,冷却时显示剩余秒数 */
-        const mmLabel = (g.teleportCd || 0) > 0 ? `冷却 ${Math.ceil(g.teleportCd)}s` : "点区域传送";
+        /* 传送 affordance:地图下方小标签,冷却时显示剩余分秒倒计时 */
+        const mmLabel = (g.teleportCd || 0) > 0 ? `冷却 ${fmtTeleportCd(g.teleportCd)}` : "点区域传送";
         let mmFs = 11;
         ctx.font = "900 " + mmFs + "px " + FONT_STACK;
         while (mmFs > 9 && ctx.measureText(mmLabel).width > mw - 4) { mmFs -= 0.5; ctx.font = "900 " + mmFs + "px " + FONT_STACK; }
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillStyle = (g.teleportCd || 0) > 0 ? "rgba(255,240,200,0.55)" : "#ffe9a8";
+        ctx.fillStyle = (g.teleportCd || 0) > 0 ? "#ffd9a8" : "#ffe9a8";
         ctx.fillText(mmLabel, mx + mw / 2, my + mh + 11);
         /* 关闭徽章:右上角大✕收起小地图,深底白字清晰可见(点击判定见 minimapHit,同坐标) */
         ctx.beginPath(); ctx.arc(mx + mw - 9, my + 9, 13, 0, Math.PI * 2);
@@ -6431,6 +6437,7 @@ function endDrag(e) {
         var wy = (hit.y - hit.mm.my) / hit.mm.mh * worldH(game);
         var zone = teleportZones(game).find(function (z) { return wx >= z.x && wx <= z.x + z.w && wy >= z.y && wy <= z.y + z.h; });
         if (zone) teleportTo(game, zone);
+        else if ((game.teleportCd || 0) > 0) flashHint(game, "传送冷却中，还剩 " + fmtTeleportCd(game.teleportCd), 1.8);
         else flashHint(game, "点小地图上的区域色块传送到该区域入口", 1.8);
         syncHud();
       }
