@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
 <meta name="color-scheme" content="light" />
 <meta name="theme-color" content="#5d9448" />
-<meta name="description" content="鸡蛋大亨：前期在清爽核心农场收鸡蛋、煎鸡蛋、卖给顾客、收钱升级；累计盈利破万后向东向南扩图，解锁地皮与商业带，烘焙蛋糕、逛夜市、接批发订单。还有每日签到、皮肤和金币转盘，进度保存在本机浏览器。" />
+<meta name="description" content="煎蛋成富翁：前期在清爽核心农场收鸡蛋、煎鸡蛋、卖给顾客、收钱升级；累计盈利破万后向东向南扩图，解锁地皮与商业带，烘焙蛋糕、逛夜市、接批发订单。还有每日签到、皮肤和金币转盘，进度保存在本机浏览器。" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cellipse cx='50' cy='54' rx='34' ry='42' fill='%23fff6e0' stroke='%237c4f2a' stroke-width='6'/%3E%3Ccircle cx='50' cy='58' r='15' fill='%23f0b23e' stroke='%237c4f2a' stroke-width='4'/%3E%3C/svg%3E" />
-<title>鸡蛋大亨</title>
+<title>煎蛋成富翁</title>
+<meta property="og:title" content="煎蛋成富翁" />
+<meta property="og:description" content="收鸡蛋、煎鸡蛋、卖给顾客、收钱升级，一口煎蛋锅煎出大富翁！" />
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   :root {
@@ -893,6 +895,7 @@
   .home-logo h1 span:nth-child(2){transform:rotate(1.8deg) translateY(-2px)}
   .home-logo h1 span:nth-child(3){transform:rotate(-1.6deg)}
   .home-logo h1 span:nth-child(4){transform:rotate(2.4deg) translateY(1px)}
+  .home-logo h1 span:nth-child(5){transform:rotate(-2deg) translateY(-1px)}
   .home-logo p{
     display:inline-block;margin-top:8px;padding:4px 16px 5px;
     background:rgba(255,246,224,.92);border:2px solid rgba(124,79,42,.5);
@@ -938,7 +941,7 @@
 </head>
 <body>
 <div id="game">
-  <canvas id="cv" aria-label="鸡蛋大亨游戏画面：在画面任意处按住拖动或用 WASD 移动小人，走进发光圈自动收蛋、煎蛋、卖蛋、收钱"></canvas>
+  <canvas id="cv" aria-label="煎蛋成富翁游戏画面：在画面任意处按住拖动或用 WASD 移动小人，走进发光圈自动收蛋、煎蛋、卖蛋、收钱"></canvas>
 
   <div class="hud-top" id="hudTop">
     <button type="button" class="pill" id="btnHome" aria-label="返回首页"><canvas class="ui-icon " data-icon="home" width="72" height="72" aria-hidden="true"></canvas>首页</button>
@@ -1032,7 +1035,7 @@
         <li><b>随机福利</b>：地图上会随机出现<b>挥手员工</b>（头顶气泡「体验员工」）和发光的<b>闪电标</b>，各停留约 45 秒。点挥手员工看广告，可免费体验一名随机岗位、随机等级（1–3 级）的员工 3 分钟——不占员工名额、不发工资，到期自动离开；点闪电标看广告，移速 +50% 体验 3 分钟，可与签到/转盘移速叠加。弹窗可以关掉不看，关掉后员工/闪电标还在地图上，消失前都能再点。</li>
         <li><b>每日签到</b>（首页入口，红点提示可签）：连续 7 天一轮，第 1-6 天金币/双倍收益/移速+30%，第 7 天大奖<b>节日农夫皮肤</b>；每天只能签 1 次（按本机日期记录防重复领），<b>断签重置回第 1 天、不补签</b>，领完一轮下一轮重新开始。</li>
         <li><b>金币转盘</b>（首页入口）：200 金币转 1 次，概率在转盘面板明示（谢谢参与 20%、金币 100/300/800、双倍收益、移速、皮肤碎片、随机皮肤 1%），奖品都是游戏内道具、无现金无实物，转动停格后发奖。</li>
-        <li><b>皮肤</b>：默认农夫、金色大亨、厨师、太空人、节日农夫共 5 款，签到/转盘/碎片兑换（5 碎片换 1 款）获得；在首页皮肤衣柜或设置里换装，游戏里人物立刻变装，存档记住已拥有和当前皮肤。</li>
+        <li><b>皮肤</b>：默认农夫、金色富翁、厨师、太空人、节日农夫共 5 款，签到/转盘/碎片兑换（5 碎片换 1 款）获得；在首页皮肤衣柜或设置里换装，游戏里人物立刻变装，存档记住已拥有和当前皮肤。</li>
         <li><b>设置</b>：首页或底部「设置」打开设置面板，返回首页、换皮肤、音效开关、音量调节和这份玩法介绍都在里面；声音设置会自动记住。底部始终只有升级、任务、设置、地图四个按钮。</li>
         <li>进度自动保存在这台设备的浏览器里，关掉页面下次打开接着玩。</li>
       </ol>
@@ -1114,12 +1117,12 @@
   </div>
 
   <!-- 开始游戏首页:打开先到这里,点开始进游戏;游戏内点顶部🏠或设置里返回 -->
-  <div class="home-screen show" id="homeScreen" role="dialog" aria-label="鸡蛋大亨首页">
+  <div class="home-screen show" id="homeScreen" role="dialog" aria-label="煎蛋成富翁首页">
     <div class="home-inner">
       <div class="home-logo">
         <span class="logo-egg" aria-hidden="true"><canvas class="ui-icon " data-icon="fried" width="72" height="72" aria-hidden="true"></canvas></span>
-        <h1 aria-label="鸡蛋大亨"><span aria-hidden="true">鸡</span><span aria-hidden="true">蛋</span><span aria-hidden="true">大</span><span aria-hidden="true">亨</span></h1>
-        <p>收鸡蛋 · 煎鸡蛋 · 卖遍全城</p>
+        <h1 aria-label="煎蛋成富翁"><span aria-hidden="true">煎</span><span aria-hidden="true">蛋</span><span aria-hidden="true">成</span><span aria-hidden="true">富</span><span aria-hidden="true">翁</span></h1>
+        <p>一口煎蛋锅 · 煎出大富翁</p>
       </div>
 <div class="home-scene" aria-hidden="true">
         <svg viewBox="0 0 640 300" preserveAspectRatio="xMidYMid meet" role="img" aria-label="手绘农场插画：农夫抱着鸡蛋篮，圆润母鸡抱着金蛋，旁边是煎蛋摊和向日葵">
@@ -1441,7 +1444,7 @@
       <div class="panel-toast" id="wheelToast" role="status"></div>
       <button type="button" class="primary" id="btnWheelSpin"><canvas class="ui-icon " data-icon="wheel" width="72" height="72" aria-hidden="true"></canvas><span id="wheelSpinLabel">转一次（200金币）</span></button>
       <div class="prize-list" id="wheelPrizes"></div>
-      <p class="settings-note">概率如上明示（合计 100%），每次独立随机；皮肤奖为随机一款未拥有的转盘皮肤（金色大亨/厨师/太空人），已集齐则改发 800 金币；皮肤碎片集满 5 个可在皮肤衣柜兑换一款皮肤。</p>
+      <p class="settings-note">概率如上明示（合计 100%），每次独立随机；皮肤奖为随机一款未拥有的转盘皮肤（金色富翁/厨师/太空人），已集齐则改发 800 金币；皮肤碎片集满 5 个可在皮肤衣柜兑换一款皮肤。</p>
       <button type="button" class="secondary" id="btnWheelClose">关闭</button>
     </div>
   </div>
@@ -1464,7 +1467,7 @@
 
 <script>
 "use strict";
-/* ================= 鸡蛋大亨（纯前端单页版） =================
+/* ================= 煎蛋成富翁（纯前端单页版） =================
    全部逻辑在浏览器运行，进度存 localStorage。
    导出为单个 HTML 放到任意静态托管（GitHub Pages 等）即可游玩。 */
 const WORLD_W = 2560, WORLD_H = 1480; /* 大地图:4列x3行功能区全贴合,区与区之间只有40宽道路,没有无功能空地 */
@@ -1483,7 +1486,7 @@ const worldH = (g) => mapExpanded(g) ? WORLD_H : SMALL_H;
 /* 皮肤:默认农夫 + 签到/转盘获得;外观字段直接喂给 drawPerson */
 const PLAYER_SKINS = {
     farmer:   { name: "默认农夫", icon: "👨‍🌾", shirt: "#d96a5a", pants: "#3a86c4", shoes: "#c94f42", hat: "straw", desc: "开局自带，草帽红衫", obtain: "开局拥有" },
-    tycoon:   { name: "金色大亨", icon: "👑", shirt: "#f5b301", pants: "#37474f", shoes: "#263238", hat: "crown", desc: "金光闪闪，老板派头", obtain: "转盘 / 碎片兑换" },
+    tycoon:   { name: "金色富翁", icon: "👑", shirt: "#f5b301", pants: "#37474f", shoes: "#263238", hat: "crown", desc: "金光闪闪，老板派头", obtain: "转盘 / 碎片兑换" },
     chef:     { name: "大厨师", icon: "👨‍🍳", shirt: "#f4f6f8", pants: "#455a64", shoes: "#37474f", hat: "chef", apron: true, desc: "煎蛋专家，白围裙", obtain: "转盘 / 碎片兑换" },
     astro:    { name: "太空人", icon: "👨‍🚀", shirt: "#eceff1", pants: "#90a4ae", shoes: "#c94f42", hat: "helmet", desc: "鸡蛋也要上太空", obtain: "转盘 / 碎片兑换" },
     festival: { name: "节日农夫", icon: "🧧", shirt: "#d62828", pants: "#7c2d12", shoes: "#f5b301", hat: "festival", desc: "红红火火过大年", obtain: "签到第 7 天大奖" },
@@ -1747,7 +1750,7 @@ function minimapRect(viewW, viewH, g) {
 }
 const BASKET_CAPS = [5, 10, 20, 35, 60, 100];
 const BASKET_NAMES = ["小竹筐", "大竹筐", "背篓", "大背篓", "推车", "金推车"];
-const COMM_NAMES = ["", "路边小摊", "早餐摊", "早餐店", "美食街", "鸡蛋大亨"];
+const COMM_NAMES = ["", "路边小摊", "早餐摊", "早餐店", "美食街", "煎蛋富翁"];
 const COMM_COSTS = [0, 0, 200, 500, 1200, 3000];
 const COMM_MULT = [1, 1, 1, 1.2, 1.5, 2];
 const PRICE = { raw: 2, goldRaw: 10, fried: 6, perfect: 15, goldFried: 75, cake: 18, goldCake: 150 };
@@ -1775,7 +1778,7 @@ const TASKS = [
     { text: "攒 5000金币解锁「夜市小吃街」", reward: 200, x: 2200, y: 884 },
     { text: "攒 8000金币解锁「批发订单站」", reward: 300, x: 2200, y: 1404 },
     { text: "完成一单批发订单拿大奖", reward: 200, x: 2200, y: 1250 },
-    { text: "自由经营，成为鸡蛋大亨！", reward: 0, x: 2200, y: 768 },
+    { text: "自由经营，成为煎蛋富翁！", reward: 0, x: 2200, y: 768 },
 ];
 const CUSTOMER_COLORS = ["#e2a0a4", "#8fc1d4", "#ffd166", "#a8cfa0", "#bfa8d8", "#ffab7a", "#9fd0c4"];
 /* ================= 员工系统 ================= */
@@ -2138,7 +2141,7 @@ const PADS = [
     { id: "coop", x: 1420, y: 1165, icon: "🐔", label: (g) => g.coopLvl >= 8 ? "鸡舍已满级" : `鸡舍 Lv.${g.coopLvl}/8 养更多鸡`, cost: (g) => g.coopLvl >= 8 ? null : Math.round(60 * Math.pow(1.8, g.coopLvl)), apply: (g) => { g.coopLvl++; } },
     { id: "fry", x: 1700, y: 1165, icon: "🍳", label: (g) => g.fryLvl >= 5 ? "煎蛋区已满级" : `煎蛋区 Lv.${g.fryLvl}/5 多一口锅·煎更快`, cost: (g) => g.fryLvl >= 5 ? null : Math.round(70 * Math.pow(1.8, g.fryLvl)), apply: (g) => { g.fryLvl++; syncEntities(g); } },
     { id: "hatchUp", x: 1420, y: 1270, icon: "🥚", label: (g) => !g.hatchUnlocked ? "先解锁孵化区" : g.hatchLvl >= 4 ? "孵化区已满级" : `孵化区 Lv.${g.hatchLvl}/4`, cost: (g) => !g.hatchUnlocked || g.hatchLvl >= 4 ? null : Math.round(80 * Math.pow(1.8, g.hatchLvl)), apply: (g) => { g.hatchLvl++; syncEntities(g); } },
-    { id: "commercial", x: 1700, y: 1270, icon: "🏪", label: (g) => g.commercialLvl >= 5 ? "已是鸡蛋大亨" : `商业 Lv.${g.commercialLvl}/5→${COMM_NAMES[g.commercialLvl + 1]}`, cost: (g) => g.commercialLvl >= 5 ? null : (COMM_COSTS[g.commercialLvl + 1] ?? null), apply: (g) => { g.commercialLvl++; } },
+    { id: "commercial", x: 1700, y: 1270, icon: "🏪", label: (g) => g.commercialLvl >= 5 ? "已是煎蛋富翁" : `商业 Lv.${g.commercialLvl}/5→${COMM_NAMES[g.commercialLvl + 1]}`, cost: (g) => g.commercialLvl >= 5 ? null : (COMM_COSTS[g.commercialLvl + 1] ?? null), apply: (g) => { g.commercialLvl++; } },
     { id: "hire", x: 1420, y: 1375, icon: "👥", label: (g) => empCount(g) >= empMax(g) ? "员工满了，扩建/建宿舍" : `招聘员工 ${empCount(g)}/${empMax(g)}`, cost: (g) => empCount(g) >= empMax(g) ? null : hireCost(g), apply: (g) => hireEmployee(g) },
     { id: "train", x: 1700, y: 1375, icon: "🎓", label: (g) => { const t = trainTarget(g); return !empCount(g) ? "先雇员工再培训" : t ? `培训${t.name} Lv.${t.lvl}/5→${t.lvl + 1}` : "员工已满级"; }, cost: (g) => { const t = trainTarget(g); return t ? trainCost(t) : null; }, apply: (g) => { const t = trainTarget(g); if (t) levelUpEmployee(g, t); } },
     { id: "hatchUnlock", x: POS.hatchPad.x, y: POS.hatchPad.y, icon: "🔓", label: (g) => g.hatchUnlocked ? "" : "解锁孵化区", cost: (g) => g.hatchUnlocked ? null : 100, apply: (g) => unlockHatch(g) },
@@ -2299,7 +2302,7 @@ const ACHIEVEMENTS = [
     { id: "sold1", icon: "🌱", name: "第一桶金", desc: "累计卖出 1 个蛋/蛋糕", target: 1, value: (g) => g.totalSold, reward: 20 },
     { id: "sold50", icon: "🍳", name: "小摊开张", desc: "累计卖出 50 个", target: 50, value: (g) => g.totalSold, reward: 80 },
     { id: "sold300", icon: "🏪", name: "生意兴隆", desc: "累计卖出 300 个", target: 300, value: (g) => g.totalSold, reward: 250 },
-    { id: "sold1500", icon: "👑", name: "鸡蛋大亨", desc: "累计卖出 1500 个", target: 1500, value: (g) => g.totalSold, reward: 800 },
+    { id: "sold1500", icon: "👑", name: "煎蛋富翁", desc: "累计卖出 1500 个", target: 1500, value: (g) => g.totalSold, reward: 800 },
     { id: "coins1000", icon: "金币", name: "攒钱能手", desc: "累计收取 1000 金币", target: 1000, value: (g) => g.totalMoneyCollected, reward: 100 },
     { id: "coins10000", icon: "💰", name: "富甲一方", desc: "累计盈利 10000 金币，开放大地图", target: 10000, value: (g) => g.totalEarned || 0, reward: 500 },
     { id: "hens10", icon: "🐔", name: "鸡群壮大", desc: "母鸡达到 10 只", target: 10, value: (g) => g.hens, reward: 120 },
@@ -2312,7 +2315,7 @@ const ACHIEVEMENTS = [
     { id: "lands1", icon: "🏞️", name: "开疆拓土", desc: "解锁任意一块地皮", target: 1, value: (g) => LANDS.filter((l) => g.lands[l.key]).length, reward: 100 },
     { id: "lands7", icon: "🗺️", name: "全图解锁", desc: "解锁全部 7 块地皮", target: 7, value: (g) => LANDS.filter((l) => g.lands[l.key]).length, reward: 1000 },
     { id: "comm3", icon: "🍳", name: "早餐店老板", desc: "商业扩建到 Lv.3", target: 3, value: (g) => g.commercialLvl, reward: 200 },
-    { id: "comm5", icon: "🎩", name: "商业大亨", desc: "商业扩建到 Lv.5", target: 5, value: (g) => g.commercialLvl, reward: 1000 },
+    { id: "comm5", icon: "🎩", name: "商业富翁", desc: "商业扩建到 Lv.5", target: 5, value: (g) => g.commercialLvl, reward: 1000 },
     { id: "cakes30", icon: "🎂", name: "蛋糕师傅", desc: "累计烤出 30 个蛋糕", target: 30, value: (g) => g.totalCakes || 0, reward: 300 },
     { id: "orders1", icon: "📦", name: "批发第一单", desc: "完成 1 单批发订单", target: 1, value: (g) => g.totalOrders || 0, reward: 200 },
 ];
@@ -6929,7 +6932,7 @@ function renderHome() {
   el.homeSignSub.textContent = signable ? "今日可签到！" : "今日已签到";
   el.homeSkinSub.textContent = skinOf(g).name;
   el.homeNote.innerHTML = mapExpanded(g)
-    ? "大地图已开放：东边和南边的新区域等你逐个解锁。<br>烘焙蛋糕、夜市小吃街、批发订单，冲鸡蛋大亨！"
+    ? "大地图已开放：东边和南边的新区域等你逐个解锁。<br>烘焙蛋糕、夜市小吃街、批发订单，冲煎蛋富翁！"
     : "前期核心农场清清爽爽：鸡舍、煎蛋、售卖、孵化。<br>累计盈利满 10000 金币，向东向南扩开大地图！";
   drawSkinPreview(el.homePlayer, g.skin);
 }
@@ -7139,7 +7142,7 @@ function showExpandReward() {
 function showGuideReward() {
   guideMode = "reward";
   el.guideTitle.textContent = "新手引导完成！";
-  el.guideBody.innerHTML = "你已走完收蛋 → 煎蛋 → 卖蛋 → 收钱 → 升级背筐 → 解锁孵化区 → 雇员工 → 扩建商业的核心循环，奖励已经发放：<br><b>金币 +500</b><br><b>双倍收益 5 分钟</b>（卖蛋、蛋糕、小费、批发订单收入全部翻倍，顶部有倒计时）<br>接下来在核心农场好好经营，<b>累计盈利满 10000 金币就向东向南扩开大地图</b>，到时解锁地皮、烘焙坊、夜市和订单站，继续当鸡蛋大亨！";
+  el.guideBody.innerHTML = "你已走完收蛋 → 煎蛋 → 卖蛋 → 收钱 → 升级背筐 → 解锁孵化区 → 雇员工 → 扩建商业的核心循环，奖励已经发放：<br><b>金币 +500</b><br><b>双倍收益 5 分钟</b>（卖蛋、蛋糕、小费、批发订单收入全部翻倍，顶部有倒计时）<br>接下来在核心农场好好经营，<b>累计盈利满 10000 金币就向东向南扩开大地图</b>，到时解锁地皮、烘焙坊、夜市和订单站，继续当煎蛋富翁！";
   el.btnGuidePrimary.textContent = "太棒了，继续赚钱！";
   el.btnGuideSecondary.style.display = "none";
   el.guideOverlay.classList.add("show");
