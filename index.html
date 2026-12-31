@@ -687,6 +687,22 @@
     width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent;
     border-top: 26px solid #c94f42; filter: drop-shadow(0 3px 3px rgba(60,35,5,.4));
   }
+  .wheel-actions { margin-top: 10px; display: grid; grid-template-columns: 1fr 1.25fr; gap: 10px; }
+  .wheel-actions .primary { margin-top: 0; font-size: 15.5px; padding: 8px 6px; }
+  .wheel-actions .primary .ui-icon { width: 20px; height: 20px; flex: none; }
+  .dialog .primary.wheel-20 { background: #c1553f; border-color: #8a3626; box-shadow: 0 4px 0 #8a3626; color: #fff6e0; }
+  .dialog .primary.wheel-20:active { box-shadow: 0 1px 0 #8a3626; }
+  .wheel-20-hint { margin-top: 8px; text-align: center; font-size: 13px; font-weight: 800; color: #8a6a35; line-height: 1.5; }
+  .wheel-20-hint.short { color: #c1553f; }
+  .wheel-result { margin-top: 12px; border: 2.5px solid #e3d0a8; border-radius: 17px; background: #fffaf0; padding: 10px 12px 11px; }
+  .wheel-result[hidden] { display: none; }
+  .wheel-result h3 { margin: 0 0 8px; font-size: 15.5px; font-weight: 900; color: #7a4a00; }
+  .wheel-result-list { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 12px; max-height: 208px; overflow-y: auto; }
+  .wheel-result-list .wr { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800; color: #5b3a16; line-height: 1.45; min-width: 0; }
+  .wheel-result-list .wr i { flex: none; width: 11px; height: 11px; border-radius: 3.5px; border: 1.5px solid rgba(90,55,15,.45); }
+  .wheel-result-list .wr b { flex: none; color: #a39478; font-weight: 900; }
+  .wheel-result-list .wr span { overflow-wrap: break-word; }
+  .wheel-result-total { margin-top: 9px; padding-top: 8px; border-top: 2px dashed #e3d0a8; font-size: 13.5px; font-weight: 900; color: #7a4a00; line-height: 1.65; overflow-wrap: break-word; }
   .prize-list { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 7px 12px; }
   .prize-list .pz { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 800; color: #5b3a16; line-height: 1.45; min-width: 0; }
   .prize-list .pz i { flex: none; width: 13px; height: 13px; border-radius: 4px; border: 1.5px solid rgba(90,55,15,.45); }
@@ -1114,7 +1130,7 @@
         <li><b>随机福利</b>：地图上会随机出现<b>挥手员工</b>（头顶气泡「体验员工」）和发光的<b>闪电标</b>，各停留约 45 秒。点挥手员工看广告，可免费体验一名随机岗位、随机等级（1–3 级）的员工 3 分钟——不占员工名额、不发工资，到期自动离开；点闪电标看广告，移速 +50% 体验 3 分钟，可与签到/转盘移速叠加。弹窗可以关掉不看，关掉后员工/闪电标还在地图上，消失前都能再点。</li>
         <li><b>随机商人投资（高难度）</b>：累计盈利满 3000 或商业 Lv.4 后，地图上每 2–4 分钟刷一个西装商人，停留 45 秒（弹窗里犹豫也算时间）。点他看名字、项目、回报承诺和 4 条线索（营业执照/催促程度/项目细节/证件一致性）——<b>线索似真似假，骗子带假证、真商人也可能含糊，单看一条必翻车</b>。投资分小投 10%/中投 30%/大投 60%/<b>全投 100%</b>（按当前余额）或拒绝，20–40 秒后出结果：<b>失败投资额全部亏损，全投失败余额直接清零，没有保底</b>；骗子还可能在等待期提前跑路。连赢之后骗子会装得更像真的。投资总账在任务面板「仓库」页，成就有倾家荡产/东山再起/火眼金睛。后期研发烧钱、商人博弈，钱永远不够花——投之前想清楚。</li>
         <li><b>每日签到</b>（首页入口，红点提示可签）：连续 7 天一轮，第 1-6 天金币/双倍收益/移速+30%，第 7 天大奖<b>节日农夫皮肤</b>；每天只能签 1 次（按本机日期记录防重复领），<b>断签重置回第 1 天、不补签</b>，领完一轮下一轮重新开始。</li>
-        <li><b>金币转盘</b>（首页入口）：200 金币转 1 次，概率在转盘面板明示（谢谢参与 20%、金币 100/300/800、双倍收益、移速、皮肤碎片、随机皮肤 1%），奖品都是游戏内道具、无现金无实物，转动停格后发奖。</li>
+        <li><b>金币转盘</b>（首页入口）：200 金币转 1 次、4000 金币 20 连抽（概率与单抽一致、每次独立随机、不保底），概率在转盘面板明示（谢谢参与 20%、金币 100/300/800、双倍收益、移速、皮肤碎片、随机皮肤 1%），奖品都是游戏内道具、无现金无实物，转动停格后发奖，20 连抽逐项汇总 20 个奖励。</li>
         <li><b>皮肤</b>：默认农夫、金色富翁、厨师、太空人、节日农夫共 5 款，签到/转盘/碎片兑换（5 碎片换 1 款）获得；在首页皮肤衣柜或设置里换装，游戏里人物立刻变装，存档记住已拥有和当前皮肤。</li>
         <li><b>设置</b>：首页或底部「设置」打开设置面板，返回首页、换皮肤、音效开关、音量调节和这份玩法介绍都在里面；声音设置会自动记住。底部始终只有升级、任务、设置、地图四个按钮。</li>
         <li>进度自动保存在这台设备的浏览器里，关掉页面下次打开接着玩。</li>
@@ -1523,7 +1539,7 @@
         </button>
         <button type="button" class="home-entry" id="btnHomeWheel" aria-label="打开金币转盘">
           <span class="he-badge b-wheel" aria-hidden="true"><canvas class="ui-icon he-icon" data-icon="wheel" width="72" height="72" aria-hidden="true"></canvas></span><span class="he-label">金币转盘</span>
-          <span class="he-sub">200金币/次</span>
+          <span class="he-sub">200金币/次 · 20连抽</span>
         </button>
         <button type="button" class="home-entry" id="btnHomeSkin" aria-label="打开皮肤衣柜">
           <span class="he-badge b-skin" aria-hidden="true"><canvas class="ui-icon he-icon" data-icon="shirt" width="72" height="72" aria-hidden="true"></canvas></span><span class="he-label">皮肤衣柜</span>
@@ -1559,15 +1575,24 @@
         <h2><canvas class="ui-icon " data-icon="wheel" width="72" height="72" aria-hidden="true"></canvas>金币转盘</h2>
         <button type="button" class="settings-x" id="btnWheelX" aria-label="关闭转盘">✕</button>
       </div>
-      <div class="panel-sub"><span class="coins-now"><canvas class="ui-icon " data-icon="coin" width="72" height="72" aria-hidden="true"></canvas><span id="wheelCoins">0</span></span><span>200 金币转 1 次，奖品都是游戏内道具，没有现金和实物。</span></div>
+      <div class="panel-sub"><span class="coins-now"><canvas class="ui-icon " data-icon="coin" width="72" height="72" aria-hidden="true"></canvas><span id="wheelCoins">0</span></span><span>200 金币转 1 次，4000 金币 20 连抽；奖品都是游戏内道具，没有现金和实物。</span></div>
       <div class="wheel-wrap">
         <div class="wheel-pointer" aria-hidden="true"></div>
         <div id="wheelSvgWrap"></div>
       </div>
       <div class="panel-toast" id="wheelToast" role="status"></div>
-      <button type="button" class="primary" id="btnWheelSpin"><canvas class="ui-icon " data-icon="wheel" width="72" height="72" aria-hidden="true"></canvas><span id="wheelSpinLabel">转一次（200金币）</span></button>
+      <div class="wheel-actions">
+        <button type="button" class="primary" id="btnWheelSpin"><canvas class="ui-icon " data-icon="wheel" width="72" height="72" aria-hidden="true"></canvas><span id="wheelSpinLabel">转一次（200金币）</span></button>
+        <button type="button" class="primary wheel-20" id="btnWheelSpin20"><canvas class="ui-icon " data-icon="wheel" width="72" height="72" aria-hidden="true"></canvas><span id="wheelSpin20Label">20连抽（4000金币）</span></button>
+      </div>
+      <div class="wheel-20-hint" id="wheel20Hint" role="status"></div>
+      <div class="wheel-result" id="wheelResult" hidden>
+        <h3 id="wheelResultTitle">20连抽结果</h3>
+        <div class="wheel-result-list" id="wheelResultList"></div>
+        <div class="wheel-result-total" id="wheelResultTotal"></div>
+      </div>
       <div class="prize-list" id="wheelPrizes"></div>
-      <p class="settings-note">概率如上明示（合计 100%），每次独立随机；皮肤奖为随机一款未拥有的转盘皮肤（金色富翁/厨师/太空人），已集齐则改发 800 金币；皮肤碎片集满 5 个可在皮肤衣柜兑换一款皮肤。</p>
+      <p class="settings-note">概率如上明示（合计 100%），单抽与 20 连抽概率完全一致、每次独立随机，20 连抽不保底；皮肤奖为随机一款未拥有的转盘皮肤（金色富翁/厨师/太空人），已集齐（含连抽中途集齐）则改发 800 金币；皮肤碎片集满 5 个可在皮肤衣柜兑换一款皮肤。双倍收益/移速重复抽中按最长剩余时间计时，不叠加时长。</p>
       <button type="button" class="secondary" id="btnWheelClose">关闭</button>
     </div>
   </div>
@@ -1675,6 +1700,8 @@ function claimSignin(g, today) {
 }
 /* 金币转盘:200/次,概率明示合计 100%,奖品均为游戏内道具 */
 const WHEEL_COST = 200;
+const WHEEL_COUNT_20 = 20;
+const WHEEL_COST_20 = WHEEL_COST * WHEEL_COUNT_20; /* 4000,概率与单抽一致、无折扣无保底 */
 const WHEEL_PRIZES = [
     { id: "none",   label: "谢谢参与",   short: "谢谢", prob: 20, color: "#b8c4cc" },
     { id: "c100",   label: "金币 100",   short: "100",  prob: 25, color: "#f6c453", coins: 100 },
@@ -1693,7 +1720,7 @@ function pickWheelPrize(rnd) {
     }
     return 0;
 }
-function applyWheelPrize(g, prize) {
+function applyWheelPrize(g, prize, quiet) {
     let text = prize.label;
     if (prize.coins) addCoins(g, prize.coins);
     if (prize.double) g.doubleT = Math.max(g.doubleT || 0, prize.double);
@@ -1706,8 +1733,10 @@ function applyWheelPrize(g, prize) {
     }
     if (prize.id === "none") text = "谢谢参与，再接再厉";
     g.coinPop = 1;
-    burst(g, g.px, g.py - 60, ["#f6c453", "#e2a0a4", "#a8cfa0", "#8fc1d4"], 36);
-    floater(g, g.px, g.py - 120, `${text}`, "#f6c453");
+    if (!quiet) { /* 20连抽逐项发奖时静默,汇总后统一庆祝一次 */
+        burst(g, g.px, g.py - 60, ["#f6c453", "#e2a0a4", "#a8cfa0", "#8fc1d4"], 36);
+        floater(g, g.px, g.py - 120, `${text}`, "#f6c453");
+    }
     return text;
 }
 function exchangeShards(g) {
@@ -7366,7 +7395,7 @@ var el = {};
  "btnHome","hudExpand","homeScreen","btnStartGame","startLabel","homeProgressTitle","homeProgressSub","homeProgressHint","homePlayer","homeNote","hudCoinsVal","hudBasketVal","hudHensVal","hudCommVal","hudSoldVal","hudExpandVal","wheelSpinLabel",
  "btnHomeSign","homeSignSub","signDot","btnHomeWheel","btnHomeSkin","homeSkinSub","btnHomeSettings",
  "signOverlay","btnSignX","btnSignClose","btnSignClaim","signGrid","signCoins","signStatus","signToast",
- "wheelOverlay","btnWheelX","btnWheelClose","btnWheelSpin","wheelSvgWrap","wheelPrizes","wheelCoins","wheelToast",
+ "wheelOverlay","btnWheelX","btnWheelClose","btnWheelSpin","btnWheelSpin20","wheelSpin20Label","wheel20Hint","wheelResult","wheelResultTitle","wheelResultList","wheelResultTotal","wheelSvgWrap","wheelPrizes","wheelCoins","wheelToast",
  "skinOverlay","btnSkinX","btnSkinClose","skinGrid","skinShards","skinToast","btnShardExchange",
  "btnSettingsHome","btnSettingsSkin",
  "adOverlay","adTitle","adBadge","adBody","adProgress","adProgressFill","adCount","btnAdWatch","btnAdClose","btnAdX",
@@ -8457,8 +8486,23 @@ function renderWheelPanel() {
   el.wheelCoins.textContent = game.coins;
   el.btnWheelSpin.disabled = wheelSpinning || game.coins < WHEEL_COST;
   el.wheelSpinLabel.textContent = wheelSpinning ? "转盘转动中…"
-    : game.coins < WHEEL_COST ? "金币不够（需 200，先去卖蛋赚钱）" : "转一次（200金币）";
+    : game.coins < WHEEL_COST ? "金币不够（需200）" : "转一次（200金币）";
   el.btnWheelSpin.style.opacity = el.btnWheelSpin.disabled ? ".6" : "";
+  var short20 = WHEEL_COST_20 - game.coins;
+  el.btnWheelSpin20.disabled = wheelSpinning || short20 > 0;
+  el.wheelSpin20Label.textContent = wheelSpinning ? "连抽进行中…"
+    : short20 > 0 ? "20连抽还差 " + short20 + " 金币" : "20连抽（4000金币）";
+  el.btnWheelSpin20.style.opacity = el.btnWheelSpin20.disabled ? ".6" : "";
+  el.wheel20Hint.textContent = wheelSpinning ? "20连抽快速连转中，停格后逐项汇总发奖…"
+    : short20 > 0 ? "20连抽需 4000 金币，还差 " + short20 + " 金币，先去卖蛋赚钱再来连抽"
+    : "20连抽概率与单抽一致，每次独立随机，不保底";
+  el.wheel20Hint.classList.toggle("short", !wheelSpinning && short20 > 0);
+}
+function wheelTargetDeg(idx) { /* 奖项扇区中心转到正上方指针所需的绝对角度 */
+  var a0 = -90;
+  for (var i = 0; i < idx; i++) a0 += WHEEL_PRIZES[i].prob / 100 * 360;
+  var mid = a0 + WHEEL_PRIZES[idx].prob / 100 * 180 + 90;
+  return ((360 - mid) % 360 + 360) % 360;
 }
 el.btnHomeWheel.addEventListener("click", function () {
   ensureAudio();
@@ -8473,12 +8517,10 @@ el.btnWheelSpin.addEventListener("click", function () {
   game.coins -= WHEEL_COST;
   game.wheelSpins = (game.wheelSpins || 0) + 1;
   saveNow();
+  el.wheelResult.hidden = true;
   var idx = pickWheelPrize();
   var prize = WHEEL_PRIZES[idx];
-  var a0 = -90;
-  for (var i = 0; i < idx; i++) a0 += WHEEL_PRIZES[i].prob / 100 * 360;
-  var mid = a0 + prize.prob / 100 * 180 + 90; /* 扇区中心相对正上方指针的角度 */
-  var target = ((360 - mid) % 360 + 360) % 360;
+  var target = wheelTargetDeg(idx);
   var delta = 5 * 360 + ((target - (wheelDeg % 360)) % 360 + 360) % 360;
   wheelDeg += delta;
   wheelSpinning = true;
@@ -8496,6 +8538,76 @@ el.btnWheelSpin.addEventListener("click", function () {
     showToast(el.wheelToast, prize.id === "none" ? text : "恭喜抽中：" + text);
     beep(game, prize.id === "none" ? 392 : 1175, 0.18, "triangle", 0.09);
   }, reduced ? 80 : 4350);
+});
+el.btnWheelSpin20.addEventListener("click", function () {
+  ensureAudio();
+  if (wheelSpinning) return; /* 防连点:单抽/连抽共用同一把锁 */
+  if (game.coins < WHEEL_COST_20) {
+    showToast(el.wheelToast, "20连抽需 4000 金币，还差 " + (WHEEL_COST_20 - game.coins) + " 金币");
+    renderWheelPanel(); return;
+  }
+  game.coins -= WHEEL_COST_20;
+  game.wheelSpins = (game.wheelSpins || 0) + WHEEL_COUNT_20; /* 存档统计按 20 次计 */
+  saveNow();
+  el.wheelResult.hidden = true;
+  var idxs = [];
+  for (var k = 0; k < WHEEL_COUNT_20; k++) idxs.push(pickWheelPrize()); /* 与单抽同一概率表、每次独立 */
+  /* 快速连转:约 1.7 秒转多圈,停在第 20 抽的扇区 */
+  var target = wheelTargetDeg(idxs[WHEEL_COUNT_20 - 1]);
+  wheelDeg += 8 * 360 + ((target - (wheelDeg % 360)) % 360 + 360) % 360;
+  wheelSpinning = true;
+  renderWheelPanel();
+  el.btnWheelX.disabled = true; el.btnWheelClose.disabled = true;
+  var svg = document.getElementById("wheelSvg");
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (svg) {
+    svg.style.transition = reduced ? "none" : "transform 1.7s cubic-bezier(.12,.8,.08,1)";
+    svg.style.transform = "rotate(" + wheelDeg + "deg)";
+  }
+  beep(game, 880, 0.12, "triangle", 0.07);
+  var shown = 0;
+  var ticker = reduced ? null : setInterval(function () {
+    shown = Math.min(WHEEL_COUNT_20, shown + 1);
+    el.wheelSpin20Label.textContent = "连抽中… " + shown + "/" + WHEEL_COUNT_20;
+    if (shown >= WHEEL_COUNT_20) clearInterval(ticker);
+  }, 80);
+  setTimeout(function () {
+    if (ticker) clearInterval(ticker);
+    if (svg) svg.style.transition = ""; /* 还原单抽 4.2 秒过渡 */
+    /* 逐项发奖:皮肤/碎片规则与单抽一致,连抽中途集齐皮肤后改发 800 金币 */
+    var rows = [], coinGain = 0, shardGain = 0, noneCount = 0, doubleCount = 0, speedCount = 0, skinNames = [];
+    idxs.forEach(function (idx, i) {
+      var prize = WHEEL_PRIZES[idx];
+      var coinsBefore = game.coins, shardsBefore = game.skinShards || 0;
+      var text = applyWheelPrize(game, prize, true);
+      coinGain += game.coins - coinsBefore;
+      shardGain += (game.skinShards || 0) - shardsBefore;
+      if (prize.id === "none") noneCount++;
+      if (prize.double) doubleCount++;
+      if (prize.speed) speedCount++;
+      if (prize.skin && text.indexOf("皮肤「") === 0) skinNames.push(text);
+      rows.push("<div class=\"wr\"><b>" + (i + 1) + "</b><i style=\"background:" + prize.color + "\"></i><span>" + text + "</span></div>");
+    });
+    burst(game, game.px, game.py - 60, ["#f6c453", "#e2a0a4", "#a8cfa0", "#8fc1d4"], 48);
+    floater(game, game.px, game.py - 120, "20连抽完成！", "#f6c453");
+    var net = coinGain - WHEEL_COST_20;
+    var total = "合计：花费 4000 金币，抽回金币 " + coinGain + "（净" + (net >= 0 ? "赚 +" : "亏 ") + net + "）";
+    if (shardGain) total += " · 皮肤碎片 +" + shardGain + "（现有 " + (game.skinShards || 0) + " 个）";
+    if (skinNames.length) total += " · 新皮肤 " + skinNames.length + " 款";
+    if (doubleCount) total += " · 双倍收益 ×" + doubleCount + "（按最长剩余计时）";
+    if (speedCount) total += " · 移速+30% ×" + speedCount + "（按最长剩余计时）";
+    if (noneCount) total += " · 谢谢参与 ×" + noneCount;
+    el.wheelResultTitle.textContent = "20连抽结果（共 20 项）";
+    el.wheelResultList.innerHTML = rows.join("");
+    el.wheelResultTotal.textContent = total;
+    el.wheelResult.hidden = false;
+    wheelSpinning = false;
+    el.btnWheelX.disabled = false; el.btnWheelClose.disabled = false;
+    saveNow(); syncHud(); renderWheelPanel(); renderHome();
+    showToast(el.wheelToast, "20连抽完成，抽回金币 " + coinGain + (skinNames.length ? "，还抽中新皮肤！" : ""));
+    beep(game, 1175, 0.18, "triangle", 0.09);
+    el.wheelResult.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
+  }, reduced ? 80 : 1800);
 });
 function closeWheel() { if (!wheelSpinning) { el.wheelOverlay.classList.remove("show"); renderHome(); } }
 el.btnWheelX.addEventListener("click", closeWheel);
